@@ -1,0 +1,2663 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Storm Bowling Club 電子現金券系統</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
+    }
+    .coupon-gradient {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 60%, #1e1b4b 100%);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-slate-950 antialiased">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Header (Visible after login) -->
+  <header id="app-header" class="hidden sticky top-0 z-40 glass-card border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center text-slate-950 shadow-lg shadow-amber-500/20 shrink-0">
+          <i class="fa-solid fa-bowling-ball text-xl"></i>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold tracking-tight text-white text-sm sm:text-base truncate">STORM BOWLING</span>
+            <span id="header-role-badge" class="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 shrink-0">會員專區</span>
+          </div>
+          <p class="text-[11px] text-slate-400 truncate">電子現金券及獎金管理系統</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <span id="cloud-sync-badge" class="hidden px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold items-center gap-1.5">
+          <i class="fa-solid fa-cloud-check"></i><span class="hidden md:inline">Google Sheet 已連線</span>
+        </span>
+        <button id="btn-member-change-pwd" onclick="openMemberSelfPwdModal()" class="hidden px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition flex items-center gap-1.5 border border-slate-700">
+          <i class="fa-solid fa-key text-amber-400"></i>
+          <span class="hidden sm:inline">修改密碼</span>
+        </button>
+        <button onclick="logout()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>登出</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 1. LOGIN VIEW (STRICT ROLE SEPARATION) ==================== -->
+  <main id="view-login" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-md space-y-6">
+      <!-- Brand Banner -->
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 mx-auto rounded-2xl gold-gradient flex items-center justify-center text-slate-950 shadow-xl shadow-amber-500/25">
+          <i class="fa-solid fa-bowling-ball text-3xl"></i>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">Storm Bowling Club</h1>
+        <p class="text-sm text-slate-400">電子現金券及獎金管理系統 · 嚴格私隱分級登入</p>
+      </div>
+
+      <!-- Login Card -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+        <!-- Role Selector Tabs -->
+        <div class="grid grid-cols-3 gap-1.5 p-1.5 bg-slate-950/90 rounded-2xl border border-slate-800">
+          <button type="button" onclick="setLoginRole('member')" id="tab-role-member"
+            class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1.5 bg-amber-500 text-slate-950 shadow">
+            <i class="fa-solid fa-user"></i>
+            <span>普通會員</span>
+          </button>
+          <button type="button" onclick="setLoginRole('staff')" id="tab-role-staff"
+            class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1.5 text-slate-400 hover:text-white">
+            <i class="fa-solid fa-store"></i>
+            <span>店舖職員</span>
+          </button>
+          <button type="button" onclick="setLoginRole('admin')" id="tab-role-admin"
+            class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1.5 text-slate-400 hover:text-white">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>總帳號管理</span>
+          </button>
+        </div>
+
+        <!-- Role Privacy Notice -->
+        <div id="role-privacy-hint" class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 flex items-start gap-2.5">
+          <i class="fa-solid fa-lock text-amber-400 mt-0.5"></i>
+          <div>
+            <span class="font-bold text-amber-400 block mb-0.5">普通會員私隱保護模式</span>
+            <span id="role-hint-desc">首次登入請輸入「註冊電郵」及「電話號碼」啟用並設定個人英數字帳號與新密碼；已啟用會員請使用自訂帳號及密碼登入。</span>
+          </div>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label id="login-id-label" for="login-username" class="block text-xs font-semibold text-slate-300 mb-1.5">登入帳號 或 註冊電郵（首次登入）</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+                <i class="fa-solid fa-id-badge"></i>
+              </span>
+              <input id="login-username" type="text" required autocomplete="username"
+                placeholder="首次登入請輸入電郵 / 已啟用請輸入英數字帳號"
+                class="w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-950/90 border border-slate-700/80 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition" />
+            </div>
+          </div>
+
+          <div>
+            <label id="login-pwd-label" for="login-password" class="block text-xs font-semibold text-slate-300 mb-1.5">個人密碼 或 電話號碼（首次登入）</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+                <i class="fa-solid fa-key"></i>
+              </span>
+              <input id="login-password" type="password" required autocomplete="current-password"
+                placeholder="首次登入請輸入電話號碼 / 已啟用請輸入個人密碼"
+                class="w-full pl-10 pr-11 py-3 rounded-2xl bg-slate-950/90 border border-slate-700/80 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition" />
+              <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-200">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 rounded-2xl gold-gradient text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/20 hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>安全登入系統</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 2. MEMBER VIEW (STRICT SELF-ONLY DATA) ==================== -->
+  <main id="view-member" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- Digital Voucher Card -->
+    <div class="coupon-gradient rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+      <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-amber-500/10 blur-2xl pointer-events-none"></div>
+      <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">
+            <i class="fa-solid fa-ticket"></i>
+            <span>STORM BOWLING CLUB 電子現金券</span>
+          </div>
+          <h2 id="member-welcome-name" class="text-2xl sm:text-3xl font-black text-white tracking-tight">--</h2>
+          <p class="text-xs sm:text-sm text-slate-400 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span>隊員編號：<strong id="member-card-id" class="text-amber-400 font-mono">--</strong></span>
+            <span>·</span>
+            <span>登入帳號：<strong id="member-card-loginid" class="text-sky-300 font-mono">--</strong></span>
+            <span>·</span>
+            <span>電郵：<strong id="member-card-email" class="text-slate-200">--</strong></span>
+          </p>
+        </div>
+
+        <div class="bg-slate-950/80 border border-amber-500/30 rounded-2xl p-4 sm:p-5 text-left sm:text-right min-w-[190px]">
+          <span class="text-xs font-medium text-slate-400 block">目前可用現金券餘額</span>
+          <div class="text-3xl sm:text-4xl font-black text-amber-400 mt-1 tracking-tight">
+            $<span id="member-balance">0</span>
+          </div>
+          <span class="text-[11px] text-emerald-400 mt-1 inline-flex items-center gap-1">
+            <i class="fa-solid fa-circle-check"></i> 可於合作店舖現場核銷
+          </span>
+        </div>
+      </div>
+
+      <!-- Summary Stats Row -->
+      <div class="relative grid grid-cols-2 gap-3 sm:gap-4 mt-6 pt-6 border-t border-slate-700/60">
+        <div class="bg-slate-900/70 rounded-2xl p-3.5 sm:p-4 border border-slate-800">
+          <span class="text-xs text-slate-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-trophy text-emerald-400"></i> 累計總獲獎金額
+          </span>
+          <p class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1">$<span id="member-total-won">0</span></p>
+        </div>
+        <div class="bg-slate-900/70 rounded-2xl p-3.5 sm:p-4 border border-slate-800">
+          <span class="text-xs text-slate-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-receipt text-rose-400"></i> 累計已扣數金額
+          </span>
+          <p class="text-xl sm:text-2xl font-extrabold text-rose-400 mt-1">$<span id="member-total-spent">0</span></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Member Ledger Tabs -->
+    <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div class="flex gap-2">
+          <button onclick="switchMemberTab('awards')" id="m-tab-awards"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 transition">
+            <i class="fa-solid fa-award mr-1.5"></i>個人獲獎資訊 (<span id="m-award-count">0</span>)
+          </button>
+          <button onclick="switchMemberTab('redemptions')" id="m-tab-redemptions"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:text-white transition">
+            <i class="fa-solid fa-cash-register mr-1.5"></i>個人扣數資訊 (<span id="m-redeem-count">0</span>)
+          </button>
+        </div>
+        <span class="text-[11px] text-slate-500"><i class="fa-solid fa-shield-halved text-amber-500/80 mr-1"></i>基於私隱保護，僅顯示您個人的帳戶明細</span>
+      </div>
+
+      <!-- Member Awards List -->
+      <div id="member-awards-panel" class="space-y-3"></div>
+
+      <!-- Member Redemptions List -->
+      <div id="member-redemptions-panel" class="hidden space-y-3"></div>
+    </div>
+  </main>
+
+  <!-- ==================== 3. SHOP STAFF VIEW (DEDUCT COUPONS ONLY, NO MEMBER PASSWORDS) ==================== -->
+  <main id="view-staff" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- Privacy Notice Banner -->
+    <div class="glass-card rounded-2xl p-4 border-l-4 border-amber-500 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-store"></i>
+        </div>
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-white">店舖職員專用 · 現場現金券核銷櫃台</h2>
+          <p class="text-xs text-slate-400">可查詢會員可用現金券餘額並進行扣數；基於私隱原則，會員密碼及敏感個資已隱藏。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left: Deduction Operation Card -->
+      <div class="lg:col-span-6 glass-card rounded-3xl p-6 space-y-5">
+        <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-cash-register text-amber-400"></i>
+          <span>執行會員現金券扣減</span>
+        </h3>
+
+        <!-- Search Member -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">搜尋會員（隊員ID 或 姓名）</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+            <input id="staff-member-search" type="text" oninput="filterStaffMembers()" placeholder="輸入 S001 或 隊員姓名..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+          </div>
+        </div>
+
+        <!-- Member Select Dropdown -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">選擇要扣數的會員</label>
+          <select id="staff-member-select" onchange="onStaffMemberSelected()"
+            class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500">
+          </select>
+        </div>
+
+        <!-- Selected Member Balance Box -->
+        <div id="staff-selected-card" class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 flex items-center justify-between">
+          <div>
+            <span class="text-xs text-slate-400 block">核銷對象</span>
+            <span id="staff-target-name" class="text-base font-bold text-white">--</span>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-slate-400 block">目前可用餘額</span>
+            <span class="text-2xl font-black text-amber-400">$<span id="staff-target-balance">0</span></span>
+          </div>
+        </div>
+
+        <!-- Deduction Form -->
+        <form onsubmit="handleRedemptionSubmit(event, 'staff')" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">本次扣款金額 ($)</label>
+            <input id="staff-deduct-amount" type="number" min="1" step="1" required placeholder="請輸入扣減金額，例如：100"
+              class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-base font-bold focus:outline-none focus:border-amber-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">核銷備註（選填）</label>
+            <input id="staff-deduct-note" type="text" placeholder="例如：購買保齡球用品 / 球道費扣減"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500" />
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 rounded-2xl gold-gradient text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-check-circle"></i>
+            <span>確認扣減電子現金券</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Right: Recent Store Redemptions Log (No Passwords Shown) -->
+      <div class="lg:col-span-6 glass-card rounded-3xl p-6 flex flex-col justify-between space-y-4">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+              <i class="fa-solid fa-clock-rotate-left text-sky-400"></i>
+              <span>店舖現場核銷紀錄</span>
+            </h3>
+            <span id="staff-log-count" class="px-2.5 py-1 rounded-full bg-slate-800 text-xs font-bold text-slate-300">0 筆</span>
+          </div>
+          <div id="staff-redemption-list" class="space-y-2.5 max-h-[430px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 4. MASTER ADMIN VIEW (FULL CONTROL + PASSWORDS + AWARDS) ==================== -->
+  <main id="view-admin" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- Top KPI Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <span class="text-xs text-slate-400 block">總會員人數</span>
+        <p class="text-2xl sm:text-3xl font-black text-white mt-1"><span id="adm-kpi-members">0</span> <span class="text-xs font-normal text-slate-400">人</span></p>
+      </div>
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <span class="text-xs text-slate-400 block">累計發放總獎金</span>
+        <p class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1">$<span id="adm-kpi-awarded">0</span></p>
+      </div>
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <span class="text-xs text-slate-400 block">累計現場已核銷</span>
+        <p class="text-2xl sm:text-3xl font-black text-sky-400 mt-1">$<span id="adm-kpi-redeemed">0</span></p>
+      </div>
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <span class="text-xs text-slate-400 block">在外流通可用餘額</span>
+        <p class="text-2xl sm:text-3xl font-black text-amber-400 mt-1">$<span id="adm-kpi-balance">0</span></p>
+      </div>
+    </div>
+
+    <!-- Master Navigation Tabs -->
+    <div class="glass-card rounded-2xl p-2 flex gap-1.5 overflow-x-auto no-scrollbar">
+      <button onclick="switchAdminTab('awards')" id="adm-tab-awards"
+        class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 whitespace-nowrap transition flex items-center gap-2">
+        <i class="fa-solid fa-trophy"></i><span>發放週賽獎金</span>
+      </button>
+      <button onclick="switchAdminTab('redeem')" id="adm-tab-redeem"
+        class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 whitespace-nowrap transition flex items-center gap-2">
+        <i class="fa-solid fa-cash-register"></i><span>現場扣減核銷</span>
+      </button>
+      <button onclick="switchAdminTab('members')" id="adm-tab-members"
+        class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 whitespace-nowrap transition flex items-center gap-2">
+        <i class="fa-solid fa-users-gear"></i><span>會員帳號、密碼與電郵管理</span>
+      </button>
+      <button onclick="switchAdminTab('prizes')" id="adm-tab-prizes"
+        class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 whitespace-nowrap transition flex items-center gap-2">
+        <i class="fa-solid fa-tags"></i><span>獎項設定選單</span>
+      </button>
+      <button onclick="switchAdminTab('ledger')" id="adm-tab-ledger"
+        class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 whitespace-nowrap transition flex items-center gap-2">
+        <i class="fa-solid fa-envelope-open-text"></i><span>賽後電郵通知與帳目匯出</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: AWARD ENTRY (SMART TIE-SPLIT + MULTI-MEMBER BATCH FIXED PRIZES + OLD COUPON MIGRATION) -->
+    <div id="adm-panel-awards" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 glass-card rounded-3xl p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+            <i class="fa-solid fa-circle-plus text-emerald-400"></i>
+            <span>智能發放週賽獎金 / 舊券轉移入帳</span>
+          </h3>
+          <span class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold">
+            支援同分自動平分 · 舊式現金券轉移 · 多人批量
+          </span>
+        </div>
+
+        <form onsubmit="handleAdminAwardSubmit(event)" class="space-y-4">
+          <!-- Prize Category Switcher -->
+          <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-950 border border-slate-800">
+            <button type="button" onclick="setAwardInputMode('rank')" id="btn-award-mode-rank"
+              class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-ranking-star"></i>
+              <span>名次類 / 同分平分</span>
+            </button>
+            <button type="button" onclick="setAwardInputMode('fixed')" id="btn-award-mode-fixed"
+              class="py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-users-line"></i>
+              <span>固定獎金 / 舊券轉移 / 多人批量</span>
+            </button>
+          </div>
+
+          <!-- Prize Item & Match Meta -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label id="adm-award-prize-label" class="block text-xs font-semibold text-slate-300 mb-1.5">選擇獲獎項目（名次類：勾選多人時自動合併後續名次並平分）</label>
+              <select id="adm-award-prize" onchange="onAdminPrizeChange()"
+                class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white font-semibold focus:outline-none focus:border-emerald-500">
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">賽事週次 / 批次</label>
+              <input id="adm-award-week" type="text" required value="Week 2" placeholder="例如：Week 2 或 舊券轉移"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">比賽 / 入帳日期</label>
+              <input id="adm-award-date" type="date" required
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">局數 / 項目分類</label>
+              <select id="adm-award-game"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+                <option value="舊券轉移">舊券轉移 (先前舊式實體現金券餘額轉入)</option>
+                <option value="Game 1" selected>Game 1</option>
+                <option value="Game 2">Game 2</option>
+                <option value="Game 3">Game 3</option>
+                <option value="Game 4">Game 4</option>
+                <option value="Game 5">Game 5</option>
+                <option value="5 Games Total">5 Games Total (五局總瓶數)</option>
+                <option value="Finals">Finals (決賽)</option>
+                <option value="Clean Game">Clean Game</option>
+                <option value="Guessing Game">Guessing Game (競猜遊戲)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Multi-Member Quick Toggle Grid -->
+          <div class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                <i class="fa-solid fa-user-check text-amber-400"></i>
+                <span>點選獲獎隊員（可單選或多選）：</span>
+              </label>
+              <div class="flex items-center gap-1.5">
+                <input id="adm-award-member-filter" type="text" oninput="renderAwardMemberSelectorGrid()" placeholder="快速篩選隊員..."
+                  class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 w-28 sm:w-36 focus:outline-none focus:border-amber-500" />
+                <button type="button" onclick="selectAllAwardMembers()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-300 transition">全選</button>
+                <button type="button" onclick="clearAwardMembers()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-400 transition">清空</button>
+              </div>
+            </div>
+
+            <div id="adm-award-member-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Smart Tie-Split & Amount Calculation Box -->
+          <div class="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-500/30 space-y-3">
+            <div id="adm-tie-formula-banner" class="text-xs text-emerald-300 flex items-start gap-2">
+              <i class="fa-solid fa-calculator mt-0.5 text-emerald-400"></i>
+              <span id="adm-tie-formula-text">請點選上方獲獎隊員，系統將自動計算每人應得獎金。</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-300 mb-1">合併總獎金池 ($) <span class="text-slate-500">(可依比賽參數微調)</span></label>
+                <input id="adm-award-total-pool" type="number" min="0" step="any" oninput="onManualPoolChange()"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-amber-300 font-bold focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-300 mb-1">每位隊員實際入帳金額 ($)</label>
+                <input id="adm-award-amount" type="number" min="1" step="any" required oninput="onManualPerPersonChange()"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-emerald-500/50 text-base text-emerald-400 font-black focus:outline-none focus:border-emerald-400" />
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-emerald-500/20 flex items-center justify-between text-xs">
+              <span class="text-slate-400">本次入帳摘要：</span>
+              <span id="adm-batch-summary-text" class="font-bold text-white">尚未選擇隊員</span>
+            </div>
+          </div>
+
+          <button type="submit" id="adm-award-submit-btn"
+            class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-coins"></i>
+            <span>確認一鍵入帳</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-5 glass-card rounded-3xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-extrabold text-white">最新獎金入帳紀錄</h3>
+          <span class="text-xs text-slate-400">即時同步</span>
+        </div>
+        <div id="adm-recent-awards-list" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: ADMIN REDEMPTION -->
+    <div id="adm-panel-redeem" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-6 glass-card rounded-3xl p-6 space-y-5">
+        <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-cash-register text-amber-400"></i>
+          <span>總帳號代客現場核銷扣減</span>
+        </h3>
+        <form onsubmit="handleRedemptionSubmit(event, 'admin')" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">選擇扣減會員</label>
+            <select id="adm-redeem-member" onchange="onAdminRedeemMemberChange()"
+              class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500">
+            </select>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+            <span class="text-xs text-slate-400">該會員目前可用餘額</span>
+            <span class="text-2xl font-black text-amber-400">$<span id="adm-redeem-balance">0</span></span>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">本次扣款金額 ($)</label>
+            <input id="adm-redeem-amount" type="number" min="1" step="1" required placeholder="請輸入扣款金額"
+              class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white font-bold focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">核銷備註</label>
+            <input id="adm-redeem-note" type="text" placeholder="例如：球具店消費扣減"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500" />
+          </div>
+          <button type="submit"
+            class="w-full py-3.5 rounded-2xl gold-gradient text-slate-950 font-extrabold text-sm shadow-lg hover:brightness-110 transition">
+            確認扣減餘額
+          </button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-6 glass-card rounded-3xl p-6 space-y-4">
+        <h3 class="text-lg font-extrabold text-white">最新現場核銷紀錄</h3>
+        <div id="adm-recent-redeem-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: MEMBER ACCOUNTS, PASSWORDS, EMAILS & GOOGLE FORM IMPORT -->
+    <div id="adm-panel-members" class="hidden space-y-6">
+      <div class="glass-card rounded-3xl p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+              <i class="fa-solid fa-key text-amber-400"></i>
+              <span>會員登入帳號、密碼與電郵總覽（總帳號專屬權限）</span>
+            </h3>
+            <p class="text-xs text-slate-400 mt-1">
+              會員首次使用「電郵 + 電話號碼」登入並自行設定英數字帳號及密碼後，此表會即時更新；若會員忘記帳密，可在此查閱或一鍵重設。
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button onclick="openGoogleFormImportModal()"
+              class="px-4 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 font-extrabold text-xs sm:text-sm transition flex items-center gap-2">
+              <i class="fa-brands fa-google"></i>
+              <span>貼上 Google Form 報名表資料匯入</span>
+            </button>
+            <button onclick="openAddMemberModal()"
+              class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs sm:text-sm shadow hover:brightness-110 transition flex items-center gap-2">
+              <i class="fa-solid fa-user-plus"></i>
+              <span>手動新增會員</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search Filter -->
+        <div class="relative max-w-md">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+            <i class="fa-solid fa-search"></i>
+          </span>
+          <input id="adm-member-search" type="text" oninput="renderAdminMembersTable()" placeholder="搜尋隊員ID、姓名、電郵、電話或自訂帳號..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+        </div>
+
+        <!-- Responsive Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                <th class="py-3 px-3">隊員ID</th>
+                <th class="py-3 px-3">姓名</th>
+                <th class="py-3 px-3">聯絡電郵 Email</th>
+                <th class="py-3 px-3">電話號碼 (首次密碼)</th>
+                <th class="py-3 px-3">自訂登入帳號 (英數字)</th>
+                <th class="py-3 px-3">目前登入密碼</th>
+                <th class="py-3 px-3">帳號狀態</th>
+                <th class="py-3 px-3 text-right">可用餘額</th>
+                <th class="py-3 px-3 text-right">管理操作</th>
+              </tr>
+            </thead>
+            <tbody id="adm-members-tbody" class="divide-y divide-slate-800/80 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: PRIZE CONFIGURATION -->
+    <div id="adm-panel-prizes" class="hidden space-y-6">
+      <div class="glass-card rounded-3xl p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+              <i class="fa-solid fa-tags text-amber-400"></i>
+              <span>會賽獎項與轉移項目金額設定</span>
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">可隨時配合比賽參數調整「名次類獎金」基準金額，或設定「固定獎金／舊券轉移」預設金額，修改後即時同步至發放選單。</p>
+          </div>
+          <button onclick="openAddPrizeModal()"
+            class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition flex items-center gap-2 shrink-0">
+            <i class="fa-solid fa-plus"></i>
+            <span>新增自訂獎項</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Rank Prizes Column -->
+          <div class="space-y-3">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-ranking-star"></i>
+              <span>一、名次類獎金（同分時合併連續名次平分）</span>
+            </h4>
+            <div class="overflow-x-auto rounded-2xl border border-slate-800">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-900/90 border-b border-slate-800 text-xs text-slate-400">
+                    <th class="py-2.5 px-3">獲獎項目名稱</th>
+                    <th class="py-2.5 px-3">基準金額 ($)</th>
+                    <th class="py-2.5 px-3 text-right">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="adm-prizes-rank-tbody" class="divide-y divide-slate-800/80 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Fixed & Migration Prizes Column -->
+          <div class="space-y-3">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-users-line"></i>
+              <span>二、固定金額獎項 / 舊式實體現金券轉移</span>
+            </h4>
+            <div class="overflow-x-auto rounded-2xl border border-slate-800">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-900/90 border-b border-slate-800 text-xs text-slate-400">
+                    <th class="py-2.5 px-3">獲獎 / 轉移項目名稱</th>
+                    <th class="py-2.5 px-3">預設金額 ($)</th>
+                    <th class="py-2.5 px-3 text-right">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="adm-prizes-fixed-tbody" class="divide-y divide-slate-800/80 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: POST-MATCH WINNER EMAIL NOTIFICATION & FULL LEDGER -->
+    <div id="adm-panel-ledger" class="hidden space-y-6">
+      <!-- Google Sheet Cloud Connection Card -->
+      <div class="glass-card rounded-3xl p-6 space-y-4 border border-emerald-500/30">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold mb-1">
+              <i class="fa-brands fa-google-drive"></i>
+              <span>Google Sheet 即時雙向雲端同步設定</span>
+            </div>
+            <h3 class="text-base font-extrabold text-white">連接您的 Google Sheet 試算表網址</h3>
+            <p class="text-xs text-slate-400 mt-0.5">將 Google Sheet 的 Apps Script 部署網址貼於下方，之後每次新增會員、修改帳密、發放獎金或現場扣數都會自動同步寫入 Google Sheet。</p>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button type="button" onclick="pullFromGoogleSheet(true)" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-cloud-arrow-down"></i><span>從 Sheet 拉取最新資料</span>
+            </button>
+            <button type="button" onclick="pushToGoogleSheet(true)" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-cloud-arrow-up"></i><span>立即推送至 Sheet</span>
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="gsheet-webhook-url" type="url" placeholder="貼上 https://script.google.com/macros/s/....../exec 網址"
+            class="flex-1 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs font-mono focus:outline-none focus:border-emerald-400" />
+          <button type="button" onclick="saveGoogleSheetUrl()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition shrink-0">
+            儲存並測試連線
+          </button>
+        </div>
+      </div>
+
+      <!-- Post-Match Winner Email Notification Center -->
+      <div class="glass-card rounded-3xl p-6 space-y-5 border border-amber-500/30">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold mb-1">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>球會賽完結 · 自動發送獲獎電郵通知</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-white">賽後得獎球員現金獎電郵通知中心</h3>
+            <p class="text-xs text-slate-400 mt-0.5">選擇已完結的賽事週次，系統自動統計每位得獎球員的所有獲獎項目與最新可用餘額，一鍵發送獲獎通知電郵。</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select id="email-notify-week-select" onchange="renderWinnerEmailPreviewList()"
+              class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white font-bold focus:outline-none focus:border-amber-500">
+            </select>
+            <button onclick="sendAllWinnerEmails()"
+              class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition flex items-center gap-2">
+              <i class="fa-solid fa-envelope-circle-check"></i>
+              <span>一鍵發送電郵給全部得獎球員</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="winner-email-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Data Export & Backup Bar -->
+      <div class="glass-card rounded-3xl p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-lg font-extrabold text-white">完整帳目總表與備份匯出</h3>
+            <p class="text-xs text-slate-400">可下載最新 CSV 總報表或 JSON 系統備份檔；執行「重置為初始資料」前系統會自動下載一份 CSV 總報表作多層保護。</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportCSVReport()"
+              class="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-csv"></i><span>匯出 CSV 總報表</span>
+            </button>
+            <button onclick="exportJSONBackup()"
+              class="px-4 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-download"></i><span>下載備份 (.json)</span>
+            </button>
+            <label class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-upload"></i><span>匯入備份</span>
+              <input type="file" accept=".json" onchange="importJSONBackup(event)" class="hidden" />
+            </label>
+            <button onclick="confirmResetToExcelDefault()"
+              class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-rotate-left"></i><span>重置為初始資料</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Award & Redemption Ledgers -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-3xl p-6 space-y-3">
+          <h4 class="text-base font-extrabold text-emerald-400">所有週賽獎金明細 (<span id="ledger-award-total-count">0</span>)</h4>
+          <div id="ledger-awards-container" class="space-y-2 max-h-[450px] overflow-y-auto pr-1"></div>
+        </div>
+        <div class="glass-card rounded-3xl p-6 space-y-3">
+          <h4 class="text-base font-extrabold text-sky-400">所有現場核銷明細 (<span id="ledger-redeem-total-count">0</span>)</h4>
+          <div id="ledger-redeems-container" class="space-y-2 max-h-[450px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal 1: First-Time Member Account & Password Setup (Enforced on 1st Email+Phone Login) -->
+  <div id="modal-first-login" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 sm:p-8 border border-amber-500/40 shadow-2xl space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl shrink-0">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <div>
+          <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">首次登入安全設定</span>
+          <h3 class="text-xl font-black text-white">請設定自訂登入帳號及密碼</h3>
+        </div>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        歡迎 <strong id="first-login-member-name" class="text-amber-400">--</strong>！為保障您的電子現金券私隱安全，初次使用電郵與電話號碼驗證後，請立即設定一組<strong>包含英文字母及數字的個人登入帳號</strong>與<strong>個人新密碼</strong>。設定後管理員後台將同步更新。
+      </p>
+      <form onsubmit="submitFirstTimeSetup(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">設定個人登入帳號（必須同時包含英文字母及數字，4-20字元）</label>
+          <input id="first-new-loginid" type="text" required minlength="4" maxlength="20" placeholder="例如：storm2027 或 nicholas88"
+            class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono text-sm focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">設定新密碼（至少 4 個字元，不可與電話相同）</label>
+          <input id="first-new-pwd" type="password" required minlength="4" placeholder="請輸入您的個人新密碼"
+            class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">再次確認新密碼</label>
+          <input id="first-confirm-pwd" type="password" required minlength="4" placeholder="請再次輸入新密碼"
+            class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500" />
+        </div>
+        <button type="submit"
+          class="w-full py-3.5 rounded-2xl gold-gradient text-slate-950 font-extrabold text-sm shadow-lg hover:brightness-110 transition">
+          儲存自訂帳號與密碼並進入帳戶
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Member Voluntary Password Change -->
+  <div id="modal-member-self-pwd" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-white">修改個人登入密碼</h3>
+        <button onclick="closeModal('modal-member-self-pwd')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="submitMemberVoluntaryPwd(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">目前登入帳號（唯讀）</label>
+          <input id="self-current-loginid" type="text" readonly
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sky-300 font-mono text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">目前密碼</label>
+          <input id="self-old-pwd" type="password" required class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">新密碼（至少 4 個字元）</label>
+          <input id="self-new-pwd" type="password" required minlength="4" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">確認新密碼</label>
+          <input id="self-confirm-pwd" type="password" required minlength="4" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-member-self-pwd')" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm font-bold">取消</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl gold-gradient text-slate-950 text-sm font-extrabold">確認更新</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Admin Add New Member -->
+  <div id="modal-add-member" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-white">新增會員帳號（首次電郵＋電話啟用）</h3>
+        <button onclick="closeModal('modal-add-member')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="submitNewMember(event)" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">隊員ID</label>
+            <input id="new-m-id" type="text" required placeholder="例如：S005"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">隊員姓名</label>
+            <input id="new-m-name" type="text" required placeholder="英文或中文姓名"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">聯絡電郵 Email（首次登入帳號）</label>
+          <input id="new-m-email" type="email" required placeholder="例如：member@gmail.com"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">電話號碼（首次登入密碼）</label>
+            <input id="new-m-phone" type="text" required placeholder="例如：91234567"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">出生(月)(日) 4碼</label>
+            <input id="new-m-bday" type="text" placeholder="例如：0815"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-mono" />
+          </div>
+        </div>
+        <p class="text-[11px] text-amber-400/90 bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5">
+          <i class="fa-solid fa-circle-info mr-1"></i>會員首次使用「電郵 + 電話號碼」登入後，系統會強制要求其自訂英數字登入帳號及個人新密碼，並即時同步至此後台。
+        </p>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-add-member')" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm font-bold">取消</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl gold-gradient text-slate-950 text-sm font-extrabold">建立會員</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Admin Batch Import from Google Form -->
+  <div id="modal-gform-import" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-xl w-full p-6 space-y-4 border border-sky-500/30">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+          <i class="fa-brands fa-google text-sky-400"></i>
+          <span>從 Google Form 回應試算表批量匯入會員</span>
+        </h3>
+        <button onclick="closeModal('modal-gform-import')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        請在 Google Form 回應試算表中，直接選取並複製資料列（欄位順序：<code class="text-amber-300">時間戳記 | 姓名 | 出生月日 | 電話號碼 | 電郵</code>，或直接貼上含電郵與電話的資料列），系統將自動分配隊員編號並設定「首次電郵＋電話啟用」狀態。
+      </p>
+      <textarea id="gform-paste-textarea" rows="6" placeholder="在此貼上從 Google Sheet 複製的報名資料列..."
+        class="w-full p-3.5 rounded-2xl bg-slate-950 border border-slate-700 text-xs text-white font-mono focus:outline-none focus:border-sky-400"></textarea>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeModal('modal-gform-import')" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm font-bold">取消</button>
+        <button type="button" onclick="processGoogleFormPasteImport()" class="flex-1 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-extrabold">立即解析並匯入會員</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Admin Edit Member Credentials & Email -->
+  <div id="modal-admin-reset-pwd" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-white">編輯會員帳號、密碼及聯絡電郵</h3>
+        <button onclick="closeModal('modal-admin-reset-pwd')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <p class="text-xs text-slate-400">正在編輯隊員：<strong id="reset-target-label" class="text-amber-400">--</strong></p>
+      <form onsubmit="submitAdminResetPwd(event)" class="space-y-4">
+        <input type="hidden" id="reset-target-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">聯絡電郵 Email</label>
+          <input id="reset-email-input" type="email" placeholder="輸入會員電郵"
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">電話號碼（首次登入密碼）</label>
+          <input id="reset-phone-input" type="text" required placeholder="例如：91234567"
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">自訂登入帳號 (英數字)</label>
+            <input id="reset-loginid-input" type="text" placeholder="留空代表尚未啟用"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sky-300 font-mono text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">目前登入密碼</label>
+            <input id="reset-pwd-input" type="text" placeholder="留空代表尚未啟用"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-amber-300 font-mono text-sm" />
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="reset-require-change" type="checkbox" class="rounded bg-slate-900 border-slate-700 text-amber-500 focus:ring-amber-500" />
+          <label for="reset-require-change" class="text-xs text-slate-300">重設為「待首次電郵＋電話啟用」（清空自訂帳密，讓會員重新設定）</label>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-admin-reset-pwd')" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm font-bold">取消</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl gold-gradient text-slate-950 text-sm font-extrabold">儲存變更</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 6: Admin Add New Prize -->
+  <div id="modal-add-prize" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-white">新增自訂獎項</h3>
+        <button onclick="closeModal('modal-add-prize')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="submitNewPrize(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">獎項類別</label>
+          <select id="new-prize-category" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm">
+            <option value="fixed">固定金額獎項 / 轉移項目（人數不定，每人固定金額）</option>
+            <option value="rank">名次類獎金（支持同分合併後續名次平分）</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">獲獎項目名稱</label>
+          <input id="new-prize-name" type="text" required placeholder="例如：單局最高分特別獎"
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">預設獎金金額 ($)</label>
+          <input id="new-prize-amount" type="number" min="1" step="1" required placeholder="例如：100"
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-bold" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-add-prize')" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm font-bold">取消</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-sm font-extrabold">新增獎項</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 7: Custom Confirm Dialog (Replaces browser confirm()) -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-6 space-y-4">
+      <h3 id="confirm-title" class="text-lg font-extrabold text-white">確認操作</h3>
+      <p id="confirm-message" class="text-sm text-slate-300">--</p>
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeModal('modal-confirm')" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm font-bold">取消</button>
+        <button id="confirm-ok-btn" class="flex-1 py-2.5 rounded-xl bg-rose-500 text-white text-sm font-extrabold">確定執行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="py-4 text-center text-[11px] text-slate-500 border-t border-slate-900/80">
+    Storm Bowling Club · 電子現金券及獎金管理系統
+  </footer>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    const STORAGE_KEY = 'storm_bowling_coupon_db_v4';
+    const GSHEET_URL_KEY = 'storm_bowling_gsheet_api_url';
+
+    // Fixed Credentials for Shop Staff & Master Admin
+    const SYSTEM_ACCOUNTS = {
+      staff: { username: 'staff', password: 'staff888', displayName: '店舖核銷職員' },
+      admin: { username: 'admin', password: 'storm2027', displayName: 'Storm 總帳號管理員' }
+    };
+
+    // Initial Seed Data (Pre-populated with user's 2 emails + Excel members & prizes)
+    const DEFAULT_DATA = {
+      members: [
+        { id: 'S001', name: 'Test', birthday: '0229', phone: '91234567', email: 'chn@cghc.edu.hk', loginId: '', password: '', mustSetupAccount: true, role: 'Chair' },
+        { id: 'S002', name: 'Nicholas Chan', birthday: '0706', phone: '66096717', email: 'nicholas.chan.ho.nam@gmail.com', loginId: '', password: '', mustSetupAccount: true, role: 'Chair' },
+        { id: 'S003', name: 'Angus Fung', birthday: '0511', phone: '61702588', email: '', loginId: '', password: '', mustSetupAccount: true, role: 'Chair' },
+        { id: 'S004', name: 'Wallace Yam', birthday: '1031', phone: '60731031', email: '', loginId: '', password: '', mustSetupAccount: true, role: 'Member' }
+      ],
+      awards: [
+        { id: 'R1', memberId: 'S001', memberName: 'Test', week: 'Week 1', date: '2026-11-01', game: 'Game 1', prizeName: '每局 Jackpot 第三名', amount: 100 }
+      ],
+      redemptions: [
+        { id: 'X1', memberId: 'S001', memberName: 'Test', amount: 100, datetime: '2026-11-10 19:30', note: '現場現金券核銷' }
+      ],
+      prizes: [
+        // Variable / Rank-based prizes (support tie-splitting across consecutive ranks)
+        { name: '每局 Jackpot 第一名', amount: 200, category: 'rank', group: 'jackpot', rankOrder: 1 },
+        { name: '每局 Jackpot 第二名', amount: 150, category: 'rank', group: 'jackpot', rankOrder: 2 },
+        { name: '每局 Jackpot 第三名', amount: 100, category: 'rank', group: 'jackpot', rankOrder: 3 },
+        { name: '每局 Jackpot 第四名', amount: 50,  category: 'rank', group: 'jackpot', rankOrder: 4 },
+        { name: '每局 Jackpot 第五名', amount: 30,  category: 'rank', group: 'jackpot', rankOrder: 5 },
+        { name: '每局 Jackpot 第六名', amount: 30,  category: 'rank', group: 'jackpot', rankOrder: 6 },
+        { name: '五局總瓶數 第一名', amount: 150, category: 'rank', group: 'series5', rankOrder: 1 },
+        { name: '五局總瓶數 第二名', amount: 100, category: 'rank', group: 'series5', rankOrder: 2 },
+        { name: '決賽 第一名', amount: 250, category: 'rank', group: 'finals', rankOrder: 1 },
+        { name: '決賽 第二名', amount: 200, category: 'rank', group: 'finals', rankOrder: 2 },
+        { name: '決賽 第三名', amount: 150, category: 'rank', group: 'finals', rankOrder: 3 },
+        { name: '決賽 第四名', amount: 100, category: 'rank', group: 'finals', rankOrder: 4 },
+        // Old Paper Coupon Migration + Fixed-amount prizes
+        { name: '先前舊式實體現金券轉移', amount: 100, category: 'fixed' },
+        { name: 'Clean Game 1局', amount: 20, category: 'fixed' },
+        { name: 'Clean Game 2局', amount: 40, category: 'fixed' },
+        { name: 'Clean Game 3局', amount: 120, category: 'fixed' },
+        { name: 'Clean Game 4局', amount: 160, category: 'fixed' },
+        { name: 'Clean Game 5局', amount: 200, category: 'fixed' },
+        { name: '競猜遊戲', amount: 20, category: 'fixed' },
+        { name: '競猜遊戲 (被抽中)', amount: 50, category: 'fixed' }
+      ]
+    };
+
+    let db = loadDatabase();
+    let currentLoginRole = 'member';
+    let currentSession = null; // { role: 'member'|'staff'|'admin', memberId?: string }
+    let pendingFirstLoginMemberId = null;
+
+    // Award multi-selection state
+    let currentAwardMode = 'rank'; // 'rank' | 'fixed'
+    let selectedAwardMemberIds = new Set();
+
+    function normalizeMemberSchema(members) {
+      return members.map(m => ({
+        ...m,
+        email: m.email || '',
+        phone: m.phone || '',
+        loginId: m.loginId || '',
+        password: m.password || '',
+        mustSetupAccount: typeof m.mustSetupAccount === 'boolean' ? m.mustSetupAccount : (!m.loginId || !m.password)
+      }));
+    }
+
+    function normalizePrizeSchema(prizes) {
+      const defaultsMap = new Map(DEFAULT_DATA.prizes.map(p => [p.name, p]));
+      const normalized = prizes.map((p, idx) => {
+        const def = defaultsMap.get(p.name);
+        if (p.category) return { ...def, ...p };
+        if (def) return { ...def, amount: p.amount };
+        return { name: p.name, amount: p.amount, category: 'fixed', rankOrder: idx + 1 };
+      });
+      if (!normalized.some(p => p.name === '先前舊式實體現金券轉移')) {
+        normalized.unshift({ name: '先前舊式實體現金券轉移', amount: 100, category: 'fixed' });
+      }
+      return normalized;
+    }
+
+    function loadDatabase() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const initial = JSON.parse(JSON.stringify(DEFAULT_DATA));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+          return initial;
+        }
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.members)) parsed.members = normalizeMemberSchema(parsed.members);
+        if (Array.isArray(parsed.prizes)) parsed.prizes = normalizePrizeSchema(parsed.prizes);
+        return parsed;
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+    }
+
+    function saveDatabase() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        if (getGoogleSheetUrl()) {
+          pushToGoogleSheet(false);
+        }
+      } catch (e) {
+        showToast('儲存資料時發生錯誤，請檢查瀏覽器儲存空間。', 'error');
+      }
+    }
+
+    // ==================== GOOGLE SHEET CLOUD SYNC BRIDGE ====================
+    function getGoogleSheetUrl() {
+      return (localStorage.getItem(GSHEET_URL_KEY) || '').trim();
+    }
+
+    function updateCloudBadgeUI() {
+      const badge = document.getElementById('cloud-sync-badge');
+      const urlInput = document.getElementById('gsheet-webhook-url');
+      const url = getGoogleSheetUrl();
+      if (urlInput && !urlInput.value && url) {
+        urlInput.value = url;
+      }
+      if (badge) {
+        if (url) {
+          badge.classList.remove('hidden');
+          badge.classList.add('inline-flex');
+        } else {
+          badge.classList.add('hidden');
+          badge.classList.remove('inline-flex');
+        }
+      }
+    }
+
+    function saveGoogleSheetUrl() {
+      const input = document.getElementById('gsheet-webhook-url');
+      const url = (input.value || '').trim();
+      if (!url) {
+        localStorage.removeItem(GSHEET_URL_KEY);
+        updateCloudBadgeUI();
+        showToast('已清除 Google Sheet 連線設定，目前僅使用本機儲存。', 'info');
+        return;
+      }
+      if (!url.startsWith('https://script.google.com/')) {
+        showToast('網址格式不正確，請貼上 https://script.google.com/macros/s/.../exec 網址。', 'error');
+        return;
+      }
+      localStorage.setItem(GSHEET_URL_KEY, url);
+      updateCloudBadgeUI();
+      pullFromGoogleSheet(true);
+    }
+
+    async function pullFromGoogleSheet(notifyUser = false) {
+      const url = getGoogleSheetUrl();
+      if (!url) {
+        if (notifyUser) showToast('請先輸入並儲存 Google Apps Script 網址。', 'error');
+        return;
+      }
+      try {
+        if (notifyUser) showToast('正在從 Google Sheet 讀取最新資料...', 'info');
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.status === 'ok' && json.data) {
+          if (Array.isArray(json.data.members) && json.data.members.length > 0) {
+            db.members = normalizeMemberSchema(json.data.members);
+          }
+          if (Array.isArray(json.data.awards)) {
+            db.awards = json.data.awards;
+          }
+          if (Array.isArray(json.data.redemptions)) {
+            db.redemptions = json.data.redemptions;
+          }
+          if (Array.isArray(json.data.prizes) && json.data.prizes.length > 0) {
+            db.prizes = normalizePrizeSchema(json.data.prizes);
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+          if (currentSession) enterAuthenticatedView();
+          if (notifyUser) showToast('Google Sheet 連線成功！已載入最新雲端試算表資料。', 'success');
+        } else {
+          throw new Error(json.message || '讀取失敗');
+        }
+      } catch (err) {
+        if (notifyUser) showToast('無法連線至 Google Sheet，請確認 Apps Script 部署權限已設為「所有人 (Anyone)」。', 'error');
+      }
+    }
+
+    async function pushToGoogleSheet(notifyUser = false) {
+      const url = getGoogleSheetUrl();
+      if (!url) {
+        if (notifyUser) showToast('請先輸入並儲存 Google Apps Script 網址。', 'error');
+        return;
+      }
+      try {
+        if (notifyUser) showToast('正在將最新資料推送至 Google Sheet...', 'info');
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'syncAll', data: db })
+        });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          if (notifyUser) showToast('已成功將全部帳目與會員資料同步至 Google Sheet！', 'success');
+        } else {
+          throw new Error(json.message || '同步失敗');
+        }
+      } catch (err) {
+        if (notifyUser) showToast('推送至 Google Sheet 失敗，請檢查網路或 Apps Script 部署設定。', 'error');
+      }
+    }
+
+    // ==================== FINANCIAL CALCULATORS ====================
+    function getMemberFinancials(memberId) {
+      const memberAwards = db.awards.filter(a => a.memberId === memberId);
+      const memberRedemptions = db.redemptions.filter(r => r.memberId === memberId);
+      const totalAwarded = Number(memberAwards.reduce((sum, item) => sum + Number(item.amount || 0), 0).toFixed(2));
+      const totalRedeemed = Number(memberRedemptions.reduce((sum, item) => sum + Number(item.amount || 0), 0).toFixed(2));
+      const availableBalance = Math.max(0, Number((totalAwarded - totalRedeemed).toFixed(2)));
+      return { totalAwarded, totalRedeemed, availableBalance, memberAwards, memberRedemptions };
+    }
+
+    // ==================== UI & NAVIGATION HELPERS ====================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+        info: 'bg-slate-900/95 border-amber-500/50 text-amber-100'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        error: 'fa-circle-exclamation text-rose-400',
+        info: 'fa-circle-info text-amber-400'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto p-3.5 rounded-2xl border shadow-xl backdrop-blur-md text-xs sm:text-sm font-medium flex items-start gap-2.5 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} mt-0.5 text-base"></i><span class="flex-1">${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn.querySelector('i');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+      }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.onclick = () => {
+        closeModal('modal-confirm');
+        onConfirm();
+      };
+      openModal('modal-confirm');
+    }
+
+    // ==================== LOGIN & AUTHENTICATION ====================
+    function setLoginRole(role) {
+      currentLoginRole = role;
+      ['member', 'staff', 'admin'].forEach(r => {
+        const tab = document.getElementById(`tab-role-${r}`);
+        if (r === role) {
+          tab.className = 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1.5 bg-amber-500 text-slate-950 shadow';
+        } else {
+          tab.className = 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1.5 text-slate-400 hover:text-white';
+        }
+      });
+
+      const hintBox = document.getElementById('role-privacy-hint');
+      const idLabel = document.getElementById('login-id-label');
+      const pwdLabel = document.getElementById('login-pwd-label');
+      const idInput = document.getElementById('login-username');
+      const pwdInput = document.getElementById('login-password');
+
+      if (role === 'member') {
+        hintBox.innerHTML = `<i class="fa-solid fa-lock text-amber-400 mt-0.5"></i><div><span class="font-bold text-amber-400 block mb-0.5">普通會員私隱保護模式</span><span>首次登入請輸入「註冊電郵」及「電話號碼」啟用並設定個人英數字帳號與新密碼；已啟用會員請使用自訂帳號及密碼登入。</span></div>`;
+        idLabel.textContent = '登入帳號 或 註冊電郵（首次登入）';
+        pwdLabel.textContent = '個人密碼 或 電話號碼（首次登入）';
+        idInput.placeholder = '首次登入請輸入電郵 / 已啟用請輸入英數字帳號';
+        pwdInput.placeholder = '首次登入請輸入電話號碼 / 已啟用請輸入個人密碼';
+      } else if (role === 'staff') {
+        hintBox.innerHTML = `<i class="fa-solid fa-store text-sky-400 mt-0.5"></i><div><span class="font-bold text-sky-400 block mb-0.5">店舖職員核銷權限</span><span>僅限執行會員現場現金券扣數與查閱餘額，系統自動屏蔽所有會員密碼與敏感個資。</span></div>`;
+        idLabel.textContent = '店舖職員帳號';
+        pwdLabel.textContent = '職員登入密碼';
+        idInput.placeholder = '請輸入職員帳號';
+        pwdInput.placeholder = '請輸入職員密碼';
+      } else {
+        hintBox.innerHTML = `<i class="fa-solid fa-shield-halved text-emerald-400 mt-0.5"></i><div><span class="font-bold text-emerald-400 block mb-0.5">總帳號最高管理權限</span><span>擁有週賽獎金入帳（含同分平分、舊券轉移）、現場核銷、查閱會員帳號密碼及發送賽後電郵的完整權限。</span></div>`;
+        idLabel.textContent = '總帳號管理員 ID';
+        pwdLabel.textContent = '總帳號管理密碼';
+        idInput.placeholder = '請輸入總帳號';
+        pwdInput.placeholder = '請輸入總帳號密碼';
+      }
+      idInput.value = '';
+      pwdInput.value = '';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const rawId = document.getElementById('login-username').value.trim();
+      const rawPwd = document.getElementById('login-password').value.trim();
+
+      if (currentLoginRole === 'member') {
+        const lowerInput = rawId.toLowerCase();
+
+        // Case A: First-time activation login via Registered Email + Phone Number
+        const memberByEmail = db.members.find(m => m.email && m.email.toLowerCase() === lowerInput);
+        if (memberByEmail) {
+          if (!memberByEmail.mustSetupAccount && memberByEmail.loginId && memberByEmail.password) {
+            showToast(`您已完成首次設定，請改用您自訂的英數字帳號「${memberByEmail.loginId}」及新密碼登入！`, 'info');
+            return;
+          }
+          if (String(memberByEmail.phone).trim() !== rawPwd) {
+            showToast('首次登入驗證失敗：電郵或電話號碼不正確，請確認後重試。', 'error');
+            return;
+          }
+          pendingFirstLoginMemberId = memberByEmail.id;
+          document.getElementById('first-login-member-name').textContent = `${memberByEmail.name} (${memberByEmail.id})`;
+          document.getElementById('first-new-loginid').value = '';
+          document.getElementById('first-new-pwd').value = '';
+          document.getElementById('first-confirm-pwd').value = '';
+          openModal('modal-first-login');
+          return;
+        }
+
+        // Case B: Returning member login via custom alphanumeric Login ID + Password
+        const memberByLoginId = db.members.find(m =>
+          !m.mustSetupAccount && m.loginId && m.loginId.toLowerCase() === lowerInput
+        );
+        if (!memberByLoginId || String(memberByLoginId.password) !== rawPwd) {
+          showToast('帳號或密碼錯誤！若是首次登入，請輸入您的「註冊電郵」及「電話號碼」。', 'error');
+          return;
+        }
+
+        currentSession = { role: 'member', memberId: memberByLoginId.id };
+        enterAuthenticatedView();
+        showToast(`歡迎回來，${memberByLoginId.name}！`, 'success');
+      } else if (currentLoginRole === 'staff') {
+        if (rawId === SYSTEM_ACCOUNTS.staff.username && rawPwd === SYSTEM_ACCOUNTS.staff.password) {
+          currentSession = { role: 'staff' };
+          enterAuthenticatedView();
+          showToast('已登入店舖職員核銷系統。', 'success');
+        } else {
+          showToast('店舖職員帳號或密碼不正確。', 'error');
+        }
+      } else if (currentLoginRole === 'admin') {
+        if (rawId === SYSTEM_ACCOUNTS.admin.username && rawPwd === SYSTEM_ACCOUNTS.admin.password) {
+          currentSession = { role: 'admin' };
+          enterAuthenticatedView();
+          showToast('已登入總帳號管理後台。', 'success');
+        } else {
+          showToast('總帳號或管理密碼不正確。', 'error');
+        }
+      }
+    }
+
+    function submitFirstTimeSetup(e) {
+      e.preventDefault();
+      const newLoginId = document.getElementById('first-new-loginid').value.trim();
+      const newPwd = document.getElementById('first-new-pwd').value.trim();
+      const confirmPwd = document.getElementById('first-confirm-pwd').value.trim();
+
+      const member = db.members.find(m => m.id === pendingFirstLoginMemberId);
+      if (!member) return;
+
+      // Validate custom login ID: alphanumeric containing BOTH letters and numbers, 4-20 chars
+      const hasLetter = /[a-zA-Z]/.test(newLoginId);
+      const hasNumber = /[0-9]/.test(newLoginId);
+      const validChars = /^[a-zA-Z0-9_.-]+$/.test(newLoginId);
+      if (newLoginId.length < 4 || newLoginId.length > 20 || !hasLetter || !hasNumber || !validChars) {
+        showToast('登入帳號必須為 4–20 位，且同時包含「英文字母」及「數字」！', 'error');
+        return;
+      }
+
+      // Check uniqueness across all members & system accounts
+      const lowerNewId = newLoginId.toLowerCase();
+      const isDuplicate = db.members.some(m => m.id !== member.id && m.loginId && m.loginId.toLowerCase() === lowerNewId)
+        || lowerNewId === SYSTEM_ACCOUNTS.staff.username
+        || lowerNewId === SYSTEM_ACCOUNTS.admin.username;
+      if (isDuplicate) {
+        showToast('此登入帳號已被其他會員使用，請換一組英數字組合。', 'error');
+        return;
+      }
+
+      if (newPwd.length < 4) {
+        showToast('新密碼長度至少需要 4 個字元。', 'error');
+        return;
+      }
+      if (newPwd === String(member.phone)) {
+        showToast('為了您的帳戶安全，新密碼不可與電話號碼相同。', 'error');
+        return;
+      }
+      if (newPwd !== confirmPwd) {
+        showToast('兩次輸入的新密碼不一致，請重新確認。', 'error');
+        return;
+      }
+
+      // Update member credentials & sync immediately to Admin backend
+      member.loginId = newLoginId;
+      member.password = newPwd;
+      member.mustSetupAccount = false;
+      saveDatabase();
+
+      closeModal('modal-first-login');
+      currentSession = { role: 'member', memberId: member.id };
+      pendingFirstLoginMemberId = null;
+      enterAuthenticatedView();
+      showToast(`設定成功！您的新登入帳號為「${newLoginId}」，已同步更新至系統後台。`, 'success');
+    }
+
+    function enterAuthenticatedView() {
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('app-header').classList.remove('hidden');
+      document.getElementById('view-member').classList.add('hidden');
+      document.getElementById('view-staff').classList.add('hidden');
+      document.getElementById('view-admin').classList.add('hidden');
+      document.getElementById('btn-member-change-pwd').classList.add('hidden');
+      updateCloudBadgeUI();
+
+      const badge = document.getElementById('header-role-badge');
+
+      if (currentSession.role === 'member') {
+        badge.textContent = '普通會員專區';
+        badge.className = 'px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30';
+        document.getElementById('btn-member-change-pwd').classList.remove('hidden');
+        document.getElementById('view-member').classList.remove('hidden');
+        renderMemberDashboard();
+      } else if (currentSession.role === 'staff') {
+        badge.textContent = '店舖職員核銷';
+        badge.className = 'px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-sky-500/20 text-sky-400 border border-sky-500/30';
+        document.getElementById('view-staff').classList.remove('hidden');
+        renderStaffDashboard();
+      } else if (currentSession.role === 'admin') {
+        badge.textContent = '總帳號管理後台';
+        badge.className = 'px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+        document.getElementById('view-admin').classList.remove('hidden');
+        renderAdminDashboard();
+      }
+    }
+
+    function logout() {
+      currentSession = null;
+      document.getElementById('app-header').classList.add('hidden');
+      document.getElementById('view-member').classList.add('hidden');
+      document.getElementById('view-staff').classList.add('hidden');
+      document.getElementById('view-admin').classList.add('hidden');
+      document.getElementById('view-login').classList.remove('hidden');
+      setLoginRole(currentLoginRole);
+      showToast('您已安全登出系統。', 'info');
+    }
+
+    // ==================== MEMBER DASHBOARD LOGIC ====================
+    function renderMemberDashboard() {
+      const member = db.members.find(m => m.id === currentSession.memberId);
+      if (!member) return logout();
+
+      const fin = getMemberFinancials(member.id);
+      document.getElementById('member-welcome-name').textContent = member.name;
+      document.getElementById('member-card-id').textContent = member.id;
+      document.getElementById('member-card-loginid').textContent = member.loginId || '尚未設定';
+      document.getElementById('member-card-email').textContent = member.email || '未登記電郵';
+      document.getElementById('member-balance').textContent = fin.availableBalance;
+      document.getElementById('member-total-won').textContent = fin.totalAwarded;
+      document.getElementById('member-total-spent').textContent = fin.totalRedeemed;
+      document.getElementById('m-award-count').textContent = fin.memberAwards.length;
+      document.getElementById('m-redeem-count').textContent = fin.memberRedemptions.length;
+
+      const awardsPanel = document.getElementById('member-awards-panel');
+      if (fin.memberAwards.length === 0) {
+        awardsPanel.innerHTML = `<div class="text-center py-10 text-slate-500 text-sm">暫無獲獎紀錄，繼續加油！</div>`;
+      } else {
+        awardsPanel.innerHTML = [...fin.memberAwards].reverse().map(a => `
+          <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800/90 flex items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">${escapeHTML(a.week)}</span>
+                <span class="text-xs text-slate-400">${escapeHTML(a.date)} · ${escapeHTML(a.game)}</span>
+              </div>
+              <p class="text-sm sm:text-base font-bold text-white">${escapeHTML(a.prizeName)}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-lg sm:text-xl font-black text-emerald-400">+$${a.amount}</span>
+              <span class="block text-[10px] text-slate-500 font-mono">${escapeHTML(a.id)}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const redeemPanel = document.getElementById('member-redemptions-panel');
+      if (fin.memberRedemptions.length === 0) {
+        redeemPanel.innerHTML = `<div class="text-center py-10 text-slate-500 text-sm">暫無電子現金券扣數紀錄。</div>`;
+      } else {
+        redeemPanel.innerHTML = [...fin.memberRedemptions].reverse().map(r => `
+          <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800/90 flex items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-400 text-[11px] font-bold">現場核銷</span>
+                <span class="text-xs text-slate-400">${escapeHTML(r.datetime)}</span>
+              </div>
+              <p class="text-sm font-semibold text-slate-200">${escapeHTML(r.note || '店舖現場現金券扣減')}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-lg sm:text-xl font-black text-rose-400">-$${r.amount}</span>
+              <span class="block text-[10px] text-slate-500 font-mono">${escapeHTML(r.id)}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function switchMemberTab(tab) {
+      const awardsTab = document.getElementById('m-tab-awards');
+      const redeemTab = document.getElementById('m-tab-redemptions');
+      if (tab === 'awards') {
+        awardsTab.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 transition';
+        redeemTab.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:text-white transition';
+        document.getElementById('member-awards-panel').classList.remove('hidden');
+        document.getElementById('member-redemptions-panel').classList.add('hidden');
+      } else {
+        redeemTab.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 transition';
+        awardsTab.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:text-white transition';
+        document.getElementById('member-redemptions-panel').classList.remove('hidden');
+        document.getElementById('member-awards-panel').classList.add('hidden');
+      }
+    }
+
+    function openMemberSelfPwdModal() {
+      const member = db.members.find(m => m.id === currentSession.memberId);
+      document.getElementById('self-current-loginid').value = member ? member.loginId : '';
+      document.getElementById('self-old-pwd').value = '';
+      document.getElementById('self-new-pwd').value = '';
+      document.getElementById('self-confirm-pwd').value = '';
+      openModal('modal-member-self-pwd');
+    }
+
+    function submitMemberVoluntaryPwd(e) {
+      e.preventDefault();
+      const oldPwd = document.getElementById('self-old-pwd').value.trim();
+      const newPwd = document.getElementById('self-new-pwd').value.trim();
+      const confirmPwd = document.getElementById('self-confirm-pwd').value.trim();
+      const member = db.members.find(m => m.id === currentSession.memberId);
+      if (!member) return;
+
+      if (String(member.password) !== oldPwd) {
+        showToast('目前密碼輸入不正確。', 'error');
+        return;
+      }
+      if (newPwd !== confirmPwd) {
+        showToast('兩次輸入的新密碼不相符。', 'error');
+        return;
+      }
+      member.password = newPwd;
+      saveDatabase();
+      closeModal('modal-member-self-pwd');
+      showToast('個人密碼已成功更新並同步至後台！', 'success');
+    }
+
+    // ==================== SHOP STAFF DASHBOARD LOGIC ====================
+    function renderStaffDashboard() {
+      filterStaffMembers();
+      renderStaffRedemptionList();
+    }
+
+    function filterStaffMembers() {
+      const keyword = (document.getElementById('staff-member-search').value || '').trim().toLowerCase();
+      const select = document.getElementById('staff-member-select');
+      const filtered = db.members.filter(m =>
+        m.id.toLowerCase().includes(keyword) || m.name.toLowerCase().includes(keyword)
+      );
+
+      if (filtered.length === 0) {
+        select.innerHTML = `<option value="">找不到符合的會員</option>`;
+        document.getElementById('staff-target-name').textContent = '--';
+        document.getElementById('staff-target-balance').textContent = '0';
+        return;
+      }
+
+      select.innerHTML = filtered.map(m => {
+        const fin = getMemberFinancials(m.id);
+        return `<option value="${escapeHTML(m.id)}">${escapeHTML(m.id)} - ${escapeHTML(m.name)} (可用餘額: $${fin.availableBalance})</option>`;
+      }).join('');
+      onStaffMemberSelected();
+    }
+
+    function onStaffMemberSelected() {
+      const memberId = document.getElementById('staff-member-select').value;
+      const member = db.members.find(m => m.id === memberId);
+      if (!member) return;
+      const fin = getMemberFinancials(member.id);
+      document.getElementById('staff-target-name').textContent = `${member.name} (${member.id})`;
+      document.getElementById('staff-target-balance').textContent = fin.availableBalance;
+    }
+
+    function renderStaffRedemptionList() {
+      const listEl = document.getElementById('staff-redemption-list');
+      document.getElementById('staff-log-count').textContent = `${db.redemptions.length} 筆`;
+      if (db.redemptions.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">尚無任何現場核銷紀錄</div>`;
+        return;
+      }
+      listEl.innerHTML = [...db.redemptions].reverse().map(r => `
+        <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-bold text-amber-400">${escapeHTML(r.id)}</span>
+              <span class="text-sm font-bold text-white">${escapeHTML(r.memberName)} (${escapeHTML(r.memberId)})</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">${escapeHTML(r.datetime)} · ${escapeHTML(r.note || '現場核銷')}</p>
+          </div>
+          <span class="text-base font-black text-rose-400 shrink-0">-$${r.amount}</span>
+        </div>
+      `).join('');
+    }
+
+    function handleRedemptionSubmit(e, source) {
+      e.preventDefault();
+      const memberId = source === 'staff'
+        ? document.getElementById('staff-member-select').value
+        : document.getElementById('adm-redeem-member').value;
+      const amountInput = document.getElementById(source === 'staff' ? 'staff-deduct-amount' : 'adm-redeem-amount');
+      const noteInput = document.getElementById(source === 'staff' ? 'staff-deduct-note' : 'adm-redeem-note');
+
+      const amount = Number(amountInput.value);
+      const member = db.members.find(m => m.id === memberId);
+      if (!member) {
+        showToast('請先選擇有效的會員。', 'error');
+        return;
+      }
+      if (!amount || amount <= 0) {
+        showToast('請輸入大於 0 的扣款金額。', 'error');
+        return;
+      }
+
+      const fin = getMemberFinancials(member.id);
+      if (amount > fin.availableBalance) {
+        showToast(`餘額不足！${member.name} 目前可用餘額僅為 $${fin.availableBalance}。`, 'error');
+        return;
+      }
+
+      const nextNum = getNextSequenceNumber(db.redemptions, 'X');
+      const nowStr = getFormattedNow();
+      db.redemptions.push({
+        id: `X${nextNum}`,
+        memberId: member.id,
+        memberName: member.name,
+        amount: amount,
+        datetime: nowStr,
+        note: noteInput.value.trim() || '現場現金券核銷'
+      });
+
+      saveDatabase();
+      amountInput.value = '';
+      noteInput.value = '';
+
+      if (source === 'staff') {
+        renderStaffDashboard();
+      } else {
+        renderAdminDashboard();
+      }
+      showToast(`已成功為 ${member.name} 扣減 $${amount} 電子現金券！`, 'success');
+    }
+
+    // ==================== MASTER ADMIN DASHBOARD LOGIC ====================
+    function renderAdminDashboard() {
+      let totalAwardedAll = 0;
+      let totalRedeemedAll = 0;
+      let totalBalanceAll = 0;
+
+      db.members.forEach(m => {
+        const fin = getMemberFinancials(m.id);
+        totalAwardedAll += fin.totalAwarded;
+        totalRedeemedAll += fin.totalRedeemed;
+        totalBalanceAll += fin.availableBalance;
+      });
+
+      document.getElementById('adm-kpi-members').textContent = db.members.length;
+      document.getElementById('adm-kpi-awarded').textContent = Number(totalAwardedAll.toFixed(2));
+      document.getElementById('adm-kpi-redeemed').textContent = Number(totalRedeemedAll.toFixed(2));
+      document.getElementById('adm-kpi-balance').textContent = Number(totalBalanceAll.toFixed(2));
+
+      populateAdminDropdowns();
+      renderAdminRecentAwards();
+      renderAdminRecentRedeems();
+      renderAdminMembersTable();
+      renderAdminPrizesTable();
+      renderAdminFullLedgers();
+      populateWinnerEmailWeekOptions();
+    }
+
+    function switchAdminTab(tab) {
+      const tabs = ['awards', 'redeem', 'members', 'prizes', 'ledger'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`adm-tab-${t}`);
+        const panel = document.getElementById(`adm-panel-${t}`);
+        if (t === tab) {
+          btn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 whitespace-nowrap transition flex items-center gap-2';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 whitespace-nowrap transition flex items-center gap-2';
+          panel.classList.add('hidden');
+        }
+      });
+      if (tab === 'ledger') {
+        updateCloudBadgeUI();
+        populateWinnerEmailWeekOptions();
+      }
+    }
+
+    function populateAdminDropdowns() {
+      const redeemSelect = document.getElementById('adm-redeem-member');
+      const memberOptions = db.members.map(m => {
+        const fin = getMemberFinancials(m.id);
+        return `<option value="${escapeHTML(m.id)}">${escapeHTML(m.id)} - ${escapeHTML(m.name)} (餘額: $${fin.availableBalance})</option>`;
+      }).join('');
+      redeemSelect.innerHTML = memberOptions;
+      onAdminRedeemMemberChange();
+
+      const dateInput = document.getElementById('adm-award-date');
+      if (!dateInput.value) {
+        dateInput.value = new Date().toISOString().split('T')[0];
+      }
+      setAwardInputMode(currentAwardMode, true);
+      renderAwardMemberSelectorGrid();
+    }
+
+    function setAwardInputMode(mode, keepSelection = false) {
+      currentAwardMode = mode;
+      const rankBtn = document.getElementById('btn-award-mode-rank');
+      const fixedBtn = document.getElementById('btn-award-mode-fixed');
+      const prizeLabel = document.getElementById('adm-award-prize-label');
+
+      if (mode === 'rank') {
+        rankBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 transition flex items-center justify-center gap-1.5';
+        fixedBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5';
+        prizeLabel.textContent = '選擇名次類獲獎項目（勾選 2 人或以上同分時，自動合併後續名次獎金並平分）';
+      } else {
+        fixedBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 transition flex items-center justify-center gap-1.5';
+        rankBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5';
+        prizeLabel.textContent = '選擇固定金額 / 舊式實體現金券轉移項目（支援勾選多人一鍵批量入帳）';
+      }
+
+      const prizeSelect = document.getElementById('adm-award-prize');
+      const filteredPrizes = db.prizes.filter(p => (p.category || 'fixed') === mode);
+      prizeSelect.innerHTML = filteredPrizes.map(p =>
+        `<option value="${escapeHTML(p.name)}">${escapeHTML(p.name)} (基準 $${p.amount})</option>`
+      ).join('');
+
+      if (!keepSelection) {
+        selectedAwardMemberIds.clear();
+        renderAwardMemberSelectorGrid();
+      }
+      onAdminPrizeChange();
+    }
+
+    function renderAwardMemberSelectorGrid() {
+      const grid = document.getElementById('adm-award-member-grid');
+      const filterText = (document.getElementById('adm-award-member-filter').value || '').trim().toLowerCase();
+      const filtered = db.members.filter(m =>
+        m.id.toLowerCase().includes(filterText) || m.name.toLowerCase().includes(filterText)
+      );
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-4 text-xs text-slate-500">找不到符合的隊員</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(m => {
+        const isSelected = selectedAwardMemberIds.has(m.id);
+        return `
+          <button type="button" onclick="toggleAwardMemberSelection('${escapeHTML(m.id)}')"
+            class="p-2.5 rounded-xl border text-left transition flex items-center justify-between gap-2 ${
+              isSelected
+                ? 'bg-emerald-500/20 border-emerald-400 text-white shadow-sm'
+                : 'bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600'
+            }">
+            <div class="min-w-0">
+              <span class="text-[11px] font-mono font-bold ${isSelected ? 'text-emerald-300' : 'text-amber-400'} block">${escapeHTML(m.id)}</span>
+              <span class="text-xs font-bold truncate block">${escapeHTML(m.name)}</span>
+            </div>
+            <i class="fa-solid ${isSelected ? 'fa-square-check text-emerald-400' : 'fa-square text-slate-600'} text-base shrink-0"></i>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleAwardMemberSelection(memberId) {
+      if (selectedAwardMemberIds.has(memberId)) {
+        selectedAwardMemberIds.delete(memberId);
+      } else {
+        selectedAwardMemberIds.add(memberId);
+      }
+      renderAwardMemberSelectorGrid();
+      recalculateAwardAmounts();
+    }
+
+    function selectAllAwardMembers() {
+      db.members.forEach(m => selectedAwardMemberIds.add(m.id));
+      renderAwardMemberSelectorGrid();
+      recalculateAwardAmounts();
+    }
+
+    function clearAwardMembers() {
+      selectedAwardMemberIds.clear();
+      renderAwardMemberSelectorGrid();
+      recalculateAwardAmounts();
+    }
+
+    function onAdminPrizeChange() {
+      const selectedPrizeName = document.getElementById('adm-award-prize').value;
+      if (selectedPrizeName === '先前舊式實體現金券轉移') {
+        document.getElementById('adm-award-week').value = '舊券轉移';
+        document.getElementById('adm-award-game').value = '舊券轉移';
+      }
+      recalculateAwardAmounts();
+    }
+
+    function recalculateAwardAmounts(resetFromPreset = true) {
+      const selectedPrizeName = document.getElementById('adm-award-prize').value;
+      const prizeObj = db.prizes.find(p => p.name === selectedPrizeName);
+      const count = selectedAwardMemberIds.size;
+      const formulaTextEl = document.getElementById('adm-tie-formula-text');
+      const poolInput = document.getElementById('adm-award-total-pool');
+      const perPersonInput = document.getElementById('adm-award-amount');
+
+      if (!prizeObj) return;
+
+      if (currentAwardMode === 'rank') {
+        const groupPrizes = db.prizes
+          .filter(p => p.category === 'rank' && p.group === prizeObj.group)
+          .sort((a, b) => (a.rankOrder || 0) - (b.rankOrder || 0));
+        const startIdx = groupPrizes.findIndex(p => p.name === prizeObj.name);
+        const effectiveCount = Math.max(1, count);
+
+        if (resetFromPreset) {
+          let mergedPool = 0;
+          const mergedNames = [];
+          for (let i = 0; i < effectiveCount; i++) {
+            const targetRank = groupPrizes[startIdx + i];
+            if (targetRank) {
+              mergedPool += Number(targetRank.amount || 0);
+              mergedNames.push(`${targetRank.name.split(' ').pop()}($${targetRank.amount})`);
+            } else {
+              mergedNames.push('無後續名次($0)');
+            }
+          }
+          const perPerson = Number((mergedPool / effectiveCount).toFixed(2));
+          poolInput.value = mergedPool;
+          perPersonInput.value = perPerson;
+
+          if (count <= 1) {
+            formulaTextEl.innerHTML = `單人獨得 <strong>${escapeHTML(prizeObj.name)}</strong>：基準獎金 <strong>$${prizeObj.amount}</strong>（若比賽參數有變可直接修改下方金額）。`;
+          } else {
+            formulaTextEl.innerHTML = `<strong>${count} 人同分平分模式</strong>：自動合併 ${mergedNames.join(' + ')} = 總獎金池 <strong>$${mergedPool}</strong> ÷ ${count} 人 = 每人 <strong>$${perPerson}</strong>。`;
+          }
+        }
+      } else {
+        const unitAmount = Number(prizeObj.amount || 0);
+        const effectiveCount = Math.max(1, count);
+        if (resetFromPreset) {
+          const totalPool = Number((unitAmount * effectiveCount).toFixed(2));
+          poolInput.value = totalPool;
+          perPersonInput.value = unitAmount;
+        }
+        formulaTextEl.innerHTML = `<strong>固定 / 轉移金額模式</strong>：每勾選 1 位獲獎隊員皆獲得 <strong>$${perPersonInput.value}</strong>（目前選取 ${count} 人）。`;
+      }
+
+      updateBatchSummaryBar();
+    }
+
+    function onManualPoolChange() {
+      const count = Math.max(1, selectedAwardMemberIds.size);
+      const poolVal = Number(document.getElementById('adm-award-total-pool').value || 0);
+      document.getElementById('adm-award-amount').value = Number((poolVal / count).toFixed(2));
+      recalculateAwardAmounts(false);
+    }
+
+    function onManualPerPersonChange() {
+      const count = Math.max(1, selectedAwardMemberIds.size);
+      const perVal = Number(document.getElementById('adm-award-amount').value || 0);
+      document.getElementById('adm-award-total-pool').value = Number((perVal * count).toFixed(2));
+      recalculateAwardAmounts(false);
+    }
+
+    function updateBatchSummaryBar() {
+      const count = selectedAwardMemberIds.size;
+      const perVal = Number(document.getElementById('adm-award-amount').value || 0);
+      const summaryText = document.getElementById('adm-batch-summary-text');
+      const submitBtn = document.getElementById('adm-award-submit-btn');
+
+      if (count === 0) {
+        summaryText.innerHTML = `<span class="text-rose-400">請至少勾選 1 位獲獎隊員</span>`;
+        submitBtn.innerHTML = `<i class="fa-solid fa-coins"></i><span>確認一鍵入帳</span>`;
+        return;
+      }
+
+      const selectedNames = Array.from(selectedAwardMemberIds).map(id => {
+        const m = db.members.find(item => item.id === id);
+        return m ? `${m.name}(${m.id})` : id;
+      });
+      const totalPayout = Number((count * perVal).toFixed(2));
+      summaryText.innerHTML = `已選 <strong class="text-amber-400">${count} 人</strong> [${escapeHTML(selectedNames.join('、'))}] × 每人 <strong class="text-emerald-400">$${perVal}</strong> = 總發放 <strong class="text-emerald-300">$${totalPayout}</strong>`;
+      submitBtn.innerHTML = `<i class="fa-solid fa-coins"></i><span>確認一鍵入帳（${count} 位隊員 · 共 $${totalPayout}）</span>`;
+    }
+
+    function handleAdminAwardSubmit(e) {
+      e.preventDefault();
+      const week = document.getElementById('adm-award-week').value.trim();
+      const date = document.getElementById('adm-award-date').value;
+      const game = document.getElementById('adm-award-game').value;
+      const basePrizeName = document.getElementById('adm-award-prize').value;
+      const perPersonAmount = Number(document.getElementById('adm-award-amount').value);
+
+      if (selectedAwardMemberIds.size === 0) {
+        showToast('請至少勾選 1 位獲獎隊員再進行入帳！', 'error');
+        return;
+      }
+      if (!perPersonAmount || perPersonAmount <= 0) {
+        showToast('請輸入大於 0 的每人入帳金額。', 'error');
+        return;
+      }
+
+      const count = selectedAwardMemberIds.size;
+      const finalPrizeLabel = (currentAwardMode === 'rank' && count > 1)
+        ? `${basePrizeName} (${count}人同分平分)`
+        : basePrizeName;
+
+      let nextNum = getNextSequenceNumber(db.awards, 'R');
+      const awardedNames = [];
+
+      selectedAwardMemberIds.forEach(memberId => {
+        const member = db.members.find(m => m.id === memberId);
+        if (!member) return;
+        db.awards.push({
+          id: `R${nextNum++}`,
+          memberId: member.id,
+          memberName: member.name,
+          week: week,
+          date: date,
+          game: game,
+          prizeName: finalPrizeLabel,
+          amount: perPersonAmount
+        });
+        awardedNames.push(member.name);
+      });
+
+      saveDatabase();
+      selectedAwardMemberIds.clear();
+      renderAdminDashboard();
+      showToast(`已成功為 ${awardedNames.join('、')} 入帳「${finalPrizeLabel}」每人 $${perPersonAmount}！`, 'success');
+    }
+
+    function onAdminRedeemMemberChange() {
+      const memberId = document.getElementById('adm-redeem-member').value;
+      const fin = getMemberFinancials(memberId);
+      document.getElementById('adm-redeem-balance').textContent = fin.availableBalance;
+    }
+
+    function renderAdminRecentAwards() {
+      const container = document.getElementById('adm-recent-awards-list');
+      if (db.awards.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">尚無獎金紀錄</div>`;
+        return;
+      }
+      container.innerHTML = [...db.awards].reverse().map(a => `
+        <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-bold text-emerald-400">${escapeHTML(a.id)}</span>
+              <span class="text-sm font-bold text-white">${escapeHTML(a.memberName)} <span class="text-slate-400 font-normal">(${escapeHTML(a.memberId)})</span></span>
+            </div>
+            <p class="text-xs text-amber-300 mt-0.5">${escapeHTML(a.prizeName)} · ${escapeHTML(a.game)}</p>
+            <p class="text-[11px] text-slate-500">${escapeHTML(a.week)} (${escapeHTML(a.date)})</p>
+          </div>
+          <div class="text-right">
+            <span class="text-base font-black text-emerald-400 block">+$${a.amount}</span>
+            <button onclick="deleteAwardRecord('${escapeHTML(a.id)}')" class="text-[11px] text-rose-400 hover:underline mt-1">刪除</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function deleteAwardRecord(awardId) {
+      openConfirm('刪除獎金紀錄', `確定要刪除獎金紀錄 ${awardId} 嗎？刪除後該會員的可用餘額將會同步扣回。`, () => {
+        db.awards = db.awards.filter(a => a.id !== awardId);
+        saveDatabase();
+        renderAdminDashboard();
+        showToast(`已刪除獎金紀錄 ${awardId}。`, 'info');
+      });
+    }
+
+    function renderAdminRecentRedeems() {
+      const container = document.getElementById('adm-recent-redeem-list');
+      if (db.redemptions.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">尚無現場核銷紀錄</div>`;
+        return;
+      }
+      container.innerHTML = [...db.redemptions].reverse().map(r => `
+        <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-bold text-sky-400">${escapeHTML(r.id)}</span>
+              <span class="text-sm font-bold text-white">${escapeHTML(r.memberName)} (${escapeHTML(r.memberId)})</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">${escapeHTML(r.datetime)} · ${escapeHTML(r.note || '')}</p>
+          </div>
+          <span class="text-base font-black text-rose-400">-$${r.amount}</span>
+        </div>
+      `).join('');
+    }
+
+    // ==================== MEMBER MANAGEMENT, PASSWORDS & GOOGLE FORM IMPORT ====================
+    function renderAdminMembersTable() {
+      const keyword = (document.getElementById('adm-member-search').value || '').trim().toLowerCase();
+      const tbody = document.getElementById('adm-members-tbody');
+      const filtered = db.members.filter(m =>
+        m.id.toLowerCase().includes(keyword) ||
+        m.name.toLowerCase().includes(keyword) ||
+        (m.email && m.email.toLowerCase().includes(keyword)) ||
+        (m.phone && String(m.phone).toLowerCase().includes(keyword)) ||
+        (m.loginId && m.loginId.toLowerCase().includes(keyword))
+      );
+
+      tbody.innerHTML = filtered.map(m => {
+        const fin = getMemberFinancials(m.id);
+        const isPending = m.mustSetupAccount || !m.loginId || !m.password;
+        const statusBadge = isPending
+          ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-[11px] font-bold">待首次電郵+電話啟用</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">已啟用自訂帳密</span>`;
+
+        return `
+          <tr class="hover:bg-slate-900/60 transition">
+            <td class="py-3.5 px-3 font-mono font-bold text-amber-400">${escapeHTML(m.id)}</td>
+            <td class="py-3.5 px-3 font-bold text-white">${escapeHTML(m.name)}</td>
+            <td class="py-3.5 px-3">
+              ${m.email
+                ? `<span class="text-xs text-sky-300 font-medium">${escapeHTML(m.email)}</span>`
+                : `<span class="text-xs text-rose-400 italic">尚未設定電郵</span>`}
+            </td>
+            <td class="py-3.5 px-3 font-mono text-slate-300 text-xs">${escapeHTML(m.phone || '-')}</td>
+            <td class="py-3.5 px-3">
+              ${m.loginId
+                ? `<span class="font-mono bg-slate-950 px-2.5 py-1 rounded-lg border border-sky-500/30 text-sky-300 text-xs font-bold">${escapeHTML(m.loginId)}</span>`
+                : `<span class="text-xs text-slate-500 italic">尚未設定</span>`}
+            </td>
+            <td class="py-3.5 px-3">
+              <div class="inline-flex items-center gap-2 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">
+                <span class="font-mono text-amber-300 text-xs">${escapeHTML(m.password || m.phone || '-')}</span>
+                <button onclick="copyTextToClipboard('${escapeHTML(m.password || m.phone || '')}')" title="複製密碼" class="text-slate-400 hover:text-white text-xs">
+                  <i class="fa-regular fa-copy"></i>
+                </button>
+              </div>
+            </td>
+            <td class="py-3.5 px-3">${statusBadge}</td>
+            <td class="py-3.5 px-3 text-right font-extrabold text-emerald-400">$${fin.availableBalance}</td>
+            <td class="py-3.5 px-3 text-right">
+              <button onclick="openAdminResetPwdModal('${escapeHTML(m.id)}')"
+                class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+                <i class="fa-solid fa-pen-to-square mr-1 text-amber-400"></i>編輯帳密/電郵
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function copyTextToClipboard(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(`已複製：${text}`, 'success');
+    }
+
+    function openAddMemberModal() {
+      const nextNum = getNextSequenceNumber(db.members, 'S');
+      document.getElementById('new-m-id').value = `S${String(nextNum).padStart(3, '0')}`;
+      document.getElementById('new-m-name').value = '';
+      document.getElementById('new-m-email').value = '';
+      document.getElementById('new-m-phone').value = '';
+      document.getElementById('new-m-bday').value = '';
+      openModal('modal-add-member');
+    }
+
+    function submitNewMember(e) {
+      e.preventDefault();
+      const id = document.getElementById('new-m-id').value.trim().toUpperCase();
+      const name = document.getElementById('new-m-name').value.trim();
+      const email = document.getElementById('new-m-email').value.trim();
+      const phone = document.getElementById('new-m-phone').value.trim();
+      const birthday = document.getElementById('new-m-bday').value.trim();
+
+      if (db.members.some(m => m.id === id)) {
+        showToast(`隊員ID ${id} 已存在，請使用其他編號。`, 'error');
+        return;
+      }
+      if (db.members.some(m => m.email && m.email.toLowerCase() === email.toLowerCase())) {
+        showToast(`電郵 ${email} 已被其他會員註冊！`, 'error');
+        return;
+      }
+
+      db.members.push({
+        id,
+        name,
+        email,
+        phone,
+        birthday,
+        loginId: '',
+        password: '',
+        mustSetupAccount: true,
+        role: 'Member'
+      });
+
+      saveDatabase();
+      closeModal('modal-add-member');
+      renderAdminDashboard();
+      showToast(`已成功新增會員 ${name} (${id})！首次可使用電郵與電話登入並設定自訂帳密。`, 'success');
+    }
+
+    function openGoogleFormImportModal() {
+      document.getElementById('gform-paste-textarea').value = '';
+      openModal('modal-gform-import');
+    }
+
+    function processGoogleFormPasteImport() {
+      const rawText = (document.getElementById('gform-paste-textarea').value || '').trim();
+      if (!rawText) {
+        showToast('請先貼上 Google Form 回應試算表的資料列！', 'error');
+        return;
+      }
+
+      const lines = rawText.split(/\r?\n/).filter(l => l.trim().length > 0);
+      let nextNum = getNextSequenceNumber(db.members, 'S');
+      let importedCount = 0;
+      let updatedCount = 0;
+
+      lines.forEach(line => {
+        const cols = line.includes('\t') ? line.split('\t').map(c => c.trim()) : line.split(',').map(c => c.trim());
+        if (cols.length < 3) return;
+        if (cols[0].includes('時間戳記') || cols[1] === '姓名') return;
+
+        let name = '';
+        let bday = '';
+        let phone = '';
+        let email = '';
+
+        const emailColIdx = cols.findIndex(c => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c));
+        if (emailColIdx !== -1) email = cols[emailColIdx];
+
+        if (cols.length >= 4 && (cols[0].includes('/') || cols[0].includes('-') || cols[0].includes(':'))) {
+          name = cols[1] || '';
+          bday = (cols[2] || '').padStart(4, '0');
+          phone = cols[3] || '';
+          if (!email && cols[4]) email = cols[4];
+        } else {
+          name = cols[0] || '';
+          bday = (cols[1] || '').padStart(4, '0');
+          phone = cols[2] || '';
+          if (!email && cols[3]) email = cols[3];
+        }
+
+        if (!name || !phone) return;
+
+        const existing = db.members.find(m =>
+          (email && m.email && m.email.toLowerCase() === email.toLowerCase()) ||
+          (m.name.toLowerCase() === name.toLowerCase())
+        );
+        if (existing) {
+          if (email) existing.email = email;
+          if (phone) existing.phone = phone;
+          if (bday) existing.birthday = bday;
+          updatedCount++;
+        } else {
+          const newId = `S${String(nextNum++).padStart(3, '0')}`;
+          db.members.push({
+            id: newId,
+            name: name,
+            birthday: bday,
+            phone: phone,
+            email: email,
+            loginId: '',
+            password: '',
+            mustSetupAccount: true,
+            role: 'Member'
+          });
+          importedCount++;
+        }
+      });
+
+      if (importedCount === 0 && updatedCount === 0) {
+        showToast('未能識別有效報名資料列，請確認包含姓名、電話號碼及電郵欄位。', 'error');
+        return;
+      }
+
+      saveDatabase();
+      closeModal('modal-gform-import');
+      renderAdminDashboard();
+      showToast(`Google Form 匯入完成！新增 ${importedCount} 位會員、更新 ${updatedCount} 位資料。`, 'success');
+    }
+
+    function openAdminResetPwdModal(memberId) {
+      const member = db.members.find(m => m.id === memberId);
+      if (!member) return;
+      document.getElementById('reset-target-id').value = member.id;
+      document.getElementById('reset-target-label').textContent = `${member.name} (${member.id})`;
+      document.getElementById('reset-email-input').value = member.email || '';
+      document.getElementById('reset-phone-input').value = member.phone || '';
+      document.getElementById('reset-loginid-input').value = member.loginId || '';
+      document.getElementById('reset-pwd-input').value = member.password || '';
+      document.getElementById('reset-require-change').checked = member.mustSetupAccount;
+      openModal('modal-admin-reset-pwd');
+    }
+
+    function submitAdminResetPwd(e) {
+      e.preventDefault();
+      const memberId = document.getElementById('reset-target-id').value;
+      const newEmail = document.getElementById('reset-email-input').value.trim();
+      const newPhone = document.getElementById('reset-phone-input').value.trim();
+      const newLoginId = document.getElementById('reset-loginid-input').value.trim();
+      const newPwd = document.getElementById('reset-pwd-input').value.trim();
+      const resetToFirstLogin = document.getElementById('reset-require-change').checked;
+
+      const member = db.members.find(m => m.id === memberId);
+      if (!member) return;
+
+      member.email = newEmail;
+      member.phone = newPhone;
+      if (resetToFirstLogin) {
+        member.loginId = '';
+        member.password = '';
+        member.mustSetupAccount = true;
+      } else {
+        member.loginId = newLoginId;
+        member.password = newPwd;
+        member.mustSetupAccount = (!newLoginId || !newPwd);
+      }
+
+      saveDatabase();
+      closeModal('modal-admin-reset-pwd');
+      renderAdminDashboard();
+      showToast(`已成功更新 ${member.name} (${member.id}) 的帳號、密碼與聯絡電郵！`, 'success');
+    }
+
+    // ==================== PRIZE SETTINGS MANAGEMENT ====================
+    function renderAdminPrizesTable() {
+      const rankTbody = document.getElementById('adm-prizes-rank-tbody');
+      const fixedTbody = document.getElementById('adm-prizes-fixed-tbody');
+
+      const buildRowHtml = (p, idx) => `
+        <tr class="hover:bg-slate-900/60">
+          <td class="py-2.5 px-3 font-semibold text-white text-xs sm:text-sm">${escapeHTML(p.name)}</td>
+          <td class="py-2.5 px-3">
+            <input type="number" min="0" step="1" value="${p.amount}" id="prize-amt-${idx}"
+              class="w-24 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-amber-400 font-bold text-xs sm:text-sm" />
+          </td>
+          <td class="py-2.5 px-3 text-right space-x-1.5 whitespace-nowrap">
+            <button onclick="updatePrizeAmount(${idx})" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-bold hover:bg-emerald-500/30">儲存</button>
+            <button onclick="deletePrizeItem(${idx})" class="px-2 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-bold hover:bg-rose-500/25">刪除</button>
+          </td>
+        </tr>
+      `;
+
+      let rankHtml = '';
+      let fixedHtml = '';
+      db.prizes.forEach((p, idx) => {
+        if ((p.category || 'fixed') === 'rank') {
+          rankHtml += buildRowHtml(p, idx);
+        } else {
+          fixedHtml += buildRowHtml(p, idx);
+        }
+      });
+
+      rankTbody.innerHTML = rankHtml || `<tr><td colspan="3" class="py-4 text-center text-xs text-slate-500">暫無名次類獎項</td></tr>`;
+      fixedTbody.innerHTML = fixedHtml || `<tr><td colspan="3" class="py-4 text-center text-xs text-slate-500">暫無固定金額獎項</td></tr>`;
+    }
+
+    function updatePrizeAmount(index) {
+      const val = Number(document.getElementById(`prize-amt-${index}`).value);
+      if (isNaN(val) || val < 0) {
+        showToast('請輸入有效的獎金金額。', 'error');
+        return;
+      }
+      db.prizes[index].amount = val;
+      saveDatabase();
+      populateAdminDropdowns();
+      showToast(`已更新「${db.prizes[index].name}」金額為 $${val}。`, 'success');
+    }
+
+    function deletePrizeItem(index) {
+      const target = db.prizes[index];
+      openConfirm('刪除獎項', `確定要從選單中刪除「${target.name}」嗎？`, () => {
+        db.prizes.splice(index, 1);
+        saveDatabase();
+        renderAdminPrizesTable();
+        populateAdminDropdowns();
+        showToast(`已刪除獎項「${target.name}」。`, 'info');
+      });
+    }
+
+    function openAddPrizeModal() {
+      document.getElementById('new-prize-category').value = 'fixed';
+      document.getElementById('new-prize-name').value = '';
+      document.getElementById('new-prize-amount').value = '';
+      openModal('modal-add-prize');
+    }
+
+    function submitNewPrize(e) {
+      e.preventDefault();
+      const category = document.getElementById('new-prize-category').value;
+      const name = document.getElementById('new-prize-name').value.trim();
+      const amount = Number(document.getElementById('new-prize-amount').value);
+      if (!name || amount <= 0) return;
+
+      const newObj = { name, amount, category };
+      if (category === 'rank') {
+        newObj.group = 'custom';
+        newObj.rankOrder = db.prizes.filter(p => p.category === 'rank').length + 1;
+      }
+      db.prizes.push(newObj);
+      saveDatabase();
+      closeModal('modal-add-prize');
+      renderAdminPrizesTable();
+      populateAdminDropdowns();
+      showToast(`已新增獎項「${name} ($${amount})」。`, 'success');
+    }
+
+    // ==================== POST-MATCH WINNER EMAIL NOTIFICATION SYSTEM ====================
+    function populateWinnerEmailWeekOptions() {
+      const select = document.getElementById('email-notify-week-select');
+      if (!select) return;
+      const weeks = Array.from(new Set(db.awards.map(a => a.week)));
+      if (weeks.length === 0) {
+        select.innerHTML = `<option value="">暫無已入帳賽事週次</option>`;
+        renderWinnerEmailPreviewList();
+        return;
+      }
+      const prevVal = select.value;
+      select.innerHTML = weeks.map(w => `<option value="${escapeHTML(w)}">賽事週次：${escapeHTML(w)}</option>`).join('');
+      if (prevVal && weeks.includes(prevVal)) {
+        select.value = prevVal;
+      } else {
+        select.value = weeks[weeks.length - 1];
+      }
+      renderWinnerEmailPreviewList();
+    }
+
+    function getWinnerSummariesForWeek(weekName) {
+      const weekAwards = db.awards.filter(a => a.week === weekName);
+      const map = new Map();
+      weekAwards.forEach(a => {
+        if (!map.has(a.memberId)) {
+          const member = db.members.find(m => m.id === a.memberId);
+          const fin = getMemberFinancials(a.memberId);
+          map.set(a.memberId, {
+            memberId: a.memberId,
+            memberName: a.memberName,
+            email: member ? member.email : '',
+            loginId: member ? member.loginId : '',
+            phone: member ? member.phone : '',
+            mustSetupAccount: member ? member.mustSetupAccount : true,
+            items: [],
+            weekTotal: 0,
+            availableBalance: fin.availableBalance
+          });
+        }
+        const entry = map.get(a.memberId);
+        entry.items.push(`${a.game} - ${a.prizeName} (+$${a.amount})`);
+        entry.weekTotal = Number((entry.weekTotal + Number(a.amount || 0)).toFixed(2));
+      });
+      return Array.from(map.values());
+    }
+
+    function buildWinnerEmailContent(weekName, summary) {
+      const subject = `【Storm Bowling Club】${weekName} 獲獎現金券入帳通知 ($${summary.weekTotal})`;
+      const loginGuide = summary.mustSetupAccount
+        ? `首次登入帳號：${summary.email}\n首次登入密碼：${summary.phone}（登入後請設定您的個人英數字帳號與新密碼）`
+        : `您的登入帳號：${summary.loginId}`;
+      const body =
+`親愛的 ${summary.memberName} (${summary.memberId})：
+
+恭喜您在 Storm Bowling Club「${weekName}」獲得電子現金券獎金！您的獎金已成功入帳，詳情如下：
+
+【本次獲獎明細】
+${summary.items.map(it => '• ' + it).join('\n')}
+
+• 本次入帳總金額：$${summary.weekTotal}
+• 目前可用電子現金券總餘額：$${summary.availableBalance}
+
+【登入查閱明細資訊】
+${loginGuide}
+
+感謝您對 Storm Bowling Club 的支持！
+Storm Bowling Club 委員會 敬上`;
+      return { subject, body };
+    }
+
+    function renderWinnerEmailPreviewList() {
+      const container = document.getElementById('winner-email-cards-container');
+      const weekName = document.getElementById('email-notify-week-select').value;
+      if (!weekName) {
+        container.innerHTML = `<div class="col-span-full text-center py-8 text-slate-500 text-sm">尚無任何獲獎紀錄可供發送電郵通知。</div>`;
+        return;
+      }
+
+      const winners = getWinnerSummariesForWeek(weekName);
+      if (winners.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-8 text-slate-500 text-sm">該賽事週次暫無得獎球員。</div>`;
+        return;
+      }
+
+      container.innerHTML = winners.map(w => {
+        const hasEmail = Boolean(w.email && w.email.trim());
+        return `
+          <div class="p-4 rounded-2xl bg-slate-950/90 border ${hasEmail ? 'border-slate-800' : 'border-rose-500/40'} flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs font-mono font-bold text-amber-400">${escapeHTML(w.memberId)}</span>
+                  <span class="text-base font-extrabold text-white ml-1.5">${escapeHTML(w.memberName)}</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs font-black">本次 +$${w.weekTotal}</span>
+              </div>
+
+              <div class="text-xs flex items-center gap-1.5 ${hasEmail ? 'text-sky-300' : 'text-rose-400'}">
+                <i class="fa-solid fa-envelope"></i>
+                <span>${hasEmail ? escapeHTML(w.email) : '尚未填寫電郵（請至會員管理補充）'}</span>
+              </div>
+
+              <ul class="text-xs text-slate-300 space-y-1 bg-slate-900/80 p-2.5 rounded-xl border border-slate-800/80">
+                ${w.items.map(it => `<li>• ${escapeHTML(it)}</li>`).join('')}
+              </ul>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs">
+              <span class="text-slate-400">最新可用餘額：<strong class="text-amber-400">$${w.availableBalance}</strong></span>
+              ${hasEmail
+                ? `<button onclick="sendSingleWinnerEmail('${escapeHTML(weekName)}', '${escapeHTML(w.memberId)}')"
+                    class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-paper-plane"></i><span>發送電郵通知</span>
+                  </button>`
+                : `<button onclick="openAdminResetPwdModal('${escapeHTML(w.memberId)}')"
+                    class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 font-bold">
+                    補充電郵
+                  </button>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function sendSingleWinnerEmail(weekName, memberId) {
+      const winners = getWinnerSummariesForWeek(weekName);
+      const target = winners.find(w => w.memberId === memberId);
+      if (!target || !target.email) {
+        showToast('該球員尚未設定聯絡電郵。', 'error');
+        return;
+      }
+      const { subject, body } = buildWinnerEmailContent(weekName, target);
+      const mailtoLink = `mailto:${encodeURIComponent(target.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.open(mailtoLink, '_blank');
+      showToast(`已為 ${target.memberName} (${target.email}) 準備好獲獎通知電郵！`, 'success');
+    }
+
+    function sendAllWinnerEmails() {
+      const weekName = document.getElementById('email-notify-week-select').value;
+      if (!weekName) return;
+      const winners = getWinnerSummariesForWeek(weekName);
+      const validWinners = winners.filter(w => w.email && w.email.trim());
+
+      if (validWinners.length === 0) {
+        showToast('目前得獎名單中沒有已登記的電郵地址，請先補充會員電郵。', 'error');
+        return;
+      }
+
+      const bccEmails = validWinners.map(w => w.email.trim()).join(',');
+      const subject = `【Storm Bowling Club】${weekName} 球會賽電子現金券入帳通知`;
+      const summaryLines = validWinners.map(w =>
+        `• ${w.memberName} (${w.memberId})：本次獲得 $${w.weekTotal}（目前總可用餘額：$${w.availableBalance}）`
+      ).join('\n');
+
+      const body =
+`各位 Storm Bowling Club 得獎球員：
+
+恭喜各位在「${weekName}」取得佳績！本週電子現金券獎金已全部完成入帳，各得獎球員入帳摘要如下：
+
+${summaryLines}
+
+請登入 Storm Bowling Club 電子現金券系統（首次登入請使用您的註冊電郵及電話號碼）查閱個人詳細獲獎項目與可用餘額。
+
+Storm Bowling Club 委員會 敬上`;
+
+      const mailtoLink = `mailto:?bcc=${encodeURIComponent(bccEmails)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.open(mailtoLink, '_blank');
+      showToast(`已開啟群發電郵視窗（密件副本收件人共 ${validWinners.length} 位得獎球員）！`, 'success');
+    }
+
+    // ==================== FULL LEDGERS & MULTI-LAYER BACKUP EXPORT ====================
+    function renderAdminFullLedgers() {
+      document.getElementById('ledger-award-total-count').textContent = db.awards.length;
+      document.getElementById('ledger-redeem-total-count').textContent = db.redemptions.length;
+
+      document.getElementById('ledger-awards-container').innerHTML = [...db.awards].reverse().map(a => `
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
+          <div>
+            <span class="font-mono text-emerald-400 font-bold">${escapeHTML(a.id)}</span> ·
+            <strong class="text-white">${escapeHTML(a.memberName)} (${escapeHTML(a.memberId)})</strong>
+            <div class="text-slate-400 mt-0.5">${escapeHTML(a.week)} | ${escapeHTML(a.date)} | ${escapeHTML(a.game)} | ${escapeHTML(a.prizeName)}</div>
+          </div>
+          <span class="font-black text-emerald-400 text-sm">+$${a.amount}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('ledger-redeems-container').innerHTML = [...db.redemptions].reverse().map(r => `
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
+          <div>
+            <span class="font-mono text-sky-400 font-bold">${escapeHTML(r.id)}</span> ·
+            <strong class="text-white">${escapeHTML(r.memberName)} (${escapeHTML(r.memberId)})</strong>
+            <div class="text-slate-400 mt-0.5">${escapeHTML(r.datetime)} | ${escapeHTML(r.note || '')}</div>
+          </div>
+          <span class="font-black text-rose-400 text-sm">-$${r.amount}</span>
+        </div>
+      `).join('');
+    }
+
+    function exportCSVReport(customPrefix = 'Storm_Bowling_Coupon_Report') {
+      let csv = '\uFEFF'; // UTF-8 BOM for Excel Chinese support
+      csv += '=== 會員電子現金券總表 ===\n';
+      csv += '隊員ID,隊員姓名,聯絡電郵,電話號碼(首次密碼),出生月日,自訂登入帳號,目前登入密碼,帳號狀態,總獲獎金額,總扣款金額,目前可用餘額\n';
+      db.members.forEach(m => {
+        const fin = getMemberFinancials(m.id);
+        const statusStr = (m.mustSetupAccount || !m.loginId || !m.password) ? '待首次電郵+電話啟用' : '已啟用自訂帳密';
+        csv += `"${m.id}","${m.name}","${m.email || ''}","${m.phone || ''}","${m.birthday || ''}","${m.loginId || ''}","${m.password || ''}","${statusStr}",${fin.totalAwarded},${fin.totalRedeemed},${fin.availableBalance}\n`;
+      });
+
+      csv += '\n=== 週賽獎金紀錄 ===\n';
+      csv += '紀錄ID,隊員ID,隊員姓名,賽事週次,日期,局數,獲獎項目,入帳金額\n';
+      db.awards.forEach(a => {
+        csv += `"${a.id}","${a.memberId}","${a.memberName}","${a.week}","${a.date}","${a.game}","${a.prizeName}",${a.amount}\n`;
+      });
+
+      csv += '\n=== 現場核銷紀錄 ===\n';
+      csv += '核銷ID,隊員ID,隊員姓名,核銷日期時間,備註,本次扣款金額\n';
+      db.redemptions.forEach(r => {
+        csv += `"${r.id}","${r.memberId}","${r.memberName}","${r.datetime}","${r.note || ''}",${r.amount}\n`;
+      });
+
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+      downloadBlob(csv, `${customPrefix}_${timestamp}.csv`, 'text/csv;charset=utf-8;');
+      if (customPrefix === 'Storm_Bowling_Coupon_Report') {
+        showToast('CSV 總報表已匯出下載！', 'success');
+      }
+    }
+
+    function exportJSONBackup() {
+      const jsonStr = JSON.stringify(db, null, 2);
+      downloadBlob(jsonStr, `Storm_Bowling_Coupon_Backup_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+      showToast('系統 JSON 備份檔案已下載。', 'success');
+    }
+
+    function importJSONBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.members) || !Array.isArray(parsed.awards) || !Array.isArray(parsed.redemptions)) {
+            throw new Error('無效的備份檔案格式');
+          }
+          parsed.members = normalizeMemberSchema(parsed.members);
+          if (Array.isArray(parsed.prizes)) {
+            parsed.prizes = normalizePrizeSchema(parsed.prizes);
+          }
+          db = parsed;
+          saveDatabase();
+          showToast('備份資料匯入成功！', 'success');
+          renderAdminDashboard();
+        } catch (err) {
+          showToast('匯入失敗：備份檔案格式不正確。', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetToExcelDefault() {
+      openConfirm(
+        '多層安全保護 · 重置系統資料',
+        '確定要清除所有新增紀錄並還原為初始資料嗎？為防止誤按，按下「確定執行」時系統會自動為您下載一份最新的 CSV 總報表備份！',
+        () => {
+          // Multi-layer protection: Auto-download full CSV report before resetting
+          exportCSVReport('Storm_Bowling_AutoBackup_BeforeReset');
+
+          db = JSON.parse(JSON.stringify(DEFAULT_DATA));
+          saveDatabase();
+          renderAdminDashboard();
+          showToast('已自動下載重置前 CSV 總報表備份，並將系統還原為初始資料。', 'info');
+        }
+      );
+    }
+
+    function downloadBlob(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    /** Utility Sequence & DateTime Helpers */
+    function getNextSequenceNumber(list, prefix) {
+      let maxNum = 0;
+      list.forEach(item => {
+        if (item.id && item.id.startsWith(prefix)) {
+          const num = parseInt(item.id.slice(prefix.length), 10);
+          if (!isNaN(num) && num > maxNum) maxNum = num;
+        }
+      });
+      return maxNum + 1;
+    }
+
+    function getFormattedNow() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    }
+
+    // Initialize default login role UI & auto-pull from Google Sheet if configured
+    setLoginRole('member');
+    updateCloudBadgeUI();
+    if (getGoogleSheetUrl()) {
+      pullFromGoogleSheet(false);
+    }
+  </script>
+</body>
+</html>

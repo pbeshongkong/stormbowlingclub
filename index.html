@@ -970,8 +970,13 @@
                 <i class="fa-solid fa-paper-plane"></i>
               </div>
               <div>
-                <h3 class="text-base sm:text-lg font-extrabold text-white">賽後獲獎球員一鍵電郵通知中心</h3>
-                <p class="text-xs text-slate-300 mt-0.5">每次球會賽入帳統計完畢後，選擇該賽事週次，系統會自動彙整每位得獎球員的所有獲獎明細與最新現金券餘額，支援透過 Google Sheet 直接自動寄出或開啟郵件程式發送。</p>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-base sm:text-lg font-extrabold text-white">賽後獲獎球員一鍵電郵通知中心</h3>
+                  <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-mono font-bold">
+                    <i class="fa-solid fa-at mr-1"></i>寄件帳號：pbeshongkong@gmail.com
+                  </span>
+                </div>
+                <p class="text-xs text-slate-300 mt-1">每次球會賽入帳統計完畢後，選擇該賽事週次，系統會自動彙整每位得獎球員的所有獲獎明細與最新現金券餘額，並統一由 <strong class="text-amber-300 font-mono">pbeshongkong@gmail.com</strong> 自動寄出或開啟 Gmail 網頁版發送。</p>
               </div>
             </div>
 
@@ -981,7 +986,7 @@
               <button type="button" onclick="sendAllWinnerEmailsViaCloud()"
                 class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 text-xs font-extrabold shadow-lg hover:brightness-110 transition flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-envelopes-bulk"></i>
-                <span>一鍵自動寄出全部獲獎電郵</span>
+                <span>由 pbeshongkong@gmail.com 一鍵寄出全部</span>
               </button>
             </div>
           </div>
@@ -2612,6 +2617,9 @@ Storm Bowling Club 謹啟`;
 
       container.innerHTML = payloads.map(p => {
         const hasEmail = Boolean(p.email && p.email.includes('@'));
+        const gmailWebHref = hasEmail
+          ? `https://mail.google.com/mail/?view=cm&fs=1&authuser=${encodeURIComponent('pbeshongkong@gmail.com')}&to=${encodeURIComponent(p.email)}&su=${encodeURIComponent(p.subject)}&body=${encodeURIComponent(p.body)}`
+          : '#';
         const mailtoHref = hasEmail
           ? `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(p.subject)}&body=${encodeURIComponent(p.body)}`
           : '#';
@@ -2627,7 +2635,7 @@ Storm Bowling Club 謹啟`;
                 <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-black">本次 +$${p.weekTotal}</span>
               </div>
               <p class="text-xs font-mono ${hasEmail ? 'text-sky-300' : 'text-rose-400'} mb-2">
-                <i class="fa-solid fa-envelope mr-1"></i>${hasEmail ? escapeHTML(p.email) : '尚未設定電郵地址（請先至會員管理補填）'}
+                <i class="fa-solid fa-envelope mr-1"></i>收件人：${hasEmail ? escapeHTML(p.email) : '尚未設定電郵地址（請先至會員管理補填）'}
               </p>
               <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/80 text-[11px] text-slate-300 space-y-1">
                 ${p.awards.map(a => `<div class="flex justify-between"><span>${escapeHTML(a.prizeName)} (${escapeHTML(a.game)})</span><span class="text-emerald-400 font-bold">+$${a.amount}</span></div>`).join('')}
@@ -2638,10 +2646,13 @@ Storm Bowling Club 謹啟`;
               </div>
             </div>
 
-            <div class="flex items-center gap-2 pt-1">
+            <div class="flex flex-wrap items-center gap-2 pt-1">
               ${hasEmail
-                ? `<a href="${mailtoHref}" class="flex-1 py-2 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-bold text-center transition">
-                    <i class="fa-solid fa-paper-plane mr-1"></i> 開啟郵件程式發送
+                ? `<a href="${gmailWebHref}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold text-center transition">
+                    <i class="fa-brands fa-google mr-1"></i> 用 Gmail 寄出
+                  </a>
+                  <a href="${mailtoHref}" class="py-2 px-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-bold text-center transition" title="使用預設郵件程式發送">
+                    <i class="fa-solid fa-paper-plane"></i>
                   </a>`
                 : `<button type="button" onclick="openEditMemberModal('${escapeHTML(p.memberId)}')" class="flex-1 py-2 px-3 rounded-xl bg-amber-500/20 text-amber-300 text-xs font-bold cursor-pointer">
                     補填會員電郵
@@ -2679,11 +2690,11 @@ Storm Bowling Club 謹啟`;
       }
 
       openConfirm(
-        '確認一鍵發送獲獎電郵通知',
-        `即將透過 Google 雲端為本期 ${payloads.length} 位獲獎會員自動寄出獲獎明細電郵，確定要立即發送嗎？`,
+        '確認透過 pbeshongkong@gmail.com 一鍵發送電郵',
+        `即將由 pbeshongkong@gmail.com 為本期 ${payloads.length} 位獲獎會員自動寄出獲獎明細電郵，確定要立即發送嗎？`,
         async () => {
           try {
-            showToast(`正在為 ${payloads.length} 位獲獎球員寄出電郵通知...`, 'info');
+            showToast(`正在由 pbeshongkong@gmail.com 為 ${payloads.length} 位獲獎球員寄出電郵...`, 'info');
             const emailItems = payloads.map(p => ({
               to: p.email,
               subject: p.subject,
@@ -2693,13 +2704,17 @@ Storm Bowling Club 謹啟`;
               method: 'POST',
               redirect: 'follow',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: 'sendEmails', emails: emailItems })
+              body: JSON.stringify({
+                action: 'sendEmails',
+                senderEmail: 'pbeshongkong@gmail.com',
+                emails: emailItems
+              })
             });
             const json = await res.json();
             if (json.status === 'ok') {
-              showToast(json.message || `已成功寄出 ${payloads.length} 封獲獎電郵！`, 'success');
+              showToast(json.message || `已成功由 pbeshongkong@gmail.com 寄出 ${payloads.length} 封獲獎電郵！`, 'success');
             } else {
-              showToast('發送失敗：' + (json.message || '請確認 Apps Script 已授權 Gmail 寄信權限'), 'error');
+              showToast('發送失敗：' + (json.message || '請確認 Apps Script 是由 pbeshongkong@gmail.com 帳號部署並授權寄信權限'), 'error');
             }
           } catch (err) {
             console.error(err);

@@ -125,11 +125,11 @@
             <i class="fa-solid fa-user-pen"></i>
           </div>
           <div>
-            <h3 class="text-base font-extrabold text-white">編輯會員帳密與資料</h3>
+            <h3 class="text-base font-extrabold text-white">編輯會員帳密與電郵</h3>
             <p id="edit-m-subtitle" class="text-xs text-slate-400"></p>
           </div>
         </div>
-        <button onclick="closeEditMemberModal()" class="text-slate-400 hover:text-white p-2"><i class="fa-solid fa-xmark"></i></button>
+        <button onclick="closeEditMemberModal()" class="text-slate-400 hover:text-white p-2 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="handleAdminSaveMemberEdit(event)" class="space-y-3.5">
         <input type="hidden" id="edit-m-id" />
@@ -161,10 +161,10 @@
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-500 text-white text-sm font-mono outline-none" />
         </div>
         <div class="flex items-center justify-between pt-2 gap-2">
-          <button type="button" onclick="resetMemberToFirstLoginState()" class="px-3 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold transition">
+          <button type="button" onclick="resetMemberToFirstLoginState()" class="px-3 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold transition cursor-pointer">
             重設為首次電郵+電話啟用
           </button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-extrabold transition">
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-extrabold transition cursor-pointer">
             儲存並同步後台
           </button>
         </div>
@@ -197,6 +197,61 @@
       <div class="flex justify-end gap-2.5">
         <button onclick="closeGFormModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">取消</button>
         <button onclick="processGFormPaste()" class="px-5 py-2.5 rounded-xl emerald-gradient text-slate-950 text-xs font-extrabold shadow-lg hover:brightness-110">立即解析並批量匯入會員</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Batch Queue Dispatcher Modal (Admin Only) -->
+  <div id="whatsapp-batch-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-md p-4 overflow-y-auto">
+    <div class="glass-card rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-emerald-500/40 animate-fade-in my-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl emerald-gradient text-slate-950 flex items-center justify-center text-xl shadow-lg">
+            <i class="fa-brands fa-whatsapp"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-white">WhatsApp 獲獎通知批量派發助手（發送號碼：61702588）</h3>
+            <p id="wa-batch-progress-text" class="text-xs text-emerald-300 font-bold mt-0.5">準備由 61702588 派發...</p>
+          </div>
+        </div>
+        <button onclick="closeWhatsAppBatchModal()" class="text-slate-400 hover:text-white p-2 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-200 flex items-center gap-2">
+        <i class="fa-solid fa-mobile-screen-button text-emerald-400"></i>
+        <span>請確保目前裝置的 WhatsApp / WhatsApp Web 已登入 <strong class="font-mono text-white">852 61702588</strong>，點擊發送即可直接由該號碼發出。</span>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+        <div id="wa-batch-progress-bar" class="h-full emerald-gradient transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- Current Recipient Preview Card -->
+      <div id="wa-batch-current-card" class="p-4 rounded-2xl bg-slate-900/95 border border-emerald-500/30 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <span id="wa-batch-curr-id" class="font-mono text-xs font-bold text-amber-400 mr-1.5"></span>
+            <span id="wa-batch-curr-name" class="text-base font-extrabold text-white"></span>
+          </div>
+          <span id="wa-batch-curr-phone" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 font-mono text-xs font-bold"></span>
+        </div>
+        <pre id="wa-batch-curr-msg" class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 whitespace-pre-wrap font-sans max-h-44 overflow-y-auto leading-relaxed"></pre>
+      </div>
+
+      <!-- Queue List Pills -->
+      <div id="wa-batch-queue-list" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <button type="button" onclick="skipCurrentWhatsAppRecipient()"
+          class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition cursor-pointer">
+          略過此位
+        </button>
+        <button type="button" id="wa-batch-send-next-btn" onclick="sendCurrentAndAdvanceWhatsApp()"
+          class="flex-1 py-3.5 px-5 rounded-xl emerald-gradient text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 hover:brightness-110 transition flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-brands fa-whatsapp text-lg"></i>
+          <span id="wa-batch-btn-label">開啟 WhatsApp 並跳至下一位</span>
+        </button>
       </div>
     </div>
   </div>
@@ -971,18 +1026,26 @@
               </div>
               <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <h3 class="text-base sm:text-lg font-extrabold text-white">賽後獲獎球員一鍵電郵通知中心</h3>
+                  <h3 class="text-base sm:text-lg font-extrabold text-white">賽後獲獎球員一鍵通知中心（電郵 + WhatsApp）</h3>
                   <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-mono font-bold">
-                    <i class="fa-solid fa-at mr-1"></i>寄件帳號：pbeshongkong@gmail.com
+                    <i class="fa-solid fa-at mr-1"></i>寄件電郵：pbeshongkong@gmail.com
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-bold">
+                    <i class="fa-brands fa-whatsapp mr-1"></i>發送電話：61702588
                   </span>
                 </div>
-                <p class="text-xs text-slate-300 mt-1">每次球會賽入帳統計完畢後，選擇該賽事週次，系統會自動彙整每位得獎球員的所有獲獎明細與最新現金券餘額，並統一由 <strong class="text-amber-300 font-mono">pbeshongkong@gmail.com</strong> 自動寄出或開啟 Gmail 網頁版發送。</p>
+                <p class="text-xs text-slate-300 mt-1">每次球會賽入帳統計完畢後，選擇該賽事週次，系統會自動彙整每位得獎球員的獲獎明細與最新餘額，支援透過 <strong class="text-amber-300 font-mono">pbeshongkong@gmail.com</strong> 一鍵寄信，或透過登入 <strong class="text-emerald-400 font-mono">61702588</strong> 的 WhatsApp 批量發送給得獎隊員。</p>
               </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
               <select id="email-notify-week-select" onchange="renderWinnerEmailPreviewList()"
                 class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-amber-300 text-xs font-extrabold outline-none"></select>
+              <button type="button" onclick="openWhatsAppBatchModal()"
+                class="px-4 py-2.5 rounded-xl emerald-gradient text-slate-950 text-xs font-extrabold shadow-lg hover:brightness-110 transition flex items-center gap-2 cursor-pointer">
+                <i class="fa-brands fa-whatsapp text-sm"></i>
+                <span>由 61702588 一鍵發送 WhatsApp 全部</span>
+              </button>
               <button type="button" onclick="sendAllWinnerEmailsViaCloud()"
                 class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 text-xs font-extrabold shadow-lg hover:brightness-110 transition flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-envelopes-bulk"></i>
@@ -2568,6 +2631,7 @@
             memberId: a.memberId,
             memberName: m ? m.name : a.memberName,
             email: m ? (m.email || '') : '',
+            phone: m ? (m.phone || '') : '',
             awards: [],
             weekTotal: 0
           };
@@ -2596,13 +2660,36 @@ ${detailLines}
 
 Storm Bowling Club 謹啟`;
 
+        const whatsappText =
+`【Storm Bowling Club 獲獎通知】
+親愛的 ${entry.memberName} (${entry.memberId})：
+恭喜您在「${week}」賽事中獲得電子現金券獎勵！
+
+${detailLines}
+
+本次入帳總額：+$${entry.weekTotal}
+目前可用電子現金券總餘額：$${fin.availableBalance}
+
+您可隨時登入電子現金券系統查閱最新餘額：
+https://pbeshongkong.github.io/stormbowlingclub/
+
+Storm Bowling Club 謹啟`;
+
         return {
           ...entry,
           availableBalance: fin.availableBalance,
           subject,
-          body
+          body,
+          whatsappText
         };
       });
+    }
+
+    function formatWhatsAppPhone(rawPhone) {
+      const digits = String(rawPhone || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.length === 8) return '852' + digits;
+      return digits;
     }
 
     function renderWinnerEmailPreviewList() {
@@ -2617,11 +2704,13 @@ Storm Bowling Club 謹啟`;
 
       container.innerHTML = payloads.map(p => {
         const hasEmail = Boolean(p.email && p.email.includes('@'));
+        const waPhone = formatWhatsAppPhone(p.phone);
+        const hasPhone = Boolean(waPhone && waPhone.length >= 8);
         const gmailWebHref = hasEmail
           ? `https://mail.google.com/mail/?view=cm&fs=1&authuser=${encodeURIComponent('pbeshongkong@gmail.com')}&to=${encodeURIComponent(p.email)}&su=${encodeURIComponent(p.subject)}&body=${encodeURIComponent(p.body)}`
           : '#';
-        const mailtoHref = hasEmail
-          ? `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(p.subject)}&body=${encodeURIComponent(p.body)}`
+        const whatsappHref = hasPhone
+          ? `https://wa.me/${waPhone}?text=${encodeURIComponent(p.whatsappText)}`
           : '#';
 
         return `
@@ -2634,9 +2723,14 @@ Storm Bowling Club 謹啟`;
                 </div>
                 <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-black">本次 +$${p.weekTotal}</span>
               </div>
-              <p class="text-xs font-mono ${hasEmail ? 'text-sky-300' : 'text-rose-400'} mb-2">
-                <i class="fa-solid fa-envelope mr-1"></i>收件人：${hasEmail ? escapeHTML(p.email) : '尚未設定電郵地址（請先至會員管理補填）'}
-              </p>
+              <div class="space-y-0.5 mb-2">
+                <p class="text-xs font-mono ${hasEmail ? 'text-sky-300' : 'text-rose-400'}">
+                  <i class="fa-solid fa-envelope mr-1"></i>電郵：${hasEmail ? escapeHTML(p.email) : '尚未設定電郵地址'}
+                </p>
+                <p class="text-xs font-mono ${hasPhone ? 'text-emerald-300' : 'text-rose-400'}">
+                  <i class="fa-brands fa-whatsapp mr-1"></i>電話：${hasPhone ? escapeHTML(p.phone) : '尚未設定電話號碼'}
+                </p>
+              </div>
               <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/80 text-[11px] text-slate-300 space-y-1">
                 ${p.awards.map(a => `<div class="flex justify-between"><span>${escapeHTML(a.prizeName)} (${escapeHTML(a.game)})</span><span class="text-emerald-400 font-bold">+$${a.amount}</span></div>`).join('')}
                 <div class="pt-1 border-t border-slate-800 flex justify-between font-bold text-amber-400">
@@ -2647,20 +2741,25 @@ Storm Bowling Club 謹啟`;
             </div>
 
             <div class="flex flex-wrap items-center gap-2 pt-1">
-              ${hasEmail
-                ? `<a href="${gmailWebHref}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold text-center transition">
-                    <i class="fa-brands fa-google mr-1"></i> 用 Gmail 寄出
-                  </a>
-                  <a href="${mailtoHref}" class="py-2 px-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-bold text-center transition" title="使用預設郵件程式發送">
-                    <i class="fa-solid fa-paper-plane"></i>
+              ${hasPhone
+                ? `<a href="${whatsappHref}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 rounded-xl emerald-gradient text-slate-950 text-xs font-extrabold text-center shadow hover:brightness-110 transition">
+                    <i class="fa-brands fa-whatsapp mr-1 text-sm"></i> WhatsApp 通知
                   </a>`
-                : `<button type="button" onclick="openEditMemberModal('${escapeHTML(p.memberId)}')" class="flex-1 py-2 px-3 rounded-xl bg-amber-500/20 text-amber-300 text-xs font-bold cursor-pointer">
-                    補填會員電郵
+                : `<button type="button" onclick="openEditMemberModal('${escapeHTML(p.memberId)}')" class="flex-1 py-2 px-3 rounded-xl bg-rose-500/20 text-rose-300 text-xs font-bold cursor-pointer">
+                    補填電話號碼
+                  </button>`
+              }
+              ${hasEmail
+                ? `<a href="${gmailWebHref}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold text-center transition">
+                    <i class="fa-brands fa-google mr-1"></i> Gmail 寄出
+                  </a>`
+                : `<button type="button" onclick="openEditMemberModal('${escapeHTML(p.memberId)}')" class="py-2 px-3 rounded-xl bg-amber-500/20 text-amber-300 text-xs font-bold cursor-pointer">
+                    補填電郵
                   </button>`
               }
               <button type="button" onclick="copyWinnerEmailContent('${escapeHTML(p.memberId)}')"
-                class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition cursor-pointer" title="複製通知信內容">
-                <i class="fa-regular fa-copy"></i> 複製內容
+                class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition cursor-pointer" title="複製通知信內容">
+                <i class="fa-regular fa-copy"></i>
               </button>
             </div>
           </div>
@@ -2674,6 +2773,107 @@ Storm Bowling Club 謹啟`;
       if (target) {
         copyTextToClipboard(`${target.subject}\n\n${target.body}`, `${target.memberName} 的獲獎通知信`);
       }
+    }
+
+    // ==================== WHATSAPP BATCH QUEUE DISPATCHER ====================
+    let waBatchQueue = [];
+    let waBatchIndex = 0;
+
+    function openWhatsAppBatchModal() {
+      const allPayloads = getWinnerEmailPayloadsForSelectedWeek();
+      const validQueue = allPayloads
+        .map(p => ({ ...p, waPhone: formatWhatsAppPhone(p.phone), status: 'pending' }))
+        .filter(p => p.waPhone && p.waPhone.length >= 8);
+
+      if (validQueue.length === 0) {
+        showToast('本期獲獎球員均尚未填寫有效電話號碼，無法啟動 WhatsApp 批量派發', 'error');
+        return;
+      }
+
+      waBatchQueue = validQueue;
+      waBatchIndex = 0;
+      renderWhatsAppBatchModalStep();
+      const modal = document.getElementById('whatsapp-batch-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeWhatsAppBatchModal() {
+      const modal = document.getElementById('whatsapp-batch-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderWhatsAppBatchModalStep() {
+      const total = waBatchQueue.length;
+      const completed = waBatchQueue.filter(item => item.status !== 'pending').length;
+      const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      document.getElementById('wa-batch-progress-bar').style.width = `${pct}%`;
+
+      const queuePills = document.getElementById('wa-batch-queue-list');
+      queuePills.innerHTML = waBatchQueue.map((item, idx) => {
+        let cls = 'bg-slate-900 border-slate-700 text-slate-400';
+        let icon = '';
+        if (item.status === 'sent') {
+          cls = 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300';
+          icon = '<i class="fa-solid fa-check mr-1"></i>';
+        } else if (item.status === 'skipped') {
+          cls = 'bg-slate-800 border-slate-700 text-slate-500 line-through';
+        } else if (idx === waBatchIndex) {
+          cls = 'bg-amber-500/20 border-amber-500 text-amber-300 font-extrabold';
+        }
+        return `<button type="button" onclick="jumpToWhatsAppRecipient(${idx})" class="px-2.5 py-1 rounded-lg border text-[11px] transition cursor-pointer ${cls}">${icon}${escapeHTML(item.memberName)}</button>`;
+      }).join('');
+
+      if (waBatchIndex >= total) {
+        document.getElementById('wa-batch-progress-text').textContent = `全部完成！共處理 ${total} 位得獎球員`;
+        document.getElementById('wa-batch-curr-id').textContent = 'DONE';
+        document.getElementById('wa-batch-curr-name').textContent = '所有 WhatsApp 獲獎通知已派發完畢！';
+        document.getElementById('wa-batch-curr-phone').textContent = `${completed} / ${total}`;
+        document.getElementById('wa-batch-curr-msg').textContent = '您已為本期所有登記電話的得獎隊員開啟並發送 WhatsApp 通知。';
+        document.getElementById('wa-batch-btn-label').textContent = '完成並關閉視窗';
+        return;
+      }
+
+      const curr = waBatchQueue[waBatchIndex];
+      document.getElementById('wa-batch-progress-text').textContent = `進度：第 ${waBatchIndex + 1} / ${total} 位（由 61702588 發送，點擊下方按鈕即自動開啟並切換下一位）`;
+      document.getElementById('wa-batch-curr-id').textContent = curr.memberId;
+      document.getElementById('wa-batch-curr-name').textContent = curr.memberName;
+      document.getElementById('wa-batch-curr-phone').textContent = `收件人：+${curr.waPhone}`;
+      document.getElementById('wa-batch-curr-msg').textContent = curr.whatsappText;
+      document.getElementById('wa-batch-btn-label').textContent = waBatchIndex + 1 < total
+        ? `用 61702588 發送給 ${curr.memberName} 並跳至下一位 (${waBatchIndex + 2}/${total})`
+        : `用 61702588 發送給最後一位 (${curr.memberName})`;
+    }
+
+    function jumpToWhatsAppRecipient(idx) {
+      waBatchIndex = idx;
+      renderWhatsAppBatchModalStep();
+    }
+
+    function skipCurrentWhatsAppRecipient() {
+      if (waBatchIndex >= waBatchQueue.length) {
+        closeWhatsAppBatchModal();
+        return;
+      }
+      waBatchQueue[waBatchIndex].status = 'skipped';
+      waBatchIndex++;
+      renderWhatsAppBatchModalStep();
+    }
+
+    function sendCurrentAndAdvanceWhatsApp() {
+      if (waBatchIndex >= waBatchQueue.length) {
+        closeWhatsAppBatchModal();
+        showToast('WhatsApp 批量派發已全部完成！', 'success');
+        return;
+      }
+      const curr = waBatchQueue[waBatchIndex];
+      const url = `https://wa.me/${curr.waPhone}?text=${encodeURIComponent(curr.whatsappText)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      curr.status = 'sent';
+      waBatchIndex++;
+      renderWhatsAppBatchModalStep();
     }
 
     async function sendAllWinnerEmailsViaCloud() {

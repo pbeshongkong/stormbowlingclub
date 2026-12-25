@@ -54,6 +54,49 @@
     .animate-fade-in {
       animation: fadeIn 0.25s ease-out forwards;
     }
+
+    .wheel-wrap {
+      position: relative;
+      width: min(100%, 360px);
+      aspect-ratio: 1 / 1;
+    }
+    .wheel-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 18px 28px rgba(0,0,0,0.35));
+    }
+    .wheel-pointer {
+      position: absolute;
+      z-index: 3;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 30px solid #f8fafc;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.45));
+    }
+    .wheel-hub {
+      position: absolute;
+      z-index: 2;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 15%;
+      aspect-ratio: 1 / 1;
+      border-radius: 9999px;
+      background: #0f172a;
+      border: 3px solid rgba(255,255,255,0.8);
+      color: #fbbf24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(18px, 5vw, 28px);
+      pointer-events: none;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-amber-500/30 selection:text-amber-200">
@@ -458,6 +501,34 @@
         </div>
       </div>
 
+
+      <!-- 今日競猜遊戲（選擇只經後台驗證讀寫，不會顯示其他球員的選擇） -->
+      <div id="guess-member-card" class="glass-card rounded-3xl p-6 border border-purple-500/35">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-purple-500/20 text-purple-300 flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-bullseye"></i>
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-white">今日競猜遊戲</h3>
+              <p class="text-xs text-slate-400">你的選擇只有你自己及總帳號可以看到，其他球員不會知道。</p>
+            </div>
+          </div>
+          <button type="button" onclick="loadMemberGuessGame(true)"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-purple-200 transition cursor-pointer">
+            <i class="fa-solid fa-rotate-right mr-1"></i> 重新整理
+          </button>
+        </div>
+        <div id="guess-member-content">
+          <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 text-sm text-slate-300">
+            <i class="fa-solid fa-spinner fa-spin mr-2 text-purple-300"></i>正在載入競猜遊戲...
+          </div>
+        </div>
+        <p class="text-[11px] text-amber-200/80 mt-4 leading-relaxed">
+          <i class="fa-solid fa-circle-info mr-1"></i>競猜獎金不會自動入帳；如已離開現場，按球會規矩不能獲得競猜遊戲獎金，請留意總帳號公布及現場安排。
+        </p>
+      </div>
+
       <!-- Member Personal Records Tabs (Strictly Isolated to Logged-in Member) -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Personal Awards History -->
@@ -625,6 +696,10 @@
         <button onclick="switchAdminTab('prizes')" id="adm-tab-prizes"
           class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 text-slate-400 hover:text-white cursor-pointer">
           <i class="fa-solid fa-tags"></i> 獎項設定選單
+        </button>
+        <button onclick="switchAdminTab('draw')" id="adm-tab-draw"
+          class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 text-slate-400 hover:text-white cursor-pointer">
+          <i class="fa-solid fa-dharmachakra"></i> 抽獎及競猜
         </button>
         <button onclick="switchAdminTab('ledgers')" id="adm-tab-ledgers"
           class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 text-slate-400 hover:text-white cursor-pointer">
@@ -1102,6 +1177,209 @@
           </div>
         </div>
       </div>
+      <!-- ADMIN TAB 6: LUCKY DRAW WHEELS & GUESSING GAME -->
+      <div id="adm-panel-draw" class="hidden space-y-6">
+        <!-- Guessing game management -->
+        <div class="glass-card rounded-3xl p-6 border border-purple-500/35 space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-purple-500/20 text-purple-300 flex items-center justify-center text-lg shrink-0">
+                <i class="fa-solid fa-bullseye"></i>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-white">今日競猜遊戲管理</h3>
+                <p class="text-xs text-slate-400">揀選 4 位決賽球手後，先用輪盤抽選競猜名次，再儲存設定及開啟競猜；球員只能看到自己的選擇。獎金不會自動入帳。</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="guess-admin-status" class="px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-xs font-extrabold text-slate-300">未載入</span>
+              <button type="button" onclick="loadAdminGuessGame(true)"
+                class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-purple-200 transition cursor-pointer">
+                <i class="fa-solid fa-rotate-right mr-1"></i> 重新整理
+              </button>
+            </div>
+          </div>
+
+          <div id="guess-admin-message" class="hidden p-3.5 rounded-2xl bg-purple-500/10 border border-purple-500/30 text-sm text-purple-100"></div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <div class="xl:col-span-7 space-y-5">
+              <div>
+                <h4 class="text-sm font-extrabold text-white mb-3"><i class="fa-solid fa-users text-purple-300 mr-1.5"></i>1. 揀選 4 位決賽球手</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">決賽球手 1</label>
+                    <select id="guess-finalist-1" class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-500 text-white text-sm outline-none"></select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">決賽球手 2</label>
+                    <select id="guess-finalist-2" class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-500 text-white text-sm outline-none"></select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">決賽球手 3</label>
+                    <select id="guess-finalist-3" class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-500 text-white text-sm outline-none"></select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">決賽球手 4</label>
+                    <select id="guess-finalist-4" class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-500 text-white text-sm outline-none"></select>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h4 class="text-sm font-extrabold text-white mb-3"><i class="fa-solid fa-ranking-star text-amber-400 mr-1.5"></i>2. 先用輪盤抽選競猜名次</h4>
+                <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 text-center">
+                  <p class="text-[11px] text-slate-400 mb-3">第一至第四名各一格。必須先轉輪盤抽出名次，抽中後才可以設定競猜名次。</p>
+                  <div class="wheel-wrap mx-auto">
+                    <div class="wheel-pointer"></div>
+                    <canvas id="guess-rank-wheel" width="360" height="360" class="wheel-canvas"></canvas>
+                    <div class="wheel-hub"><i class="fa-solid fa-bowling-ball"></i></div>
+                  </div>
+                  <button type="button" id="guess-spin-rank-btn" onclick="spinRankWheel()"
+                    class="mt-4 px-6 py-3 rounded-xl gold-gradient text-slate-950 text-sm font-extrabold shadow-lg shadow-amber-500/20 hover:brightness-110 transition cursor-pointer">
+                    <i class="fa-solid fa-dharmachakra mr-1.5"></i>開始抽選名次
+                  </button>
+                  <div id="guess-rank-result" class="hidden mt-3 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/35 text-amber-200 text-sm font-extrabold text-center"></div>
+                </div>
+                <label class="block text-xs font-semibold text-slate-300 mt-3 mb-1.5">抽選結果（競猜名次）</label>
+                <select id="guess-target-rank" disabled class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 text-white text-sm font-bold outline-none disabled:opacity-50 disabled:cursor-not-allowed">
+                  <option value="">尚未抽選 — 請先用輪盤抽選名次</option>
+                  <option value="1">競猜第一名</option>
+                  <option value="2">競猜第二名</option>
+                  <option value="3">競猜第三名</option>
+                  <option value="4">競猜第四名</option>
+                </select>
+              </div>
+
+              <div>
+                <h4 class="text-sm font-extrabold text-white mb-3"><i class="fa-solid fa-sliders text-sky-400 mr-1.5"></i>3. 儲存及控制競猜</h4>
+                <div class="flex flex-wrap gap-2.5">
+                  <button type="button" onclick="saveGuessSetup()"
+                    class="px-4 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-extrabold transition cursor-pointer">
+                    <i class="fa-solid fa-floppy-disk mr-1.5"></i>儲存設定（新一局）
+                  </button>
+                  <button type="button" id="guess-open-btn" onclick="openGuessGame()"
+                    class="px-4 py-3 rounded-xl emerald-gradient text-slate-950 text-sm font-extrabold shadow-lg shadow-emerald-500/20 hover:brightness-110 transition cursor-pointer">
+                    <i class="fa-solid fa-play mr-1.5"></i>開啟競猜
+                  </button>
+                  <button type="button" id="guess-lock-btn" onclick="lockGuessGame()"
+                    class="px-4 py-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-sm font-extrabold shadow-lg shadow-rose-500/20 transition cursor-pointer">
+                    <i class="fa-solid fa-lock mr-1.5"></i>截止競猜
+                  </button>
+                  <button type="button" onclick="resetGuessGame()"
+                    class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-bold transition cursor-pointer">
+                    <i class="fa-solid fa-trash-can mr-1.5"></i>重設競猜遊戲
+                  </button>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">未用輪盤抽選名次不能儲存設定。儲存設定會清除上一局所有競猜選擇。開啟競猜後，4 位決賽球手本人不能參與；球員可在截止前更改選擇。</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <h4 class="text-sm font-extrabold text-white"><i class="fa-solid fa-list-check text-emerald-400 mr-1.5"></i>已提交競猜</h4>
+                  <span id="guess-submitted-count" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 text-xs font-bold">0 人已提交</span>
+                </div>
+                <div id="guess-picks-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                  <p class="text-center py-6 text-xs text-slate-500">尚未載入競猜資料</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="xl:col-span-5 space-y-5">
+              <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-3">
+                <h4 class="text-sm font-extrabold text-white"><i class="fa-solid fa-flag-checkered text-amber-400 mr-1.5"></i>4. 公布實際名次及抽幸運兒</h4>
+                <label class="block text-xs font-semibold text-slate-300">實際取得競猜名次的球手</label>
+                <select id="guess-result-finalist" class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 text-white text-sm outline-none"></select>
+                <button type="button" onclick="submitGuessResult()"
+                  class="w-full py-3 rounded-xl gold-gradient text-slate-950 text-sm font-extrabold shadow-lg shadow-amber-500/20 hover:brightness-110 transition cursor-pointer">
+                  公布實際名次
+                </button>
+                <div>
+                  <p class="text-xs font-bold text-slate-300 mb-2">估中的球員</p>
+                  <div id="guess-correct-list" class="space-y-2">
+                    <p class="text-xs text-slate-500">公布實際名次後顯示</p>
+                  </div>
+                </div>
+                <div class="text-center pt-1">
+                  <div class="wheel-wrap mx-auto">
+                    <div class="wheel-pointer"></div>
+                    <canvas id="guess-winners-wheel" width="360" height="360" class="wheel-canvas"></canvas>
+                    <div class="wheel-hub"><i class="fa-solid fa-gift"></i></div>
+                  </div>
+                </div>
+                <div id="guess-winners-result" class="hidden p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/35 text-emerald-200 text-sm font-extrabold text-center"></div>
+                <button type="button" id="guess-draw-winners-btn" onclick="drawGuessWinners()"
+                  class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-extrabold transition cursor-pointer">
+                  <i class="fa-solid fa-dharmachakra mr-1.5"></i>用輪盤抽 2 位幸運兒
+                </button>
+                <p class="text-[11px] text-slate-400 leading-relaxed">如估中人數為 2 人或以下，會直接記錄為幸運兒；如無人估中，則沒有幸運兒。所有獎金均不會自動入帳。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attendance lucky draw -->
+        <div class="glass-card rounded-3xl p-6 border border-amber-500/35 space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl gold-gradient text-slate-950 flex items-center justify-center text-lg shrink-0">
+                <i class="fa-solid fa-gift"></i>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-white">出席抽獎輪盤</h3>
+                <p class="text-xs text-slate-400">勾選參加者並設定每人的抽獎機會；機會越多，輪盤格越大。此抽獎不會自動入帳。</p>
+              </div>
+            </div>
+            <span id="attendance-selected-count" class="px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-extrabold">0 人參加</span>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <div class="xl:col-span-7 space-y-3">
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <input type="text" id="attendance-filter" oninput="renderAttendanceParticipants()" placeholder="搜尋姓名 / 隊員ID..."
+                  class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 text-white text-sm outline-none" />
+                <button type="button" onclick="selectAllAttendanceParticipants()"
+                  class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">全選</button>
+                <button type="button" onclick="clearAttendanceParticipants()"
+                  class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-400 transition cursor-pointer">清除勾選</button>
+                <button type="button" onclick="resetAttendanceDraw()"
+                  class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-bold transition cursor-pointer">重設抽獎</button>
+              </div>
+              <div id="attendance-participants" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[28rem] overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="xl:col-span-5 space-y-4">
+              <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 text-center">
+                <div class="wheel-wrap mx-auto">
+                  <div class="wheel-pointer"></div>
+                  <canvas id="attendance-wheel" width="420" height="420" class="wheel-canvas"></canvas>
+                  <div class="wheel-hub"><i class="fa-solid fa-bowling-ball"></i></div>
+                </div>
+                <div id="attendance-winner-banner" class="hidden mt-4 p-4 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-amber-200">
+                  <p class="text-xs font-bold tracking-wider">恭喜中獎</p>
+                  <p id="attendance-winner-name" class="text-2xl font-black text-white mt-1"></p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2.5 mt-4">
+                  <button type="button" id="attendance-spin-btn" onclick="spinAttendanceWheel()"
+                    class="flex-1 py-3.5 rounded-xl gold-gradient text-slate-950 text-sm font-extrabold shadow-lg shadow-amber-500/20 hover:brightness-110 transition cursor-pointer">
+                    <i class="fa-solid fa-dharmachakra mr-1.5"></i>開始抽獎
+                  </button>
+                  <button type="button" id="attendance-remove-winner-btn" onclick="removeAttendanceWinnerAndSpin()" disabled
+                    class="flex-1 py-3.5 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-extrabold transition cursor-pointer">
+                    移走中獎者再抽
+                  </button>
+                </div>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800">
+                <h4 class="text-sm font-extrabold text-white mb-2"><i class="fa-solid fa-trophy text-amber-400 mr-1.5"></i>本次中獎紀錄</h4>
+                <div id="attendance-winners-list" class="space-y-2">
+                  <p class="text-xs text-slate-500">尚未抽獎</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -1218,6 +1496,15 @@
 
     let db = loadDatabase();
     let currentSession = { role: null, memberId: null };
+    let guessMemberPassword = '';
+    let guessAdminPassword = '';
+    let memberGuessGame = null;
+    let selectedGuessPickId = '';
+    let memberGuessLoading = false;
+    let adminGuessGame = null;
+    let attendanceState = {};
+    let attendanceWinners = [];
+    let lastAttendanceWinnerId = '';
     let selectedLoginRole = 'member';
     let pendingFirstLoginMemberId = null;
     let confirmCallback = null;
@@ -1580,10 +1867,12 @@
           return;
         }
 
-        completeMemberLogin(member);
+        completeMemberLogin(member, rawPwd);
       } else if (selectedLoginRole === 'staff') {
         if (rawId.toLowerCase() === SYSTEM_ACCOUNTS.staff.username && rawPwd === SYSTEM_ACCOUNTS.staff.password) {
           currentSession = { role: 'staff', memberId: null };
+          guessMemberPassword = '';
+          guessAdminPassword = '';
           showToast('已登入店舖職員核銷工作台', 'success');
           renderStaffDashboard();
         } else {
@@ -1592,6 +1881,8 @@
       } else if (selectedLoginRole === 'admin') {
         if (rawId.toLowerCase() === SYSTEM_ACCOUNTS.admin.username && rawPwd === SYSTEM_ACCOUNTS.admin.password) {
           currentSession = { role: 'admin', memberId: null };
+          guessMemberPassword = '';
+          guessAdminPassword = rawPwd;
           showToast('已登入總帳號管理後台', 'success');
           renderAdminDashboard();
         } else {
@@ -1649,17 +1940,26 @@
       pendingFirstLoginMemberId = null;
 
       showToast(`個人帳號「${newLoginId}」與新密碼設定成功！已同步至管理員後台。`, 'success');
-      completeMemberLogin(member);
+      completeMemberLogin(member, newPwd);
     }
 
-    function completeMemberLogin(member) {
+    function completeMemberLogin(member, enteredPassword) {
       currentSession = { role: 'member', memberId: member.id };
+      guessMemberPassword = enteredPassword || '';
+      guessAdminPassword = '';
+      memberGuessGame = null;
+      selectedGuessPickId = '';
       showToast(`歡迎回來，${member.name}！`, 'success');
       renderMemberDashboard();
     }
 
     function logout() {
       currentSession = { role: null, memberId: null };
+      guessMemberPassword = '';
+      guessAdminPassword = '';
+      memberGuessGame = null;
+      selectedGuessPickId = '';
+      adminGuessGame = null;
       switchMainView('login');
       document.getElementById('nav-role-badge').classList.add('hidden');
       document.getElementById('nav-user-actions').classList.add('hidden');
@@ -1758,6 +2058,7 @@
           </div>
         `).join('');
       }
+      loadMemberGuessGame(false);
     }
 
     function openMemberChangePassword() {
@@ -1951,11 +2252,12 @@
       populateEmailWeekDropdown();
       renderWinnerEmailPreviewList();
       renderAdminFullLedgers();
+      renderDrawAdminPanel();
       updateCloudBadgeUI();
     }
 
     function switchAdminTab(tabName) {
-      const tabs = ['award', 'redeem', 'members', 'prizes', 'ledgers'];
+      const tabs = ['award', 'redeem', 'members', 'prizes', 'draw', 'ledgers'];
       tabs.forEach(t => {
         const btn = document.getElementById(`adm-tab-${t}`);
         const panel = document.getElementById(`adm-panel-${t}`);
@@ -1967,6 +2269,10 @@
           panel.classList.add('hidden');
         }
       });
+      if (tabName === 'draw') {
+        renderDrawAdminPanel();
+        loadAdminGuessGame(false);
+      }
       if (tabName === 'ledgers') {
         populateEmailWeekDropdown();
         renderWinnerEmailPreviewList();
@@ -3066,6 +3372,772 @@ Storm Bowling Club 謹啟`;
       const pad = n => String(n).padStart(2, '0');
       return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
     }
+
+
+    // ==================== LUCKY DRAW WHEELS & GUESSING GAME ====================
+    const GUESS_RANK_LABELS = { 1: '第一名', 2: '第二名', 3: '第三名', 4: '第四名' };
+    const WHEEL_COLORS = ['#f59e0b', '#8b5cf6', '#06b6d4', '#10b981', '#f43f5e', '#3b82f6', '#eab308', '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16'];
+    const wheelStates = {};
+
+    function guessApi(payload) {
+      const url = getGoogleSheetUrl();
+      if (!url) return Promise.reject(new Error('尚未設定 Google Sheet 連線網址'));
+      return fetch(url, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }).then(async res => {
+        const text = await res.text();
+        let json;
+        try { json = JSON.parse(text); } catch (e) { throw new Error('後台回傳格式不正確'); }
+        if (!json || json.status !== 'ok') throw new Error((json && json.message) || '後台操作失敗');
+        return json;
+      });
+    }
+
+    function guessRankLabel(rank) {
+      return GUESS_RANK_LABELS[Number(rank)] || '指定名次';
+    }
+
+    // ---------- Reusable weighted wheel ----------
+    function getWheelState(canvasId) {
+      if (!wheelStates[canvasId]) {
+        wheelStates[canvasId] = { rotation: -Math.PI / 2, segments: [], spinning: false };
+      }
+      return wheelStates[canvasId];
+    }
+
+    function normalizeWheelSegments(segments) {
+      return (Array.isArray(segments) ? segments : [])
+        .map(seg => ({
+          id: seg.id,
+          label: String(seg.label || seg.name || ''),
+          weight: Math.max(0, Number(seg.weight || 1))
+        }))
+        .filter(seg => seg.label && seg.weight > 0);
+    }
+
+    function drawWheel(canvasId, segments) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const state = getWheelState(canvasId);
+      if (segments) state.segments = normalizeWheelSegments(segments);
+      const segs = state.segments;
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      const center = size / 2;
+      const radius = center - 8;
+      ctx.clearRect(0, 0, size, size);
+
+      ctx.beginPath();
+      ctx.arc(center, center, radius + 3, 0, Math.PI * 2);
+      ctx.fillStyle = '#020617';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(245,158,11,0.65)';
+      ctx.stroke();
+
+      if (!segs.length) {
+        ctx.beginPath();
+        ctx.arc(center, center, radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#1e293b';
+        ctx.fill();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `700 ${Math.max(15, size * 0.045)}px "Noto Sans TC", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('尚未設定', center, center - radius * 0.45);
+        return;
+      }
+
+      const totalWeight = segs.reduce((sum, seg) => sum + seg.weight, 0);
+      let angle = state.rotation;
+      segs.forEach((seg, idx) => {
+        const sweep = (seg.weight / totalWeight) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(center, center);
+        ctx.arc(center, center, radius, angle, angle + sweep);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[idx % WHEEL_COLORS.length];
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(2,6,23,0.75)';
+        ctx.stroke();
+
+        const mid = angle + sweep / 2;
+        const labelRadius = radius * 0.68;
+        ctx.save();
+        ctx.translate(center + Math.cos(mid) * labelRadius, center + Math.sin(mid) * labelRadius);
+        let textAngle = mid;
+        if (Math.cos(mid) < 0) textAngle += Math.PI;
+        ctx.rotate(textAngle);
+        const maxChars = sweep < 0.22 ? 4 : sweep < 0.45 ? 7 : sweep < 0.8 ? 10 : 14;
+        const label = seg.label.length > maxChars ? seg.label.slice(0, maxChars) + '…' : seg.label;
+        const fontSize = segs.length > 24 ? 13 : segs.length > 14 ? 15 : segs.length > 8 ? 17 : 20;
+        ctx.font = `900 ${fontSize}px "Noto Sans TC", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(2,6,23,0.55)';
+        ctx.strokeText(label, 0, 0);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(label, 0, 0);
+        ctx.restore();
+
+        angle += sweep;
+      });
+
+      ctx.beginPath();
+      ctx.arc(center, center, radius * 0.16, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.stroke();
+    }
+
+    function pickWeightedWheelIndex(segments, randomValue) {
+      const segs = normalizeWheelSegments(segments);
+      const total = segs.reduce((sum, seg) => sum + seg.weight, 0);
+      if (!segs.length || total <= 0) return -1;
+      let point = (typeof randomValue === 'number' ? randomValue : Math.random()) * total;
+      for (let i = 0; i < segs.length; i++) {
+        point -= segs[i].weight;
+        if (point < 0) return i;
+      }
+      return segs.length - 1;
+    }
+
+    function spinWheel(canvasId, segments, durationMs) {
+      const canvas = document.getElementById(canvasId);
+      const state = getWheelState(canvasId);
+      const segs = normalizeWheelSegments(segments);
+      if (!canvas || !segs.length) return Promise.reject(new Error('輪盤尚未有參加者'));
+      if (state.spinning) return Promise.reject(new Error('輪盤轉動中'));
+      state.segments = segs;
+      state.spinning = true;
+
+      const winnerIndex = pickWeightedWheelIndex(segs);
+      const totalWeight = segs.reduce((sum, seg) => sum + seg.weight, 0);
+      let startOffset = 0;
+      for (let i = 0; i < winnerIndex; i++) startOffset += (segs[i].weight / totalWeight) * Math.PI * 2;
+      const sweep = (segs[winnerIndex].weight / totalWeight) * Math.PI * 2;
+      // Land inside the winning segment, not exactly on a boundary.
+      const within = 0.22 + Math.random() * 0.56;
+      const winnerCenterOffset = startOffset + sweep * within;
+      const pointerAngle = -Math.PI / 2;
+      const current = state.rotation;
+      const desiredBase = pointerAngle - winnerCenterOffset;
+      const fullTurns = Math.PI * 2 * (6 + Math.floor(Math.random() * 3));
+      let delta = (desiredBase - current) % (Math.PI * 2);
+      if (delta < 0) delta += Math.PI * 2;
+      const target = current + fullTurns + delta;
+      const duration = durationMs || 5200;
+      const startedAt = performance.now();
+
+      return new Promise(resolve => {
+        function frame(now) {
+          const progress = Math.min(1, (now - startedAt) / duration);
+          const eased = 1 - Math.pow(1 - progress, 5);
+          state.rotation = current + (target - current) * eased;
+          drawWheel(canvasId);
+          if (progress < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            state.rotation = target;
+            state.spinning = false;
+            drawWheel(canvasId);
+            resolve(segs[winnerIndex]);
+          }
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+
+    // ---------- Member guessing game ----------
+    async function loadMemberGuessGame(notify = false) {
+      const content = document.getElementById('guess-member-content');
+      if (!content || currentSession.role !== 'member') return;
+      const member = db.members.find(m => m.id === currentSession.memberId);
+      if (!member || !guessMemberPassword) {
+        content.innerHTML = `<div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/35 text-sm text-amber-200">為保障私隱，請登出後以你的帳號及密碼重新登入，才可查看及參與競猜遊戲。</div>`;
+        return;
+      }
+      if (memberGuessLoading) return;
+      memberGuessLoading = true;
+      if (!memberGuessGame) {
+        content.innerHTML = `<div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 text-sm text-slate-300"><i class="fa-solid fa-spinner fa-spin mr-2 text-purple-300"></i>正在載入競猜遊戲...</div>`;
+      }
+      try {
+        const json = await guessApi({
+          action: 'guess_get_member',
+          loginAccount: member.loginId || member.id,
+          password: guessMemberPassword
+        });
+        memberGuessGame = json.game;
+        selectedGuessPickId = memberGuessGame.ownPick ? memberGuessGame.ownPick.id : '';
+        renderMemberGuessGame();
+        if (notify) showToast('競猜遊戲資料已更新', 'success');
+      } catch (err) {
+        content.innerHTML = `<div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/35 text-sm text-rose-200"><i class="fa-solid fa-triangle-exclamation mr-2"></i>${escapeHTML(err.message || '未能載入競猜遊戲')}</div>`;
+        if (notify) showToast(err.message || '未能載入競猜遊戲', 'error');
+      } finally {
+        memberGuessLoading = false;
+      }
+    }
+
+    function renderMemberGuessGame() {
+      const content = document.getElementById('guess-member-content');
+      if (!content) return;
+      const game = memberGuessGame;
+      if (!game || game.status === 'idle') {
+        content.innerHTML = `<div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 text-center"><i class="fa-solid fa-hourglass-half text-2xl text-slate-500"></i><p class="text-sm font-bold text-slate-300 mt-2">今日暫未有競猜遊戲</p><p class="text-xs text-slate-500 mt-1">總帳號開啟競猜後，這裡會顯示決賽球手供你揀選。</p></div>`;
+        return;
+      }
+      if (game.status === 'setup') {
+        content.innerHTML = `<div class="p-5 rounded-2xl bg-purple-500/10 border border-purple-500/30 text-center"><i class="fa-solid fa-gears text-2xl text-purple-300"></i><p class="text-sm font-bold text-white mt-2">競猜遊戲準備中</p><p class="text-xs text-slate-400 mt-1">總帳號正在設定決賽球手及競猜名次，稍後開放競猜。</p></div>`;
+        return;
+      }
+
+      const rankLabel = guessRankLabel(game.targetRank);
+      const ownPickName = game.ownPick ? game.ownPick.name : '';
+
+      if (game.status === 'open' && game.isFinalist) {
+        content.innerHTML = `<div class="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/35 text-center"><i class="fa-solid fa-trophy text-2xl text-amber-400"></i><p class="text-base font-extrabold text-white mt-2">你是今次決賽球手</p><p class="text-sm text-amber-200 mt-1">決賽球手不能參與競猜遊戲，祝你決賽好運！</p></div>`;
+        return;
+      }
+
+      if (game.status === 'open') {
+        const options = (game.finalists || []).map(finalist => {
+          const selected = selectedGuessPickId === finalist.id;
+          const isOwn = game.ownPick && game.ownPick.id === finalist.id;
+          return `<button type="button" onclick="selectGuessPick('${escapeHTML(finalist.id)}')"
+            class="p-4 rounded-2xl border text-left transition cursor-pointer ${selected ? 'bg-purple-600 border-purple-300 shadow-lg shadow-purple-500/25' : 'bg-slate-900/90 border-slate-700 hover:border-purple-400'}">
+            <span class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-white">${escapeHTML(finalist.name)}</span>
+              <i class="fa-solid ${selected ? 'fa-circle-check text-white' : 'fa-circle text-slate-600'}"></i>
+            </span>
+            <span class="block text-[11px] mt-1 ${selected ? 'text-purple-100' : 'text-slate-500'}">${escapeHTML(finalist.id)}${isOwn ? ' · 你目前的選擇' : ''}</span>
+          </button>`;
+        }).join('');
+        content.innerHTML = `
+          <div class="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/30 mb-4">
+            <p class="text-base sm:text-lg font-black text-white">請揀選你心目中${rankLabel}的選手</p>
+            <p class="text-xs text-slate-400 mt-1">${ownPickName ? `你目前揀選了「${escapeHTML(ownPickName)}」，截止前可以更改。` : '揀選一位決賽球手後按提交；截止前可以更改。'}</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${options}</div>
+          <button type="button" onclick="submitGuessPick()" ${selectedGuessPickId ? '' : 'disabled'}
+            class="mt-4 w-full py-3.5 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-extrabold transition cursor-pointer">
+            <i class="fa-solid fa-paper-plane mr-1.5"></i>${ownPickName ? '更改我的競猜選擇' : '提交我的競猜選擇'}
+          </button>`;
+        return;
+      }
+
+      if (game.status === 'locked') {
+        content.innerHTML = `<div class="p-5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-center">
+          <i class="fa-solid fa-lock text-2xl text-rose-300"></i>
+          <p class="text-base font-extrabold text-white mt-2">競猜已經截止</p>
+          <p class="text-sm text-slate-300 mt-1">今次競猜${rankLabel}。${game.isFinalist ? '你是決賽球手，不能參與競猜。' : ownPickName ? `你的選擇是「${escapeHTML(ownPickName)}」。` : '你今次未有提交競猜選擇。'}</p>
+          <p class="text-xs text-slate-500 mt-2">決賽後總帳號會公布實際${rankLabel}及幸運兒。</p>
+        </div>`;
+        return;
+      }
+
+      if (game.status === 'result' || game.status === 'done') {
+        const resultName = game.resultFinalist ? game.resultFinalist.name : '-';
+        const winners = Array.isArray(game.winners) ? game.winners : [];
+        const ownText = game.isFinalist
+          ? '你是決賽球手，今次沒有參與競猜。'
+          : ownPickName
+            ? `你的選擇是「${escapeHTML(ownPickName)}」，${game.ownCorrect ? '<span class="text-emerald-300 font-extrabold">恭喜你估中！</span>' : '<span class="text-rose-300 font-extrabold">今次未有估中。</span>'}`
+            : '你今次未有提交競猜選擇。';
+        const winnersText = game.status === 'done'
+          ? winners.length
+            ? `幸運兒：<span class="text-amber-300 font-extrabold">${winners.map(w => escapeHTML(w.name)).join('、')}</span>`
+            : '今次沒有幸運兒。'
+          : '幸運兒抽獎即將公布。';
+        content.innerHTML = `<div class="p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center">
+          <i class="fa-solid fa-flag-checkered text-2xl text-emerald-300"></i>
+          <p class="text-base font-extrabold text-white mt-2">實際${rankLabel}：${escapeHTML(resultName)}</p>
+          <p class="text-sm text-slate-300 mt-2">${ownText}</p>
+          <p class="text-sm text-slate-300 mt-2">${winnersText}</p>
+        </div>`;
+        return;
+      }
+
+      content.innerHTML = `<div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 text-sm text-slate-300">競猜遊戲狀態更新中，請稍後重新整理。</div>`;
+    }
+
+    function selectGuessPick(finalistId) {
+      if (!memberGuessGame || memberGuessGame.status !== 'open' || memberGuessGame.isFinalist) return;
+      selectedGuessPickId = finalistId;
+      renderMemberGuessGame();
+    }
+
+    async function submitGuessPick() {
+      const member = db.members.find(m => m.id === currentSession.memberId);
+      if (!member || !guessMemberPassword || !selectedGuessPickId) return;
+      if (!memberGuessGame || memberGuessGame.status !== 'open') {
+        showToast('競猜已經截止，不能再揀選或更改', 'error');
+        loadMemberGuessGame(false);
+        return;
+      }
+      try {
+        const json = await guessApi({
+          action: 'guess_submit',
+          loginAccount: member.loginId || member.id,
+          password: guessMemberPassword,
+          pickId: selectedGuessPickId
+        });
+        memberGuessGame = json.game;
+        selectedGuessPickId = memberGuessGame.ownPick ? memberGuessGame.ownPick.id : selectedGuessPickId;
+        renderMemberGuessGame();
+        showToast(json.message || '已儲存你的競猜選擇', 'success');
+      } catch (err) {
+        showToast(err.message || '提交競猜選擇失敗', 'error');
+        loadMemberGuessGame(false);
+      }
+    }
+
+    // ---------- Admin guessing game ----------
+    function guessAdminPayload(action, extra) {
+      return Object.assign({ action: action, adminKey: guessAdminPassword }, extra || {});
+    }
+
+    function setGuessAdminMessage(message, isError) {
+      const el = document.getElementById('guess-admin-message');
+      if (!el) return;
+      if (!message) {
+        el.classList.add('hidden');
+        el.textContent = '';
+        return;
+      }
+      el.className = `p-3.5 rounded-2xl border text-sm ${isError ? 'bg-rose-500/10 border-rose-500/35 text-rose-200' : 'bg-purple-500/10 border-purple-500/30 text-purple-100'}`;
+      el.textContent = message;
+    }
+
+    async function loadAdminGuessGame(notify = false) {
+      if (currentSession.role !== 'admin') return;
+      renderGuessAdminPanel();
+      try {
+        const json = await guessApi(guessAdminPayload('guess_admin_get'));
+        adminGuessGame = json.game;
+        renderGuessAdminPanel(true);
+        setGuessAdminMessage('', false);
+        if (notify) showToast('競猜遊戲資料已更新', 'success');
+      } catch (err) {
+        setGuessAdminMessage(err.message || '未能載入競猜遊戲資料', true);
+        if (notify) showToast(err.message || '未能載入競猜遊戲資料', 'error');
+      }
+    }
+
+    function populateGuessFinalistSelects(useGameValues) {
+      const gameFinalists = adminGuessGame && Array.isArray(adminGuessGame.finalists) ? adminGuessGame.finalists : [];
+      for (let i = 1; i <= 4; i++) {
+        const select = document.getElementById(`guess-finalist-${i}`);
+        if (!select) continue;
+        const previous = useGameValues && gameFinalists[i - 1] ? gameFinalists[i - 1].id : select.value;
+        select.innerHTML = `<option value="">請揀選決賽球手 ${i}</option>` + db.members.map(m =>
+          `<option value="${escapeHTML(m.id)}">${escapeHTML(m.id)} - ${escapeHTML(m.name)}</option>`
+        ).join('');
+        if (previous) select.value = previous;
+      }
+      const rankSelect = document.getElementById('guess-target-rank');
+      if (rankSelect && useGameValues && adminGuessGame) {
+        if (adminGuessGame.targetRank) {
+          rankSelect.value = String(adminGuessGame.targetRank);
+          rankSelect.disabled = false;
+        } else if (adminGuessGame.status === 'idle') {
+          rankSelect.value = '';
+          rankSelect.disabled = true;
+          const banner = document.getElementById('guess-rank-result');
+          if (banner) { banner.classList.add('hidden'); banner.textContent = ''; }
+        }
+      }
+    }
+
+    function renderGuessAdminPanel(useGameValues = false) {
+      populateGuessFinalistSelects(useGameValues);
+      drawWheel('guess-rank-wheel', [1, 2, 3, 4].map(rank => ({ id: rank, label: GUESS_RANK_LABELS[rank], weight: 1 })));
+
+      const statusEl = document.getElementById('guess-admin-status');
+      const statusLabels = {
+        idle: '未有競猜遊戲',
+        setup: '已設定，尚未開啟',
+        open: '競猜開放中',
+        locked: '競猜已截止',
+        result: '已公布實際名次',
+        done: '幸運兒已公布'
+      };
+      const game = adminGuessGame;
+      if (statusEl) {
+        statusEl.textContent = game ? (statusLabels[game.status] || game.status) : '未載入';
+        statusEl.className = 'px-3 py-1.5 rounded-full border text-xs font-extrabold ' + (
+          game && game.status === 'open' ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' :
+          game && game.status === 'locked' ? 'bg-rose-500/15 border-rose-500/40 text-rose-300' :
+          game && (game.status === 'result' || game.status === 'done') ? 'bg-amber-500/15 border-amber-500/40 text-amber-300' :
+          'bg-slate-800 border-slate-700 text-slate-300'
+        );
+      }
+
+      const openBtn = document.getElementById('guess-open-btn');
+      const lockBtn = document.getElementById('guess-lock-btn');
+      if (openBtn) openBtn.disabled = !game || game.status !== 'setup';
+      if (lockBtn) lockBtn.disabled = !game || game.status !== 'open';
+      [openBtn, lockBtn].forEach(btn => {
+        if (btn) btn.classList.toggle('opacity-40', !!btn.disabled);
+      });
+
+      const picks = game && Array.isArray(game.picks) ? game.picks : [];
+      const countEl = document.getElementById('guess-submitted-count');
+      if (countEl) countEl.textContent = `${picks.length} 人已提交`;
+      const picksList = document.getElementById('guess-picks-list');
+      if (picksList) {
+        picksList.innerHTML = picks.length ? picks.map(p => `
+          <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-bold text-white text-sm">${escapeHTML(p.memberName)}</span>
+              <span class="text-[11px] text-slate-500 font-mono ml-1">${escapeHTML(p.memberId)}</span>
+              <p class="text-[11px] text-slate-500 mt-0.5">${escapeHTML(p.submittedAt || '')}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-500/35 text-purple-200 text-xs font-extrabold">揀選：${escapeHTML(p.pickName)}</span>
+          </div>`).join('')
+          : `<p class="text-center py-6 text-xs text-slate-500">${game && game.status === 'open' ? '尚未有球員提交競猜' : '暫無競猜選擇'}</p>`;
+      }
+
+      const resultSelect = document.getElementById('guess-result-finalist');
+      if (resultSelect) {
+        const previous = useGameValues && game && game.resultFinalistId ? game.resultFinalistId : resultSelect.value;
+        const finalists = game && Array.isArray(game.finalists) && game.finalists.length ? game.finalists : [1, 2, 3, 4]
+          .map(i => {
+            const id = document.getElementById(`guess-finalist-${i}`)?.value;
+            const member = db.members.find(m => m.id === id);
+            return member ? { id: member.id, name: member.name } : null;
+          }).filter(Boolean);
+        resultSelect.innerHTML = `<option value="">請揀選實際${game ? guessRankLabel(game.targetRank) : '名次'}球手</option>` + finalists.map(f =>
+          `<option value="${escapeHTML(f.id)}">${escapeHTML(f.id)} - ${escapeHTML(f.name)}</option>`
+        ).join('');
+        if (previous) resultSelect.value = previous;
+      }
+
+      const correct = game && Array.isArray(game.correctGuessers) ? game.correctGuessers : [];
+      const correctList = document.getElementById('guess-correct-list');
+      if (correctList) {
+        correctList.innerHTML = game && (game.status === 'result' || game.status === 'done')
+          ? correct.length
+            ? correct.map(p => `<div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-sm"><span class="font-bold text-white">${escapeHTML(p.name)}</span><span class="text-[11px] text-slate-400 font-mono ml-1">${escapeHTML(p.id)}</span></div>`).join('')
+            : `<p class="text-xs text-slate-400">無人估中，今次沒有幸運兒。</p>`
+          : `<p class="text-xs text-slate-500">公布實際名次後顯示</p>`;
+      }
+
+      drawWheel('guess-winners-wheel', correct.length
+        ? correct.map(p => ({ id: p.id, label: p.name, weight: 1 }))
+        : [{ id: 'none', label: '估中球員', weight: 1 }]);
+
+      const winnersResult = document.getElementById('guess-winners-result');
+      const winners = game && Array.isArray(game.winners) ? game.winners : [];
+      if (winnersResult) {
+        if (game && game.status === 'done') {
+          winnersResult.classList.remove('hidden');
+          winnersResult.textContent = winners.length ? `幸運兒：${winners.map(w => w.name).join('、')}` : '今次沒有幸運兒';
+        } else if (winnersResult.dataset.temporary !== '1') {
+          winnersResult.classList.add('hidden');
+          winnersResult.textContent = '';
+        }
+      }
+
+      const drawBtn = document.getElementById('guess-draw-winners-btn');
+      if (drawBtn) {
+        const canDraw = game && game.status === 'result';
+        drawBtn.disabled = !canDraw;
+        drawBtn.classList.toggle('opacity-40', !canDraw);
+        drawBtn.innerHTML = correct.length > 2
+          ? '<i class="fa-solid fa-dharmachakra mr-1.5"></i>用輪盤抽 2 位幸運兒'
+          : '<i class="fa-solid fa-circle-check mr-1.5"></i>確認幸運兒';
+      }
+    }
+
+    async function runGuessAdminAction(action, extra, successFallback) {
+      try {
+        const json = await guessApi(guessAdminPayload(action, extra));
+        adminGuessGame = json.game;
+        renderGuessAdminPanel(true);
+        setGuessAdminMessage(json.message || successFallback || '', false);
+        showToast(json.message || successFallback || '操作完成', 'success');
+        return json;
+      } catch (err) {
+        setGuessAdminMessage(err.message || '操作失敗', true);
+        showToast(err.message || '操作失敗', 'error');
+        return null;
+      }
+    }
+
+    function saveGuessSetup() {
+      const finalists = [1, 2, 3, 4].map(i => document.getElementById(`guess-finalist-${i}`).value).filter(Boolean);
+      const targetRank = Number(document.getElementById('guess-target-rank').value || 0);
+      if (!targetRank) {
+        showToast('請先用輪盤抽選競猜名次，抽中後才可以儲存設定', 'error');
+        document.getElementById('guess-rank-wheel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      if (finalists.length !== 4 || new Set(finalists).size !== 4) {
+        showToast('請揀選 4 位不同的決賽球手', 'error');
+        return;
+      }
+      openConfirm(
+        '儲存競猜設定',
+        `確定以所揀 4 位決賽球手及競猜${guessRankLabel(targetRank)}開始新一局？上一局所有競猜選擇將會清除。`,
+        () => runGuessAdminAction('guess_admin_setup', { finalists: finalists, targetRank: targetRank }, '競猜設定已儲存')
+      );
+    }
+
+    function openGuessGame() {
+      openConfirm('開啟競猜', '確定開啟競猜？球員登入後即可揀選，4 位決賽球手本人不能參與。', () =>
+        runGuessAdminAction('guess_admin_open', {}, '競猜已經開啟'));
+    }
+
+    function lockGuessGame() {
+      openConfirm('截止競猜', '確定截止競猜？截止後所有球員都不能再揀選或更改選擇。', () =>
+        runGuessAdminAction('guess_admin_lock', {}, '競猜已經截止'));
+    }
+
+    function resetGuessGame() {
+      openConfirm('重設競猜遊戲', '確定清除今次競猜設定、所有球員選擇及幸運兒紀錄？', () =>
+        runGuessAdminAction('guess_admin_reset', {}, '競猜遊戲已重設'));
+    }
+
+    function submitGuessResult() {
+      const resultFinalistId = document.getElementById('guess-result-finalist').value;
+      if (!resultFinalistId) {
+        showToast('請揀選實際取得競猜名次的球手', 'error');
+        return;
+      }
+      const member = db.members.find(m => m.id === resultFinalistId);
+      openConfirm(
+        '公布實際名次',
+        `確定公布「${member ? member.name : resultFinalistId}」為實際${adminGuessGame ? guessRankLabel(adminGuessGame.targetRank) : '指定名次'}？`,
+        () => runGuessAdminAction('guess_admin_result', { resultFinalistId: resultFinalistId }, '實際名次已公布')
+      );
+    }
+
+    async function spinRankWheel() {
+      const banner = document.getElementById('guess-rank-result');
+      const spinBtn = document.getElementById('guess-spin-rank-btn');
+      if (spinBtn) spinBtn.disabled = true;
+      try {
+        const winner = await spinWheel('guess-rank-wheel', [1, 2, 3, 4].map(rank => ({ id: rank, label: GUESS_RANK_LABELS[rank], weight: 1 })), 4800);
+        const rankSelect = document.getElementById('guess-target-rank');
+        rankSelect.value = String(winner.id);
+        rankSelect.disabled = false;
+        if (banner) {
+          banner.classList.remove('hidden');
+          banner.textContent = `輪盤抽中：競猜${winner.label}，已設定為今次競猜名次`;
+        }
+        showToast(`輪盤抽中競猜${winner.label}`, 'success');
+      } catch (err) {
+        showToast(err.message || '未能轉動輪盤', 'error');
+      } finally {
+        if (spinBtn) spinBtn.disabled = false;
+      }
+    }
+
+    async function drawGuessWinners() {
+      if (!adminGuessGame || adminGuessGame.status !== 'result') return;
+      const correct = Array.isArray(adminGuessGame.correctGuessers) ? adminGuessGame.correctGuessers.slice() : [];
+      const banner = document.getElementById('guess-winners-result');
+      const drawBtn = document.getElementById('guess-draw-winners-btn');
+      if (correct.length <= 2) {
+        await runGuessAdminAction('guess_admin_winners', { winners: correct.map(p => p.id) }, '幸運兒已記錄');
+        return;
+      }
+      if (drawBtn) drawBtn.disabled = true;
+      try {
+        let remaining = correct.slice();
+        const winners = [];
+        for (let round = 1; round <= 2; round++) {
+          const winner = await spinWheel('guess-winners-wheel', remaining.map(p => ({ id: p.id, label: p.name, weight: 1 })), 5200);
+          winners.push({ id: winner.id, name: winner.label });
+          remaining = remaining.filter(p => p.id !== winner.id);
+          if (banner) {
+            banner.dataset.temporary = '1';
+            banner.classList.remove('hidden');
+            banner.textContent = round === 1
+              ? `第一位幸運兒：${winner.label}，即將抽第二位...`
+              : `幸運兒：${winners.map(w => w.name).join('、')}`;
+          }
+          showToast(`第${round === 1 ? '一' : '二'}位幸運兒：${winner.label}`, 'success');
+          if (round === 1) await new Promise(resolve => setTimeout(resolve, 900));
+        }
+        const json = await runGuessAdminAction('guess_admin_winners', { winners: winners.map(w => w.id) }, '幸運兒已記錄');
+        if (banner) delete banner.dataset.temporary;
+        if (!json && banner) banner.textContent = `已抽出幸運兒：${winners.map(w => w.name).join('、')}，但記錄失敗，請重新整理後再試。`;
+      } catch (err) {
+        showToast(err.message || '抽幸運兒失敗', 'error');
+      } finally {
+        renderGuessAdminPanel(true);
+      }
+    }
+
+    // ---------- Attendance lucky draw ----------
+    function loadAttendanceState() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem('storm_attendance_draw_v1') || '{}');
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveAttendanceState() {
+      try { localStorage.setItem('storm_attendance_draw_v1', JSON.stringify(attendanceState)); } catch (e) {}
+    }
+
+    function attendanceSegments() {
+      return db.members
+        .filter(m => attendanceState[m.id] && attendanceState[m.id].selected)
+        .map(m => ({
+          id: m.id,
+          label: m.name,
+          weight: Math.max(1, Math.min(99, Number(attendanceState[m.id].chances || 1)))
+        }));
+    }
+
+    function renderAttendanceParticipants() {
+      const container = document.getElementById('attendance-participants');
+      if (!container) return;
+      const q = (document.getElementById('attendance-filter')?.value || '').trim().toLowerCase();
+      const members = db.members.filter(m => !q || m.id.toLowerCase().includes(q) || m.name.toLowerCase().includes(q));
+      container.innerHTML = members.length ? members.map(m => {
+        const item = attendanceState[m.id] || { selected: false, chances: 1 };
+        const chances = Math.max(1, Math.min(99, Number(item.chances || 1)));
+        return `<div class="p-3 rounded-2xl border ${item.selected ? 'bg-amber-500/10 border-amber-500/40' : 'bg-slate-950/70 border-slate-800'} flex items-center gap-3">
+          <label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
+            <input type="checkbox" ${item.selected ? 'checked' : ''} onchange="toggleAttendanceParticipant('${escapeHTML(m.id)}', this.checked)"
+              class="w-4 h-4 accent-amber-500 shrink-0" />
+            <span class="min-w-0">
+              <span class="block text-sm font-bold text-white truncate">${escapeHTML(m.name)}</span>
+              <span class="block text-[11px] text-slate-500 font-mono">${escapeHTML(m.id)}</span>
+            </span>
+          </label>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="changeAttendanceChances('${escapeHTML(m.id)}', -1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-black cursor-pointer">−</button>
+            <span class="w-12 text-center text-xs font-extrabold ${item.selected ? 'text-amber-300' : 'text-slate-400'}">${chances} 次</span>
+            <button type="button" onclick="changeAttendanceChances('${escapeHTML(m.id)}', 1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-black cursor-pointer">+</button>
+          </div>
+        </div>`;
+      }).join('') : `<p class="sm:col-span-2 text-center py-8 text-xs text-slate-500">找不到符合的隊員</p>`;
+
+      const segments = attendanceSegments();
+      const countEl = document.getElementById('attendance-selected-count');
+      if (countEl) countEl.textContent = `${segments.length} 人參加 · 共 ${segments.reduce((s, seg) => s + seg.weight, 0)} 個機會`;
+      drawWheel('attendance-wheel', segments.length ? segments : [{ id: 'none', label: '參加者', weight: 1 }]);
+      renderAttendanceWinners();
+    }
+
+    function toggleAttendanceParticipant(memberId, selected) {
+      const current = attendanceState[memberId] || { selected: false, chances: 1 };
+      attendanceState[memberId] = { selected: !!selected, chances: Math.max(1, Number(current.chances || 1)) };
+      saveAttendanceState();
+      renderAttendanceParticipants();
+    }
+
+    function changeAttendanceChances(memberId, delta) {
+      const current = attendanceState[memberId] || { selected: false, chances: 1 };
+      attendanceState[memberId] = {
+        selected: !!current.selected,
+        chances: Math.max(1, Math.min(99, Number(current.chances || 1) + delta))
+      };
+      saveAttendanceState();
+      renderAttendanceParticipants();
+    }
+
+    function selectAllAttendanceParticipants() {
+      db.members.forEach(m => {
+        const current = attendanceState[m.id] || { chances: 1 };
+        attendanceState[m.id] = { selected: true, chances: Math.max(1, Number(current.chances || 1)) };
+      });
+      saveAttendanceState();
+      renderAttendanceParticipants();
+    }
+
+    function clearAttendanceParticipants() {
+      Object.keys(attendanceState).forEach(id => { attendanceState[id].selected = false; });
+      saveAttendanceState();
+      renderAttendanceParticipants();
+    }
+
+    function resetAttendanceDraw() {
+      attendanceState = {};
+      attendanceWinners = [];
+      lastAttendanceWinnerId = '';
+      saveAttendanceState();
+      const banner = document.getElementById('attendance-winner-banner');
+      if (banner) banner.classList.add('hidden');
+      const removeBtn = document.getElementById('attendance-remove-winner-btn');
+      if (removeBtn) removeBtn.disabled = true;
+      renderAttendanceParticipants();
+      showToast('出席抽獎已重設', 'info');
+    }
+
+    function renderAttendanceWinners() {
+      const list = document.getElementById('attendance-winners-list');
+      if (!list) return;
+      list.innerHTML = attendanceWinners.length ? attendanceWinners.map((winner, idx) => `
+        <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-2">
+          <span class="text-sm font-bold text-white">${idx + 1}. ${escapeHTML(winner.name)}</span>
+          <span class="text-[11px] text-slate-400 font-mono">${escapeHTML(winner.id)}</span>
+        </div>`).join('')
+        : `<p class="text-xs text-slate-500">尚未抽獎</p>`;
+    }
+
+    async function spinAttendanceWheel() {
+      const segments = attendanceSegments();
+      if (!segments.length) {
+        showToast('請先勾選至少一位抽獎參加者', 'error');
+        return;
+      }
+      const spinBtn = document.getElementById('attendance-spin-btn');
+      const removeBtn = document.getElementById('attendance-remove-winner-btn');
+      if (spinBtn) spinBtn.disabled = true;
+      if (removeBtn) removeBtn.disabled = true;
+      try {
+        const winner = await spinWheel('attendance-wheel', segments, 5600);
+        lastAttendanceWinnerId = winner.id;
+        attendanceWinners.push({ id: winner.id, name: winner.label });
+        const banner = document.getElementById('attendance-winner-banner');
+        const nameEl = document.getElementById('attendance-winner-name');
+        if (banner) banner.classList.remove('hidden');
+        if (nameEl) nameEl.textContent = winner.label;
+        if (removeBtn) removeBtn.disabled = attendanceSegments().length <= 1;
+        renderAttendanceWinners();
+        showToast(`恭喜 ${winner.label} 中獎！`, 'success');
+      } catch (err) {
+        showToast(err.message || '抽獎失敗', 'error');
+      } finally {
+        if (spinBtn) spinBtn.disabled = false;
+      }
+    }
+
+    async function removeAttendanceWinnerAndSpin() {
+      if (!lastAttendanceWinnerId) return;
+      if (attendanceState[lastAttendanceWinnerId]) attendanceState[lastAttendanceWinnerId].selected = false;
+      lastAttendanceWinnerId = '';
+      saveAttendanceState();
+      renderAttendanceParticipants();
+      if (!attendanceSegments().length) {
+        showToast('已移走中獎者，沒有其他參加者', 'info');
+        return;
+      }
+      await spinAttendanceWheel();
+    }
+
+    function renderDrawAdminPanel() {
+      renderGuessAdminPanel(false);
+      renderAttendanceParticipants();
+    }
+
+    attendanceState = loadAttendanceState();
 
     // Initialize default login role UI & auto-pull from Google Sheet immediately on load
     setLoginRole('member');

@@ -134,12 +134,12 @@
         </div>
       </div>
       <p class="text-sm text-slate-300 leading-relaxed mb-5">
-        歡迎 <strong id="fl-member-name" class="text-amber-400"></strong>！為保障您的電子現金券私隱安全，首次以電郵及電話號碼驗證後，請設定一組專屬的<strong class="text-white">「英數字登入帳號」</strong>及<strong class="text-white">「個人新密碼」</strong>（設定後將即時同步至總帳號後台）。
+        歡迎 <strong id="fl-member-name" class="text-amber-400"></strong>！為保障您的電子現金券私隱安全，首次以電郵及電話號碼驗證後，登入帳號預設使用你的<strong class="text-white">「電話號碼」</strong>（方便記憶，每月會賽登入不用再記帳號），請設定<strong class="text-white">「個人新密碼」</strong>（設定後將即時同步至總帳號後台）。
       </p>
       <form onsubmit="handleFirstLoginAccountSetup(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">設定個人登入帳號（必須同時包含英文字母及數字，4-20字元）</label>
-          <input type="text" id="fl-new-loginid" required autocomplete="off" placeholder="例如：nicholas706 或 storm888"
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">登入帳號（預設為你的電話號碼；亦可改為自訂英數字帳號 4-20 字元）</label>
+          <input type="text" id="fl-new-loginid" required autocomplete="off" placeholder="你的電話號碼（8 位數字）"
             class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-white text-sm outline-none transition" />
         </div>
         <div>
@@ -153,7 +153,7 @@
             class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-white text-sm outline-none transition" />
         </div>
         <button type="submit" class="w-full py-3.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition cursor-pointer">
-          儲存自訂帳號與密碼並進入帳戶
+          儲存登入帳號與密碼並進入帳戶
         </button>
       </form>
     </div>
@@ -194,8 +194,8 @@
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">自訂登入帳號（英數字，留空代表尚未啟用）</label>
-          <input type="text" id="edit-m-loginid" placeholder="例如：nicholas706"
+          <label class="block text-xs font-semibold text-slate-300 mb-1">登入帳號（電話號碼，留空代表尚未啟用）</label>
+          <input type="text" id="edit-m-loginid" placeholder="例如：91234567（電話號碼）"
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-500 text-white text-sm font-mono outline-none" />
         </div>
         <div>
@@ -379,18 +379,18 @@
         <!-- Privacy Notice Banner -->
         <div id="login-privacy-banner" class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200/90 mb-5 flex items-start gap-2.5">
           <i class="fa-solid fa-lock text-amber-400 mt-0.5 shrink-0"></i>
-          <span id="login-privacy-text">普通會員私隱保護：僅可查閱您個人的獲獎獎金與消費扣數明細。首次登入請輸入電郵與電話號碼進行啟用。</span>
+          <span id="login-privacy-text">普通會員私隱保護：僅可查閱您個人的獲獎獎金與消費扣數明細。登入帳號為您的電話號碼；首次登入請輸入電郵與電話號碼進行啟用。</span>
         </div>
 
         <!-- Login Form -->
         <form onsubmit="handleLogin(event)" class="space-y-4">
           <div>
-            <label id="login-label-1" class="block text-xs font-semibold text-slate-300 mb-1.5">登入帳號 或 首次登入電郵</label>
+            <label id="login-label-1" class="block text-xs font-semibold text-slate-300 mb-1.5">登入帳號（電話號碼）或首次登入電郵</label>
             <div class="relative">
               <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
                 <i id="login-icon-1" class="fa-solid fa-envelope"></i>
               </span>
-              <input type="text" id="login-input-1" required autocomplete="off" placeholder="首次登入請輸入電郵；已啟用請輸入自訂英數字帳號"
+              <input type="text" id="login-input-1" required autocomplete="off" placeholder="已啟用請輸入電話號碼；首次登入請輸入電郵"
                 class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-white text-sm outline-none transition" />
             </div>
           </div>
@@ -680,7 +680,7 @@
       </div>
 
       <!-- Admin Sub-Navigation Tabs -->
-      <div class="flex flex-wrap gap-2 p-1.5 glass-card rounded-2xl border border-slate-800">
+      <div class="relative z-40 flex flex-wrap gap-2 p-1.5 glass-card rounded-2xl border border-slate-800">
         <button onclick="switchAdminTab('award')" id="adm-tab-award"
           class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 gold-gradient text-slate-950 shadow cursor-pointer">
           <i class="fa-solid fa-trophy"></i> 發放週賽獎金 / 舊券轉移
@@ -701,6 +701,22 @@
           class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 text-slate-400 hover:text-white cursor-pointer">
           <i class="fa-solid fa-dharmachakra"></i> 抽獎及競猜
         </button>
+        <div class="relative" id="match-menu-wrap">
+          <button type="button" onclick="toggleMatchMenu(event)" id="adm-tab-match-menu"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 text-slate-400 hover:text-white cursor-pointer">
+            <i class="fa-solid fa-bowling-ball"></i> 比賽記分 <i class="fa-solid fa-chevron-down text-[10px]"></i>
+          </button>
+          <div id="match-menu" class="hidden absolute left-0 top-full mt-2 z-50 w-60 rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl shadow-black/60 p-1.5 space-y-1">
+            <button type="button" onclick="switchAdminTab('average')" id="adm-menu-average"
+              class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-200 hover:bg-slate-800 transition cursor-pointer">
+              <i class="fa-solid fa-scale-balanced text-amber-400 mr-2"></i>會員平均分及讓分
+            </button>
+            <button type="button" onclick="switchAdminTab('matchday')" id="adm-menu-matchday"
+              class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-200 hover:bg-slate-800 transition cursor-pointer">
+              <i class="fa-solid fa-bowling-ball text-purple-400 mr-2"></i>當日比賽
+            </button>
+          </div>
+        </div>
         <button onclick="switchAdminTab('ledgers')" id="adm-tab-ledgers"
           class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 text-slate-400 hover:text-white cursor-pointer">
           <i class="fa-solid fa-envelope-open-text"></i> 賽後電郵通知與帳目匯出
@@ -951,6 +967,30 @@
           </form>
         </div>
 
+        <!-- Phone-number login migration (v4) -->
+        <div class="glass-card rounded-3xl p-6 border border-emerald-500/35 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                <i class="fa-solid fa-phone text-emerald-400"></i> 將登入帳號轉為電話號碼
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">每月會賽才登入一次，帳號改用會員自己的電話號碼最易記。密碼不變，隊員ID（S編號）不變。先預覽檢查，確認無誤才套用；套用後會同步至 Google Sheet「主表」。</p>
+              <p class="text-[11px] text-amber-300/90 mt-1">注意：轉換後 PBES 網店查詢/核銷現金券亦改用「電話號碼 + 密碼」。會員頁面只會顯示自己的帳號，不會顯示其他會員的電話號碼。</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="previewPhoneMigration()"
+                class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-emerald-200 transition cursor-pointer">
+                <i class="fa-solid fa-magnifying-glass mr-1"></i>預覽轉換
+              </button>
+              <button type="button" id="phone-migration-apply-btn" onclick="applyPhoneMigration()" disabled
+                class="px-4 py-2.5 rounded-xl emerald-gradient text-slate-950 text-xs font-extrabold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                <i class="fa-solid fa-check mr-1"></i>確認套用
+              </button>
+            </div>
+          </div>
+          <div id="phone-migration-preview" class="hidden"></div>
+        </div>
+
         <!-- Full Member Credentials & Passwords Directory -->
         <div class="glass-card rounded-3xl p-6 border border-slate-800">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -958,9 +998,9 @@
               <h3 class="text-base font-extrabold text-white flex items-center gap-2">
                 <i class="fa-solid fa-shield-cat text-purple-400"></i> 會員登入帳號、密碼與電郵總覽（總帳號專屬權限）
               </h3>
-              <p class="text-xs text-slate-400 mt-0.5">會員首次以「電郵 + 電話號碼」登入並自訂「英數字帳號與密碼」後，此表會即時同步更新；若會員忘記帳密，可在此查詢或點擊「編輯 / 重設」。</p>
+              <p class="text-xs text-slate-400 mt-0.5">會員登入帳號為其電話號碼（首次以「電郵 + 電話號碼」啟用並設定密碼）；若會員忘記密碼，可在此查詢或點擊「編輯 / 重設」。</p>
             </div>
-            <input type="text" id="adm-directory-search" oninput="renderAdminMembersTable()" placeholder="搜尋隊員姓名、ID、電郵或自訂帳號..."
+            <input type="text" id="adm-directory-search" oninput="renderAdminMembersTable()" placeholder="搜尋隊員姓名、ID、電郵、電話或帳號..."
               class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs outline-none focus:border-purple-500 w-full sm:w-64" />
           </div>
 
@@ -972,7 +1012,7 @@
                   <th class="py-3 px-3">姓名</th>
                   <th class="py-3 px-3">聯絡電郵 Email</th>
                   <th class="py-3 px-3">電話號碼</th>
-                  <th class="py-3 px-3 text-emerald-300">自訂登入帳號 (英數字)</th>
+                  <th class="py-3 px-3 text-emerald-300">登入帳號 (電話號碼)</th>
                   <th class="py-3 px-3 text-purple-300">目前登入密碼</th>
                   <th class="py-3 px-3">可用餘額</th>
                   <th class="py-3 px-3">啟用狀態</th>
@@ -1274,6 +1314,25 @@
                 <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">未用輪盤抽選名次不能儲存設定。儲存設定會清除上一局所有競猜選擇。開啟競猜後，4 位決賽球手本人不能參與；球員可在截止前更改選擇。</p>
               </div>
 
+              <div class="p-4 rounded-2xl bg-slate-950/70 border border-purple-500/30 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h4 class="text-sm font-extrabold text-white"><i class="fa-solid fa-list-check text-purple-300 mr-1.5"></i>總帳號代揀（一次過剔選）</h4>
+                  <span id="bulk-pick-count" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 text-xs font-bold">未開啟競猜</span>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">先揀一位決賽球手，再剔選所有揀佢的參賽者，一次過儲存；之後再揀下一位決賽球手重複。取消剔選原本揀呢位球手的會員，儲存後會清除其選擇。決賽球手本人不能競猜。只可在競猜開放中代揀，截止後即鎖定。</p>
+                <div id="bulk-pick-finalists" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+                <div id="bulk-pick-summary" class="flex flex-wrap gap-2 text-[11px]"></div>
+                <input type="text" id="bulk-pick-search" oninput="filterBulkPickList()" placeholder="搜尋姓名 / 隊員ID..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-500 text-white text-sm outline-none" />
+                <div id="bulk-pick-list" class="space-y-1.5 max-h-80 overflow-y-auto pr-1">
+                  <p class="text-center py-6 text-xs text-slate-500">開啟競猜後可在此代揀</p>
+                </div>
+                <button type="button" id="bulk-pick-save-btn" onclick="saveBulkPicks()" disabled
+                  class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-extrabold transition cursor-pointer">
+                  <i class="fa-solid fa-floppy-disk mr-1.5"></i>儲存代揀選擇
+                </button>
+              </div>
+
               <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <h4 class="text-sm font-extrabold text-white"><i class="fa-solid fa-list-check text-emerald-400 mr-1.5"></i>已提交競猜</h4>
@@ -1380,9 +1439,176 @@
           </div>
         </div>
       </div>
+      <!-- ADMIN TAB: MEMBER AVERAGE & HANDICAP -->
+      <div id="adm-panel-average" class="hidden space-y-6">
+        <div class="glass-card rounded-3xl p-5 sm:p-6 border border-slate-800 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-scale-balanced"></i>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-white">會員平均分及讓分</h3>
+                <p class="text-xs text-slate-400">起始平均分當作已打 20 局（起始總瓶數 = 起始平均分 × 20）；每月完賽結算後加入該場 5 局分數，目前平均分 = 累計總瓶數 ÷ 累計局數（第二個月除以 25、第三個月除以 30，如此類推）。讓分 = (200 − 目前平均分) × 0.7，四捨五入，上限 21 支；女子／55歲或以上／15歲或以下另加：平均分低於 200 每局加 8 支，200 或以上每局加 5 支。</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="importSeedAverages()"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">
+                <i class="fa-solid fa-file-import mr-1"></i>從預設名單匯入起始平均分
+              </button>
+              <button type="button" onclick="saveAverageRecords()"
+                class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 text-xs font-extrabold shadow cursor-pointer">
+                <i class="fa-solid fa-floppy-disk mr-1"></i>儲存起始平均分及讓分
+              </button>
+            </div>
+          </div>
+          <div id="average-message" class="hidden"></div>
+          <input type="text" id="average-filter" oninput="renderAverageTable()" placeholder="搜尋姓名 / 隊員ID..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 text-white text-sm outline-none" />
+          <div class="overflow-x-auto rounded-2xl border border-slate-800">
+            <table class="w-full text-sm min-w-[980px]">
+              <thead>
+                <tr class="bg-slate-950/80 text-left text-xs text-slate-400">
+                  <th class="py-3 px-3 font-bold">會員</th>
+                  <th class="py-3 px-3 font-bold">起始平均分<br><span class="font-normal text-slate-500">（當 20 局）</span></th>
+                  <th class="py-3 px-3 font-bold text-center">累計局數</th>
+                  <th class="py-3 px-3 font-bold text-center">累計總瓶數</th>
+                  <th class="py-3 px-3 font-bold text-center">目前平均分</th>
+                  <th class="py-3 px-3 font-bold text-center">15歲或以下</th>
+                  <th class="py-3 px-3 font-bold text-center">55歲或以上</th>
+                  <th class="py-3 px-3 font-bold text-center">女子</th>
+                  <th class="py-3 px-3 font-bold text-center">額外讓分</th>
+                  <th class="py-3 px-3 font-bold text-center">每局讓分</th>
+                </tr>
+              </thead>
+              <tbody id="average-tbody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+          <p class="text-xs text-slate-500">改完起始平均分或剔選後記得按「儲存起始平均分及讓分」；改起始平均分會按「新起始平均分 × 20 + 已結算比賽瓶數」重計目前平均分。未有起始平均分的會員會標示「未設定」，當日比賽頁會以讓分 0 計算。</p>
+        </div>
+      </div>
+
+      <!-- ADMIN TAB: MATCH DAY SCORING -->
+      <div id="adm-panel-matchday" class="hidden space-y-6">
+        <div class="glass-card rounded-3xl p-5 sm:p-6 border border-slate-800 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-bowling-ball"></i>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-white">當日比賽記分</h3>
+                <p class="text-xs text-slate-400">先剔選當日參賽球員，平均分同讓分會自動顯示喺姓名右方；每完成一局輸入分數，連讓分、總分同排名即時計算。</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="match-finalised-badge" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold"><i class="fa-solid fa-circle-check mr-1"></i>已結算（平均分已更新）</span>
+              <button type="button" id="match-unfinalise-btn" onclick="unfinaliseMatchDay()"
+                class="hidden px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">
+                <i class="fa-solid fa-rotate-left mr-1"></i>取消結算
+              </button>
+              <button type="button" id="match-finalise-btn" onclick="openFinaliseConfirm()"
+                class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow cursor-pointer">
+                <i class="fa-solid fa-flag-checkered mr-1"></i>完賽結算（更新平均分）
+              </button>
+              <button type="button" onclick="saveMatchDay()"
+                class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 text-xs font-extrabold shadow cursor-pointer">
+                <i class="fa-solid fa-floppy-disk mr-1"></i>儲存當日比賽
+              </button>
+            </div>
+          </div>
+          <div id="matchday-message" class="hidden"></div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">比賽日期</label>
+              <input type="date" id="match-date" onchange="onMatchDateChange()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-500 text-white text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">局數</label>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="changeMatchGameCount(-1)"
+                  class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-black cursor-pointer">−</button>
+                <span id="match-game-count" class="flex-1 text-center text-white font-extrabold">5 局</span>
+                <button type="button" onclick="changeMatchGameCount(1)"
+                  class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-black cursor-pointer">＋</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">翻查已儲存比賽</label>
+              <div class="flex gap-2">
+                <select id="match-history-select"
+                  class="flex-1 px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-500 text-white text-sm outline-none">
+                  <option value="">尚未有已儲存比賽</option>
+                </select>
+                <button type="button" onclick="loadSavedMatch()"
+                  class="px-3.5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition cursor-pointer">載入</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex flex-col sm:flex-row gap-2.5 mb-2.5">
+              <input type="text" id="match-player-filter" oninput="renderMatchPlayerPicker()" placeholder="搜尋參賽球員姓名 / 隊員ID..."
+                class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-500 text-white text-sm outline-none" />
+              <button type="button" onclick="clearMatchPlayers()"
+                class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-400 transition cursor-pointer">清除參賽名單</button>
+            </div>
+            <p class="text-xs text-slate-400 mb-2">已揀 <span id="match-selected-count" class="text-amber-400 font-extrabold">0</span> 位參賽球員</p>
+            <div id="match-player-picker" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-slate-800">
+            <table class="w-full text-sm" id="match-table">
+              <thead id="match-thead"></thead>
+              <tbody id="match-tbody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+          <p class="text-xs text-slate-500">每格上方入當局分數，下方即時顯示連讓分。排名按連讓分總分計；改分即時重計。入完先按「儲存當日比賽」；全場打完按「完賽結算（更新平均分）」，今場分數會加入累計，下月平均分同讓分即時更新。已結算比賽改分後再儲存，平均分會自動重計，唔會重複計算。</p>
+        </div>
+      </div>
+
     </section>
 
   </main>
+
+  <!-- Finalise match confirmation modal -->
+  <div id="finalise-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-slate-900 border border-slate-700 shadow-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-white"><i class="fa-solid fa-flag-checkered text-emerald-400 mr-2"></i>完賽結算（更新平均分）</h3>
+          <p class="text-xs text-slate-400 mt-1">今場分數會加入每位球員累計（起始平均分 × 20 局 + 已結算比賽），下月平均分同讓分跟新數。請核對結算前後變化：</p>
+        </div>
+        <button type="button" onclick="closeFinaliseConfirm()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer shrink-0"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="finalise-warning" class="hidden"></div>
+      <div class="overflow-x-auto rounded-2xl border border-slate-800">
+        <table class="w-full text-sm min-w-[560px]">
+          <thead>
+            <tr class="bg-slate-950/80 text-left text-xs text-slate-400">
+              <th class="py-2.5 px-3 font-bold">球員</th>
+              <th class="py-2.5 px-3 font-bold text-center">今場總分／局數</th>
+              <th class="py-2.5 px-3 font-bold text-center">平均分（前 → 後）</th>
+              <th class="py-2.5 px-3 font-bold text-center">累計局數</th>
+              <th class="py-2.5 px-3 font-bold text-center">讓分（前 → 後）</th>
+            </tr>
+          </thead>
+          <tbody id="finalise-tbody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button type="button" onclick="closeFinaliseConfirm()"
+          class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">取消</button>
+        <button type="button" id="finalise-confirm-btn" onclick="confirmFinaliseMatch()"
+          class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow cursor-pointer">
+          <i class="fa-solid fa-circle-check mr-1"></i>確認結算
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Footer -->
   <footer class="border-t border-slate-800/60 py-5 px-4 text-center text-xs text-slate-500">
@@ -1502,6 +1728,18 @@
     let selectedGuessPickId = '';
     let memberGuessLoading = false;
     let adminGuessGame = null;
+    let bulkPickFinalistId = '';
+    let phoneMigrationPreview = null;
+
+    // 電話號碼正規化：去除空格/符號及 +852，只保留 8 位本地號碼
+    function normalizePhoneNumber(value) {
+      let digits = String(value || '').replace(/\D/g, '');
+      if (digits.length === 11 && digits.indexOf('852') === 0) digits = digits.slice(3);
+      return digits;
+    }
+    function isValidPhoneLoginId(value) {
+      return /^\d{8}$/.test(normalizePhoneNumber(value));
+    }
     let attendanceState = {};
     let attendanceWinners = [];
     let lastAttendanceWinnerId = '';
@@ -1788,10 +2026,10 @@
       if (role === 'member') {
         if (forgotWrapper) forgotWrapper.classList.remove('hidden');
         banner.className = 'p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200/90 mb-5 flex items-start gap-2.5';
-        privacyText.textContent = '普通會員私隱保護：僅可查閱您個人的獲獎獎金與消費扣數明細。首次登入請輸入電郵與電話號碼進行啟用。';
-        label1.textContent = '登入帳號 或 首次登入電郵';
+        privacyText.textContent = '普通會員私隱保護：僅可查閱您個人的獲獎獎金與消費扣數明細。登入帳號為您的電話號碼；首次登入請輸入電郵與電話號碼進行啟用。';
+        label1.textContent = '登入帳號（電話號碼）或首次登入電郵';
         icon1.className = 'fa-solid fa-envelope';
-        input1.placeholder = '首次登入請輸入電郵；已啟用請輸入自訂英數字帳號';
+        input1.placeholder = '已啟用請輸入電話號碼；首次登入請輸入電郵';
         label2.textContent = '登入密碼 或 首次登入電話號碼';
         input2.placeholder = '首次登入請輸入電話號碼；已啟用請輸入個人密碼';
         submitBtn.className = 'w-full py-3.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition mt-2 cursor-pointer';
@@ -1799,7 +2037,7 @@
       } else if (role === 'staff') {
         if (forgotWrapper) forgotWrapper.classList.add('hidden');
         banner.className = 'p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/25 text-xs text-sky-200/90 mb-5 flex items-start gap-2.5';
-        privacyText.textContent = '店舖職員權限：可協助會員核銷扣減現金券，系統自動隱藏會員登入帳號、密碼與電郵以保障私隱。';
+        privacyText.textContent = '店舖職員權限：可協助會員核銷扣減現金券，系統自動隱藏會員登入帳號（電話號碼）、密碼與電郵以保障私隱。';
         label1.textContent = '店舖職員帳號';
         icon1.className = 'fa-solid fa-store';
         input1.placeholder = '請輸入職員帳號';
@@ -1810,7 +2048,7 @@
       } else {
         if (forgotWrapper) forgotWrapper.classList.add('hidden');
         banner.className = 'p-3.5 rounded-2xl bg-purple-500/10 border border-purple-500/25 text-xs text-purple-200/90 mb-5 flex items-start gap-2.5';
-        privacyText.textContent = '總帳號最高管理權限：可輸入每週賽事獎金、管理會員自訂帳密與電郵、一鍵寄送獲獎電郵通知及執行核銷。';
+        privacyText.textContent = '總帳號最高管理權限：可輸入每週賽事獎金、管理會員帳密與電郵、一鍵寄送獲獎電郵通知及執行核銷。';
         label1.textContent = '總帳號管理員帳號';
         icon1.className = 'fa-solid fa-crown';
         input1.placeholder = '請輸入總帳號';
@@ -1833,13 +2071,13 @@
         const emailMatch = db.members.find(m => m.email && m.email.trim().toLowerCase() === lowerId);
         if (emailMatch) {
           if (!emailMatch.mustSetupAccount && emailMatch.loginId) {
-            showToast(`此電郵已完成初次啟用！請改用您設定的個人帳號「${emailMatch.loginId}」及新密碼登入。`, 'info');
+            showToast(`此電郵已完成初次啟用！請改用登入帳號（電話號碼）「${emailMatch.loginId}」及密碼登入。`, 'info');
             return;
           }
           if (String(emailMatch.phone || '').trim() === rawPwd) {
             pendingFirstLoginMemberId = emailMatch.id;
             document.getElementById('fl-member-name').textContent = `${emailMatch.name} (${emailMatch.id})`;
-            document.getElementById('fl-new-loginid').value = '';
+            document.getElementById('fl-new-loginid').value = normalizePhoneNumber(emailMatch.phone) || emailMatch.loginId || '';
             document.getElementById('fl-new-password').value = '';
             document.getElementById('fl-confirm-password').value = '';
             const modal = document.getElementById('first-login-modal');
@@ -1852,10 +2090,21 @@
           }
         }
 
-        // 2. Otherwise check activated member by Custom Alphanumeric Login ID + New Password
-        const member = db.members.find(m => m.loginId && m.loginId.trim().toLowerCase() === lowerId);
+        // 2. Otherwise check activated member by login account (phone number) + password.
+        //    Accepts the phone number with or without +852/spaces, and (during transition)
+        //    a member's phone number even if their stored loginId is still a custom ID.
+        const normalizedInputPhone = normalizePhoneNumber(rawId);
+        const member = db.members.find(m => {
+          const loginId = String(m.loginId || '').trim();
+          if (loginId && loginId.toLowerCase() === lowerId) return true;
+          if (normalizedInputPhone.length === 8) {
+            if (normalizePhoneNumber(loginId) === normalizedInputPhone) return true;
+            if (normalizePhoneNumber(m.phone) === normalizedInputPhone) return true;
+          }
+          return false;
+        });
         if (!member) {
-          showToast('找不到此帳號或電郵，初次登入請輸入報名電郵及電話號碼', 'error');
+          showToast('找不到此帳號（電話號碼）或電郵，初次登入請輸入報名電郵及電話號碼', 'error');
           return;
         }
         if (member.mustSetupAccount || !member.password) {
@@ -1899,20 +2148,22 @@
       const member = db.members.find(m => m.id === pendingFirstLoginMemberId);
       if (!member) return;
 
-      // Validate alphanumeric Login ID (4-20 chars, must contain both English letters AND numbers)
-      const hasLetter = /[a-zA-Z]/.test(newLoginId);
-      const hasDigit = /[0-9]/.test(newLoginId);
-      const onlyAlphaNum = /^[a-zA-Z0-9]+$/.test(newLoginId);
+      // Login ID: 8-digit phone number (default) OR custom alphanumeric (4-20, letters+digits)
+      const normalizedLoginId = isValidPhoneLoginId(newLoginId) ? normalizePhoneNumber(newLoginId) : newLoginId;
+      const hasLetter = /[a-zA-Z]/.test(normalizedLoginId);
+      const hasDigit = /[0-9]/.test(normalizedLoginId);
+      const onlyAlphaNum = /^[a-zA-Z0-9]+$/.test(normalizedLoginId);
+      const isPhoneId = /^\d{8}$/.test(normalizedLoginId);
 
-      if (newLoginId.length < 4 || newLoginId.length > 20 || !onlyAlphaNum || !hasLetter || !hasDigit) {
-        showToast('個人登入帳號須為 4–20 位英文字母與數字組合（不可含空格或符號）', 'error');
+      if (!isPhoneId && (normalizedLoginId.length < 4 || normalizedLoginId.length > 20 || !onlyAlphaNum || !hasLetter || !hasDigit)) {
+        showToast('登入帳號須為 8 位電話號碼，或 4–20 位英文字母與數字組合（不可含空格或符號）', 'error');
         return;
       }
 
       // Check uniqueness across all members and system accounts
-      const duplicate = db.members.some(m => m.id !== member.id && m.loginId && m.loginId.toLowerCase() === newLoginId.toLowerCase());
-      if (duplicate || newLoginId.toLowerCase() === 'admin' || newLoginId.toLowerCase() === 'staff') {
-        showToast('此登入帳號已被其他會員使用，請換一組英數字帳號', 'error');
+      const duplicate = db.members.some(m => m.id !== member.id && m.loginId && (m.loginId.toLowerCase() === normalizedLoginId.toLowerCase() || normalizePhoneNumber(m.loginId) === normalizedLoginId));
+      if (duplicate || normalizedLoginId.toLowerCase() === 'admin' || normalizedLoginId.toLowerCase() === 'staff') {
+        showToast('此登入帳號已被其他會員使用，請確認電話號碼或換一組帳號', 'error');
         return;
       }
 
@@ -1929,7 +2180,7 @@
         return;
       }
 
-      member.loginId = newLoginId;
+      member.loginId = normalizedLoginId;
       member.password = newPwd;
       member.mustSetupAccount = false;
       saveDatabase();
@@ -1939,7 +2190,7 @@
       modal.classList.remove('flex');
       pendingFirstLoginMemberId = null;
 
-      showToast(`個人帳號「${newLoginId}」與新密碼設定成功！已同步至管理員後台。`, 'success');
+      showToast(`登入帳號「${normalizedLoginId}」與新密碼設定成功！已同步至管理員後台。`, 'success');
       completeMemberLogin(member, newPwd);
     }
 
@@ -2257,18 +2508,39 @@
     }
 
     function switchAdminTab(tabName) {
-      const tabs = ['award', 'redeem', 'members', 'prizes', 'draw', 'ledgers'];
+      const tabs = ['award', 'redeem', 'members', 'prizes', 'draw', 'ledgers', 'average', 'matchday'];
+      const matchMenu = document.getElementById('match-menu');
+      if (matchMenu) matchMenu.classList.add('hidden');
       tabs.forEach(t => {
         const btn = document.getElementById(`adm-tab-${t}`);
         const panel = document.getElementById(`adm-panel-${t}`);
-        if (t === tabName) {
-          btn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 gold-gradient text-slate-950 shadow cursor-pointer';
-          panel.classList.remove('hidden');
-        } else {
-          btn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 text-slate-400 hover:text-white cursor-pointer';
-          panel.classList.add('hidden');
+        if (panel) panel.classList.toggle('hidden', t !== tabName);
+        if (btn) {
+          btn.className = t === tabName
+            ? 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 gold-gradient text-slate-950 shadow cursor-pointer'
+            : 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 text-slate-400 hover:text-white cursor-pointer';
         }
       });
+      const matchMenuBtn = document.getElementById('adm-tab-match-menu');
+      if (matchMenuBtn) {
+        const matchActive = tabName === 'average' || tabName === 'matchday';
+        matchMenuBtn.className = matchActive
+          ? 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 gold-gradient text-slate-950 shadow cursor-pointer'
+          : 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 text-slate-400 hover:text-white cursor-pointer';
+        matchMenuBtn.innerHTML = tabName === 'average'
+          ? '<i class="fa-solid fa-scale-balanced"></i> 會員平均分及讓分 <i class="fa-solid fa-chevron-down text-[10px]"></i>'
+          : tabName === 'matchday'
+            ? '<i class="fa-solid fa-bowling-ball"></i> 當日比賽 <i class="fa-solid fa-chevron-down text-[10px]"></i>'
+            : '<i class="fa-solid fa-bowling-ball"></i> 比賽記分 <i class="fa-solid fa-chevron-down text-[10px]"></i>';
+      }
+      if (tabName === 'average' || tabName === 'matchday') {
+        ensureMatchDate();
+        renderAverageTable();
+        renderMatchPlayerPicker();
+        renderMatchTable();
+        renderMatchHistoryOptions();
+        loadScoreData(false);
+      }
       if (tabName === 'draw') {
         renderDrawAdminPanel();
         loadAdminGuessGame(false);
@@ -2589,7 +2861,7 @@
         email,
         phone,
         birthday: bday,
-        loginId: '',
+        loginId: normalizePhoneNumber(phone),
         password: '',
         mustSetupAccount: true,
         role: 'Member'
@@ -2687,7 +2959,7 @@
           email,
           phone,
           birthday: bday,
-          loginId: '',
+          loginId: normalizePhoneNumber(phone),
           password: '',
           mustSetupAccount: true,
           role: 'Member'
@@ -2740,7 +3012,7 @@
       if (loginId) {
         const dup = db.members.some(other => other.id !== m.id && other.loginId && other.loginId.toLowerCase() === loginId.toLowerCase());
         if (dup) {
-          showToast('此自訂登入帳號已被其他會員使用', 'error');
+          showToast('此登入帳號已被其他會員使用', 'error');
           return;
         }
       }
@@ -2771,6 +3043,106 @@
       showToast(`已將 ${m.name} 重設為「首次電郵 + 電話啟用」狀態`, 'info');
     }
 
+    // ---------- Phone-number login migration (v4) ----------
+    function buildPhoneMigrationPlan() {
+      const phoneOwners = {};
+      db.members.forEach(m => {
+        const phone = normalizePhoneNumber(m.phone);
+        if (phone) {
+          if (!phoneOwners[phone]) phoneOwners[phone] = [];
+          phoneOwners[phone].push(m.id);
+        }
+      });
+      const rows = db.members.map(m => {
+        const phone = normalizePhoneNumber(m.phone);
+        const oldLoginId = String(m.loginId || '').trim();
+        let status = 'convert';
+        let note = '可轉換';
+        if (!String(m.phone || '').trim()) { status = 'missing'; note = '缺少電話號碼，略過'; }
+        else if (!/^\d{8}$/.test(phone)) { status = 'invalid'; note = '電話號碼不是 8 位數字，略過'; }
+        else if (phoneOwners[phone] && phoneOwners[phone].length > 1) { status = 'duplicate'; note = '電話號碼與其他會員重複，略過'; }
+        else if (oldLoginId === phone) { status = 'already'; note = '已是電話號碼，無需轉換'; }
+        else {
+          const conflict = db.members.find(other => other.id !== m.id && String(other.loginId || '').trim().toLowerCase() === phone);
+          if (conflict && normalizePhoneNumber(conflict.phone) !== phone) {
+            status = 'conflict';
+            note = `電話號碼與 ${conflict.id} 現有帳號衝突，略過`;
+          }
+        }
+        return { memberId: m.id, name: m.name, oldLoginId: oldLoginId, phone: phone, status: status, note: note, activated: !m.mustSetupAccount && !!m.password };
+      });
+      return rows;
+    }
+
+    function previewPhoneMigration() {
+      phoneMigrationPreview = buildPhoneMigrationPlan();
+      const wrap = document.getElementById('phone-migration-preview');
+      const applyBtn = document.getElementById('phone-migration-apply-btn');
+      const convertCount = phoneMigrationPreview.filter(r => r.status === 'convert').length;
+      const problemCount = phoneMigrationPreview.filter(r => ['missing', 'invalid', 'duplicate', 'conflict'].includes(r.status)).length;
+      const statusBadge = r => {
+        const map = {
+          convert: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300',
+          already: 'bg-slate-700/40 border-slate-600 text-slate-300',
+          missing: 'bg-rose-500/15 border-rose-500/40 text-rose-300',
+          invalid: 'bg-rose-500/15 border-rose-500/40 text-rose-300',
+          duplicate: 'bg-amber-500/15 border-amber-500/40 text-amber-300',
+          conflict: 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+        };
+        return `<span class="px-2 py-0.5 rounded-full border text-[11px] font-bold ${map[r.status] || map.already}">${escapeHTML(r.note)}</span>`;
+      };
+      wrap.innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 text-xs text-slate-300">
+          共 ${phoneMigrationPreview.length} 位會員：<span class="text-emerald-300 font-extrabold">${convertCount} 位可轉換</span>${problemCount ? `，<span class="text-amber-300 font-extrabold">${problemCount} 位有問題會略過</span>` : ''}。密碼不變；未啟用會員轉換後仍需首次以電郵+電話啟用並設定密碼。
+        </div>
+        <div class="overflow-x-auto max-h-96 overflow-y-auto">
+          <table class="w-full text-left border-collapse">
+            <thead><tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400">
+              <th class="py-2.5 px-3">隊員ID</th><th class="py-2.5 px-3">姓名</th>
+              <th class="py-2.5 px-3">現有登入帳號</th><th class="py-2.5 px-3">轉為（電話號碼）</th>
+              <th class="py-2.5 px-3">狀態</th>
+            </tr></thead>
+            <tbody class="divide-y divide-slate-800/60 text-sm">
+              ${phoneMigrationPreview.map(r => `<tr>
+                <td class="py-2.5 px-3 font-mono font-bold text-amber-400">${escapeHTML(r.memberId)}</td>
+                <td class="py-2.5 px-3 font-bold text-white">${escapeHTML(r.name)}</td>
+                <td class="py-2.5 px-3 font-mono text-xs text-slate-300">${escapeHTML(r.oldLoginId || '（未設定）')}</td>
+                <td class="py-2.5 px-3 font-mono text-xs text-emerald-300 font-bold">${escapeHTML(r.phone || '-')}</td>
+                <td class="py-2.5 px-3">${statusBadge(r)}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+      wrap.classList.remove('hidden');
+      if (applyBtn) applyBtn.disabled = convertCount === 0;
+      showToast(convertCount ? `預覽完成：${convertCount} 位會員可轉為電話號碼帳號` : '預覽完成：沒有會員需要轉換', convertCount ? 'info' : 'success');
+    }
+
+    function applyPhoneMigration() {
+      if (!phoneMigrationPreview) { previewPhoneMigration(); return; }
+      const toConvert = phoneMigrationPreview.filter(r => r.status === 'convert');
+      if (!toConvert.length) { showToast('沒有會員需要轉換', 'info'); return; }
+      openConfirm(
+        '將登入帳號轉為電話號碼',
+        `確定將 ${toConvert.length} 位會員的登入帳號改為其電話號碼？密碼不變，舊帳號將不能再登入（PBES 網店亦改用電話號碼+密碼）。此操作會同步至 Google Sheet。`,
+        () => {
+          let changed = 0;
+          toConvert.forEach(r => {
+            const member = db.members.find(m => m.id === r.memberId);
+            if (member) { member.loginId = r.phone; changed++; }
+          });
+          saveDatabase();
+          phoneMigrationPreview = null;
+          const wrap = document.getElementById('phone-migration-preview');
+          if (wrap) { wrap.classList.add('hidden'); wrap.innerHTML = ''; }
+          const applyBtn = document.getElementById('phone-migration-apply-btn');
+          if (applyBtn) applyBtn.disabled = true;
+          renderAdminDashboard();
+          showToast(`已將 ${changed} 位會員的登入帳號轉為電話號碼，並同步至 Google Sheet`, 'success');
+        }
+      );
+    }
+
     function renderAdminMembersTable() {
       const tbody = document.getElementById('adm-members-tbody');
       if (!tbody) return;
@@ -2780,7 +3152,8 @@
         m.id.toLowerCase().includes(q) ||
         m.name.toLowerCase().includes(q) ||
         (m.email || '').toLowerCase().includes(q) ||
-        (m.loginId || '').toLowerCase().includes(q)
+        (m.loginId || '').toLowerCase().includes(q) ||
+        (m.phone || '').toLowerCase().includes(q)
       );
 
       tbody.innerHTML = filtered.map(m => {
@@ -2813,7 +3186,7 @@
             <td class="py-3 px-3 font-black text-amber-400">$${fin.availableBalance}</td>
             <td class="py-3 px-3">
               ${isActivated
-                ? '<span class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/15 text-emerald-400 font-semibold">已啟用自訂帳密</span>'
+                ? '<span class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/15 text-emerald-400 font-semibold">已啟用帳號</span>'
                 : '<span class="px-2 py-0.5 rounded-full text-[11px] bg-amber-500/15 text-amber-400 font-semibold">待首次電郵+電話啟用</span>'
               }
             </td>
@@ -3271,10 +3644,10 @@ Storm Bowling Club 謹啟`;
     function exportCSVReport(customFilenamePrefix = 'Storm_Bowling_Coupon_Report') {
       let csv = '\uFEFF';
       csv += '=== 會員電子現金券與自訂帳密總表 ===\n';
-      csv += '隊員ID,隊員姓名,聯絡電郵,電話號碼,出生月日,自訂登入帳號,目前登入密碼,啟用狀態,總獲獎金額,總扣款金額,目前可用餘額\n';
+      csv += '隊員ID,隊員姓名,聯絡電郵,電話號碼,出生月日,登入帳號(電話號碼),目前登入密碼,啟用狀態,總獲獎金額,總扣款金額,目前可用餘額\n';
       db.members.forEach(m => {
         const fin = getMemberFinancials(m.id);
-        const statusStr = (!m.mustSetupAccount && m.loginId && m.password) ? '已啟用自訂帳密' : '待首次電郵+電話啟用';
+        const statusStr = (!m.mustSetupAccount && m.loginId && m.password) ? '已啟用帳號' : '待首次電郵+電話啟用';
         csv += `"${m.id}","${m.name}","${m.email || ''}","${m.phone || ''}","${m.birthday || ''}","${m.loginId || ''}","${m.password || ''}","${statusStr}",${fin.totalAwarded},${fin.totalRedeemed},${fin.availableBalance}\n`;
       });
 
@@ -3806,6 +4179,8 @@ Storm Bowling Club 謹啟`;
           : `<p class="text-center py-6 text-xs text-slate-500">${game && game.status === 'open' ? '尚未有球員提交競猜' : '暫無競猜選擇'}</p>`;
       }
 
+      renderBulkPickPanel();
+
       const resultSelect = document.getElementById('guess-result-finalist');
       if (resultSelect) {
         const previous = useGameValues && game && game.resultFinalistId ? game.resultFinalistId : resultSelect.value;
@@ -3858,6 +4233,122 @@ Storm Bowling Club 謹啟`;
       }
     }
 
+    // ---------- Admin bulk-assign guessing picks (v4) ----------
+    function bulkPickCounts() {
+      const counts = {};
+      const game = adminGuessGame;
+      (game && Array.isArray(game.finalists) ? game.finalists : []).forEach(f => { counts[f.id] = 0; });
+      (game && Array.isArray(game.picks) ? game.picks : []).forEach(p => {
+        if (counts[p.pickId] !== undefined) counts[p.pickId]++;
+      });
+      return counts;
+    }
+
+    function renderBulkPickPanel() {
+      const finalistsWrap = document.getElementById('bulk-pick-finalists');
+      const listWrap = document.getElementById('bulk-pick-list');
+      const summaryWrap = document.getElementById('bulk-pick-summary');
+      const countEl = document.getElementById('bulk-pick-count');
+      const saveBtn = document.getElementById('bulk-pick-save-btn');
+      if (!finalistsWrap || !listWrap) return;
+      const game = adminGuessGame;
+      const finalists = game && Array.isArray(game.finalists) ? game.finalists : [];
+      const picks = game && Array.isArray(game.picks) ? game.picks : [];
+      const isOpen = !!(game && game.status === 'open');
+      const counts = bulkPickCounts();
+
+      if (!finalists.some(f => f.id === bulkPickFinalistId)) {
+        bulkPickFinalistId = finalists.length ? finalists[0].id : '';
+      }
+      if (countEl) {
+        countEl.textContent = !game ? '未載入'
+          : game.status === 'open' ? `競猜開放中 · ${picks.length} 人已提交`
+          : game.status === 'setup' ? '尚未開啟競猜，不能代揀'
+          : '競猜已截止，不能代揀';
+      }
+      finalistsWrap.innerHTML = finalists.length ? finalists.map(f => `
+        <button type="button" onclick="selectBulkPickFinalist('${escapeHTML(f.id)}')" ${isOpen ? '' : 'disabled'}
+          class="px-3 py-2.5 rounded-xl border text-sm font-extrabold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${f.id === bulkPickFinalistId ? 'bg-purple-600 border-purple-300 text-white shadow-lg shadow-purple-500/25' : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-purple-400'}">
+          ${escapeHTML(f.name)}
+          <span class="block text-[11px] font-bold ${f.id === bulkPickFinalistId ? 'text-purple-100' : 'text-slate-500'}">${counts[f.id] || 0} 人揀選</span>
+        </button>`).join('')
+        : '<p class="col-span-full text-center py-3 text-xs text-slate-500">尚未設定決賽球手</p>';
+
+      if (summaryWrap) {
+        summaryWrap.innerHTML = finalists.map(f =>
+          `<span class="px-2.5 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-200 font-bold">${escapeHTML(f.name)}：${counts[f.id] || 0} 人</span>`
+        ).join('');
+      }
+
+      if (!isOpen) {
+        listWrap.innerHTML = `<p class="text-center py-6 text-xs text-slate-500">${game && game.status === 'setup' ? '請先按「開啟競猜」，開放後才可代揀' : '競猜開放中才可代揀；截止後不能更改任何選擇'}</p>`;
+        if (saveBtn) saveBtn.disabled = true;
+        return;
+      }
+      if (saveBtn) saveBtn.disabled = !bulkPickFinalistId;
+
+      const pickByMember = {};
+      picks.forEach(p => { pickByMember[p.memberId] = p; });
+      const finalistIds = finalists.map(f => f.id);
+      listWrap.innerHTML = db.members.map(m => {
+        const isFinalist = finalistIds.includes(m.id);
+        const current = pickByMember[m.id];
+        const checked = !isFinalist && current && current.pickId === bulkPickFinalistId;
+        const badge = isFinalist
+          ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-bold">決賽球手，不能競猜</span>'
+          : current
+            ? `<span class="px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/35 text-purple-200 text-[11px] font-bold">目前揀：${escapeHTML(current.pickName)}</span>`
+            : '<span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-400 text-[11px] font-bold">未揀</span>';
+        return `<label data-bulk-row data-search="${escapeHTML((m.id + ' ' + m.name).toLowerCase())}"
+            class="flex items-center gap-3 p-2.5 rounded-xl border transition ${isFinalist ? 'bg-slate-900/50 border-slate-800 opacity-60 cursor-not-allowed' : 'bg-slate-900/90 border-slate-800 hover:border-purple-500/50 cursor-pointer'}">
+          <input type="checkbox" data-bulk-member="${escapeHTML(m.id)}" ${checked ? 'checked' : ''} ${isFinalist ? 'disabled' : ''}
+            class="w-5 h-5 accent-purple-500 shrink-0" />
+          <span class="flex-1 min-w-0">
+            <span class="font-bold text-white text-sm">${escapeHTML(m.name)}</span>
+            <span class="text-[11px] text-slate-500 font-mono ml-1">${escapeHTML(m.id)}</span>
+          </span>
+          ${badge}
+        </label>`;
+      }).join('');
+      filterBulkPickList();
+    }
+
+    function selectBulkPickFinalist(finalistId) {
+      bulkPickFinalistId = finalistId;
+      renderBulkPickPanel();
+    }
+
+    function filterBulkPickList() {
+      const q = (document.getElementById('bulk-pick-search')?.value || '').trim().toLowerCase();
+      document.querySelectorAll('[data-bulk-row]').forEach(row => {
+        row.style.display = !q || (row.dataset.search || '').includes(q) ? '' : 'none';
+      });
+    }
+
+    async function saveBulkPicks() {
+      const game = adminGuessGame;
+      if (!game || game.status !== 'open') {
+        showToast('競猜未開放或已截止，不能代揀', 'error');
+        loadAdminGuessGame(false);
+        return;
+      }
+      if (!bulkPickFinalistId) { showToast('請先揀選一位決賽球手', 'error'); return; }
+      const finalist = (game.finalists || []).find(f => f.id === bulkPickFinalistId);
+      const checkedIds = Array.from(document.querySelectorAll('[data-bulk-member]:checked:not(:disabled)'))
+        .map(el => el.dataset.bulkMember);
+      const previousIds = (game.picks || []).filter(p => p.pickId === bulkPickFinalistId).map(p => p.memberId);
+      const removeIds = previousIds.filter(id => !checkedIds.includes(id));
+      const json = await runGuessAdminAction('guess_admin_bulk_pick', {
+        finalistId: bulkPickFinalistId,
+        memberIds: checkedIds,
+        removeMemberIds: removeIds
+      }, '代揀選擇已儲存');
+      if (json) {
+        const counts = bulkPickCounts();
+        showToast(`已儲存：${checkedIds.length} 人揀「${finalist ? finalist.name : ''}」${removeIds.length ? `，清除 ${removeIds.length} 人原有選擇` : ''}`, 'success');
+      }
+    }
+
     async function runGuessAdminAction(action, extra, successFallback) {
       try {
         const json = await guessApi(guessAdminPayload(action, extra));
@@ -3898,7 +4389,7 @@ Storm Bowling Club 謹啟`;
     }
 
     function lockGuessGame() {
-      openConfirm('截止競猜', '確定截止競猜？截止後所有球員都不能再揀選或更改選擇。', () =>
+      openConfirm('截止競猜', '確定截止競猜？截止後所有球員及總帳號代揀都不能再更改選擇。', () =>
         runGuessAdminAction('guess_admin_lock', {}, '競猜已經截止'));
     }
 
@@ -4145,6 +4636,641 @@ Storm Bowling Club 謹啟`;
     if (getGoogleSheetUrl()) {
       pullFromGoogleSheet(false);
     }
-  </script>
+  
+    // ==================== 比賽記分：滾動平均分／讓分 + 當日比賽（v6）====================
+    // 滾動平均分：起始平均分當 20 局，累計 = 起始平均分 x 20 + 已結算比賽瓶數，
+    // 目前平均分 = 累計總瓶數 / 累計局數（精確值計讓分，顯示小數後一位）。
+    const SCORE_BASE_GAMES = 20;
+    let scoreRecords = {}; // memberId -> {baseAverage, average, totalPins, totalGames, matchPins, matchGames, age15, age55, female, extra, handicap}
+    let scoreDataLoaded = false;
+    let scoreDataLoading = false;
+    let matchList = [];
+    let matchState = { date: '', gameCount: 5, selected: new Set(), scores: {}, snapshots: {}, finalised: false, loadedScores: {} };
+    let finalisePreview = null;
+
+    function calcHandicap(average, age15, age55, female) {
+      if (average === '' || average === null || average === undefined || isNaN(Number(average))) return null;
+      const avg = Number(average);
+      const base = avg >= 200 ? 0 : Math.min(Math.round((200 - avg) * 0.7), 21);
+      const extra = (age15 || age55 || female) ? (avg < 200 ? 8 : 5) : 0;
+      return base + extra;
+    }
+
+    function extraHandicapOf(rec) {
+      const avg = currentAverageOf(rec);
+      if (avg === null) return null;
+      if (!(rec.age15 || rec.age55 || rec.female)) return 0;
+      return avg < 200 ? 8 : 5;
+    }
+
+    // 由起始平均分（x20）+ 已結算比賽推導目前平均分；未設定起始平均分回傳 null
+    function currentAverageOf(rec) {
+      if (!rec || rec.baseAverage === '' || rec.baseAverage === null || rec.baseAverage === undefined || isNaN(Number(rec.baseAverage))) return null;
+      const totalPins = Number(rec.baseAverage) * SCORE_BASE_GAMES + Number(rec.matchPins || 0);
+      const totalGames = SCORE_BASE_GAMES + Number(rec.matchGames || 0);
+      return totalPins / totalGames;
+    }
+
+    function cumulativeOf(rec) {
+      const hasBase = rec && rec.baseAverage !== '' && rec.baseAverage !== null && rec.baseAverage !== undefined && !isNaN(Number(rec.baseAverage));
+      return {
+        totalPins: (hasBase ? Number(rec.baseAverage) * SCORE_BASE_GAMES : 0) + Number((rec && rec.matchPins) || 0),
+        totalGames: (hasBase ? SCORE_BASE_GAMES : 0) + Number((rec && rec.matchGames) || 0)
+      };
+    }
+
+    function fmtAvg(avg) {
+      if (avg === '' || avg === null || avg === undefined || isNaN(Number(avg))) return '—';
+      return (Math.round(Number(avg) * 10) / 10).toFixed(1);
+    }
+
+    function getScoreRecord(memberId) {
+      if (!scoreRecords[memberId]) {
+        scoreRecords[memberId] = { baseAverage: '', average: '', totalPins: 0, totalGames: 0, matchPins: 0, matchGames: 0, age15: false, age55: false, female: false, extra: null, handicap: null };
+      }
+      return scoreRecords[memberId];
+    }
+
+    function toggleMatchMenu(event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('match-menu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', function(e) {
+      const wrap = document.getElementById('match-menu-wrap');
+      const menu = document.getElementById('match-menu');
+      if (wrap && menu && !wrap.contains(e.target)) menu.classList.add('hidden');
+    });
+
+    function setScoreMessage(elId, message, isError) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (!message) { el.classList.add('hidden'); el.textContent = ''; return; }
+      el.className = `p-3.5 rounded-2xl border text-sm ${isError ? 'bg-rose-500/10 border-rose-500/35 text-rose-200' : 'bg-purple-500/10 border-purple-500/30 text-purple-100'}`;
+      el.textContent = message;
+    }
+
+    async function loadScoreData(notify) {
+      if (currentSession.role !== 'admin' || scoreDataLoading) return;
+      scoreDataLoading = true;
+      try {
+        const json = await guessApi(guessAdminPayload('score_admin_get'));
+        applyScoreRecords(json.records || []);
+        matchList = json.matches || [];
+        scoreDataLoaded = true;
+        renderAverageTable();
+        renderMatchPlayerPicker();
+        renderMatchTable();
+        renderMatchHistoryOptions();
+        renderMatchFinaliseState();
+        setScoreMessage('average-message', '', false);
+        setScoreMessage('matchday-message', '', false);
+        if (notify) showToast('比賽記分資料已更新', 'success');
+      } catch (err) {
+        setScoreMessage('average-message', err.message || '未能載入平均分資料', true);
+        setScoreMessage('matchday-message', err.message || '未能載入比賽記分資料', true);
+        if (notify) showToast(err.message || '未能載入比賽記分資料', 'error');
+      } finally {
+        scoreDataLoading = false;
+      }
+    }
+
+    function applyScoreRecords(records) {
+      scoreRecords = {};
+      (records || []).forEach(rec => {
+        const base = (rec.baseAverage !== undefined ? rec.baseAverage : rec.average);
+        scoreRecords[rec.memberId] = {
+          baseAverage: (base === '' || base === null || base === undefined) ? '' : Number(base),
+          average: (rec.average === '' || rec.average === null || rec.average === undefined) ? '' : Number(rec.average),
+          totalPins: Number(rec.totalPins || 0),
+          totalGames: Number(rec.totalGames || 0),
+          matchPins: Number(rec.matchPins || 0),
+          matchGames: Number(rec.matchGames || 0),
+          age15: !!rec.age15,
+          age55: !!rec.age55,
+          female: !!rec.female,
+          extra: (rec.extra === '' || rec.extra === null || rec.extra === undefined) ? null : Number(rec.extra),
+          handicap: (rec.handicap === '' || rec.handicap === null || rec.handicap === undefined) ? null : Number(rec.handicap)
+        };
+      });
+    }
+
+    // ---------- Page 1: 會員平均分及讓分（滾動平均分） ----------
+    function renderAverageTable() {
+      const tbody = document.getElementById('average-tbody');
+      if (!tbody) return;
+      const filter = (document.getElementById('average-filter')?.value || '').trim().toLowerCase();
+      const members = [...db.members].sort((a, b) => a.id.localeCompare(b.id))
+        .filter(m => !filter || m.name.toLowerCase().includes(filter) || m.id.toLowerCase().includes(filter));
+      if (members.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-6 px-3 text-center text-slate-500 text-sm">找不到會員</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = members.map(m => {
+        const rec = getScoreRecord(m.id);
+        const avg = currentAverageOf(rec);
+        const cum = cumulativeOf(rec);
+        const handicap = calcHandicap(avg, rec.age15, rec.age55, rec.female);
+        const extra = extraHandicapOf(rec);
+        const missing = avg === null;
+        return `
+        <tr class="hover:bg-slate-900/60">
+          <td class="py-2.5 px-3">
+            <span class="font-bold text-white">${escapeHTML(m.name)}</span>
+            <span class="text-xs text-slate-500 font-mono ml-1">${escapeHTML(m.id)}</span>
+            <span id="avg-missing-${m.id}" class="${missing ? '' : 'hidden '}ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">未設定起始平均分</span>
+          </td>
+          <td class="py-2.5 px-3">
+            <input type="number" min="0" max="300" step="1" inputmode="numeric" value="${missing ? '' : rec.baseAverage}"
+              placeholder="未設定" oninput="onAverageInput('${m.id}', this.value)"
+              class="w-24 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 focus:border-amber-500 text-white text-sm font-bold outline-none" />
+          </td>
+          <td class="py-2.5 px-3 text-center text-slate-200 font-bold" id="avg-games-${m.id}">${missing ? '—' : cum.totalGames}</td>
+          <td class="py-2.5 px-3 text-center text-slate-200 font-bold" id="avg-pins-${m.id}">${missing ? '—' : cum.totalPins}</td>
+          <td class="py-2.5 px-3 text-center">
+            <span id="avg-current-${m.id}" class="inline-block min-w-14 px-2 py-1 rounded-lg bg-purple-500/15 border border-purple-500/30 text-purple-200 font-black">${fmtAvg(avg)}</span>
+          </td>
+          <td class="py-2.5 px-3 text-center">
+            <input type="checkbox" ${rec.age15 ? 'checked' : ''} onchange="onAverageFlag('${m.id}', 'age15', this.checked)"
+              class="w-5 h-5 accent-amber-500 cursor-pointer" />
+          </td>
+          <td class="py-2.5 px-3 text-center">
+            <input type="checkbox" ${rec.age55 ? 'checked' : ''} onchange="onAverageFlag('${m.id}', 'age55', this.checked)"
+              class="w-5 h-5 accent-amber-500 cursor-pointer" />
+          </td>
+          <td class="py-2.5 px-3 text-center">
+            <input type="checkbox" ${rec.female ? 'checked' : ''} onchange="onAverageFlag('${m.id}', 'female', this.checked)"
+              class="w-5 h-5 accent-pink-500 cursor-pointer" />
+          </td>
+          <td class="py-2.5 px-3 text-center text-slate-300 font-bold" id="avg-extra-${m.id}">${extra === null ? '—' : (extra > 0 ? '+' + extra : '0')}</td>
+          <td class="py-2.5 px-3 text-center">
+            <span id="avg-handicap-${m.id}" class="inline-block min-w-10 px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-black">${handicap === null ? '—' : handicap}</span>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function refreshAverageRow(memberId) {
+      const rec = getScoreRecord(memberId);
+      const avg = currentAverageOf(rec);
+      const cum = cumulativeOf(rec);
+      const handicap = calcHandicap(avg, rec.age15, rec.age55, rec.female);
+      const extra = extraHandicapOf(rec);
+      const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+      set(`avg-handicap-${memberId}`, handicap === null ? '—' : handicap);
+      set(`avg-extra-${memberId}`, extra === null ? '—' : (extra > 0 ? '+' + extra : '0'));
+      set(`avg-current-${memberId}`, fmtAvg(avg));
+      set(`avg-games-${memberId}`, avg === null ? '—' : cum.totalGames);
+      set(`avg-pins-${memberId}`, avg === null ? '—' : cum.totalPins);
+      const mEl = document.getElementById(`avg-missing-${memberId}`);
+      if (mEl) mEl.classList.toggle('hidden', avg !== null);
+      rec.average = avg === null ? '' : avg;
+      rec.totalPins = cum.totalPins;
+      rec.totalGames = cum.totalGames;
+      rec.handicap = handicap;
+      rec.extra = extra;
+    }
+
+    function onAverageInput(memberId, value) {
+      const rec = getScoreRecord(memberId);
+      rec.baseAverage = value === '' ? '' : Number(value);
+      refreshAverageRow(memberId);
+    }
+
+    function onAverageFlag(memberId, field, checked) {
+      const rec = getScoreRecord(memberId);
+      rec[field] = !!checked;
+      refreshAverageRow(memberId);
+    }
+
+    async function saveAverageRecords() {
+      const records = db.members.map(m => {
+        const rec = getScoreRecord(m.id);
+        return { memberId: m.id, baseAverage: rec.baseAverage, age15: !!rec.age15, age55: !!rec.age55, female: !!rec.female };
+      });
+      try {
+        const json = await guessApi(guessAdminPayload('score_admin_save_averages', { records: records }));
+        applyScoreRecords(json.records || []);
+        renderAverageTable();
+        renderMatchPlayerPicker();
+        showToast(json.message || '起始平均分及讓分已儲存', 'success');
+      } catch (err) {
+        setScoreMessage('average-message', err.message || '儲存起始平均分失敗', true);
+        showToast(err.message || '儲存起始平均分失敗', 'error');
+      }
+    }
+
+    async function importSeedAverages() {
+      try {
+        const json = await guessApi(guessAdminPayload('score_admin_import_seed'));
+        applyScoreRecords(json.records || []);
+        matchList = json.matches || matchList;
+        renderAverageTable();
+        renderMatchPlayerPicker();
+        showToast(json.message || '預設起始平均分已匯入', 'success');
+      } catch (err) {
+        setScoreMessage('average-message', err.message || '匯入起始平均分失敗', true);
+        showToast(err.message || '匯入起始平均分失敗', 'error');
+      }
+    }
+
+    // ---------- Page 2: 當日比賽 ----------
+    function ensureMatchDate() {
+      const input = document.getElementById('match-date');
+      if (input && !input.value) input.value = new Date().toISOString().slice(0, 10);
+      matchState.date = input ? input.value : matchState.date;
+    }
+
+    function onMatchDateChange() {
+      ensureMatchDate();
+      // 手動改日期即視為另一場比賽，結算狀態重新判斷（載入舊比賽會再設定）
+      const saved = matchList.find(m => m.date === matchState.date);
+      matchState.finalised = !!(saved && saved.finalised);
+      matchState.loadedScores = {};
+      renderMatchFinaliseState();
+    }
+
+    function changeMatchGameCount(delta) {
+      matchState.gameCount = Math.max(1, Math.min(10, matchState.gameCount + delta));
+      const el = document.getElementById('match-game-count');
+      if (el) el.textContent = `${matchState.gameCount} 局`;
+      renderMatchTable();
+    }
+
+    function snapshotForMember(memberId) {
+      const rec = getScoreRecord(memberId);
+      const avg = currentAverageOf(rec);
+      const handicap = calcHandicap(avg, rec.age15, rec.age55, rec.female);
+      return {
+        average: avg === null ? '' : avg,
+        handicap: handicap === null ? 0 : handicap,
+        missingAverage: handicap === null
+      };
+    }
+
+    function renderMatchPlayerPicker() {
+      const wrap = document.getElementById('match-player-picker');
+      if (!wrap) return;
+      ensureMatchDate();
+      const filter = (document.getElementById('match-player-filter')?.value || '').trim().toLowerCase();
+      const members = [...db.members].sort((a, b) => a.id.localeCompare(b.id))
+        .filter(m => !filter || m.name.toLowerCase().includes(filter) || m.id.toLowerCase().includes(filter));
+      wrap.innerHTML = members.map(m => {
+        const snap = snapshotForMember(m.id);
+        const checked = matchState.selected.has(m.id);
+        return `
+        <label class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border cursor-pointer transition ${checked ? 'bg-purple-500/15 border-purple-500/50' : 'bg-slate-950/60 border-slate-800 hover:border-slate-600'}">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleMatchPlayer('${m.id}', this.checked)"
+            class="w-5 h-5 accent-purple-500 cursor-pointer shrink-0" />
+          <span class="flex-1 min-w-0">
+            <span class="block font-bold text-white text-sm truncate">${escapeHTML(m.name)} <span class="text-xs text-slate-500 font-mono">${escapeHTML(m.id)}</span></span>
+            <span class="block text-xs text-slate-400">${snap.missingAverage ? '<span class="text-rose-300 font-bold">未設定起始平均分（讓分當 0）</span>' : `平均 ${fmtAvg(snap.average)} · 讓分 ${snap.handicap}`}</span>
+          </span>
+        </label>`;
+      }).join('') || '<p class="text-sm text-slate-500">找不到會員</p>';
+      const countEl = document.getElementById('match-selected-count');
+      if (countEl) countEl.textContent = matchState.selected.size;
+    }
+
+    function toggleMatchPlayer(memberId, checked) {
+      if (checked) {
+        matchState.selected.add(memberId);
+        matchState.snapshots[memberId] = snapshotForMember(memberId);
+        if (!matchState.scores[memberId]) matchState.scores[memberId] = [];
+      } else {
+        matchState.selected.delete(memberId);
+      }
+      renderMatchPlayerPicker();
+      renderMatchTable();
+    }
+
+    function clearMatchPlayers() {
+      matchState.selected.clear();
+      matchState.scores = {};
+      matchState.snapshots = {};
+      renderMatchPlayerPicker();
+      renderMatchTable();
+    }
+
+    function matchRowTotals(memberId) {
+      const snap = matchState.snapshots[memberId] || snapshotForMember(memberId);
+      const scores = matchState.scores[memberId] || [];
+      let scratch = 0, entered = 0;
+      for (let g = 0; g < matchState.gameCount; g++) {
+        const v = scores[g];
+        if (v !== '' && v !== null && v !== undefined && !isNaN(Number(v))) {
+          scratch += Number(v);
+          entered++;
+        }
+      }
+      return {
+        scratch: scratch,
+        withHandicap: scratch + snap.handicap * entered,
+        entered: entered,
+        average: entered ? Math.round(scratch / entered * 10) / 10 : null
+      };
+    }
+
+    function renderMatchTable() {
+      const thead = document.getElementById('match-thead');
+      const tbody = document.getElementById('match-tbody');
+      if (!thead || !tbody) return;
+      const gameHeaders = Array.from({ length: matchState.gameCount }, (_, g) =>
+        `<th class="py-3 px-2 font-bold text-center whitespace-nowrap">第${'一二三四五六七八九十'[g]}局</th>`).join('');
+      thead.innerHTML = `
+        <tr class="bg-slate-950/80 text-left text-xs text-slate-400">
+          <th class="py-3 px-3 font-bold sticky left-0 bg-slate-950 z-10 min-w-44">球員（平均分／讓分）</th>
+          ${gameHeaders}
+          <th class="py-3 px-2 font-bold text-center whitespace-nowrap">總分</th>
+          <th class="py-3 px-2 font-bold text-center whitespace-nowrap">連讓分總分</th>
+          <th class="py-3 px-2 font-bold text-center whitespace-nowrap">當日平均</th>
+          <th class="py-3 px-2 font-bold text-center whitespace-nowrap">排名</th>
+        </tr>`;
+      const selected = [...matchState.selected]
+        .map(id => db.members.find(m => m.id === id))
+        .filter(Boolean)
+        .sort((a, b) => a.id.localeCompare(b.id));
+      if (selected.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${matchState.gameCount + 5}" class="py-8 px-3 text-center text-slate-500 text-sm">請先喺上方剔選當日參賽球員</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = selected.map(m => {
+        if (!matchState.snapshots[m.id]) matchState.snapshots[m.id] = snapshotForMember(m.id);
+        const snap = matchState.snapshots[m.id];
+        const scores = matchState.scores[m.id] || [];
+        const cells = Array.from({ length: matchState.gameCount }, (_, g) => {
+          const v = scores[g];
+          const has = v !== '' && v !== null && v !== undefined && !isNaN(Number(v));
+          return `
+          <td class="py-2 px-2 text-center">
+            <input type="number" min="0" max="300" step="1" inputmode="numeric" value="${has ? v : ''}" placeholder="—"
+              oninput="onMatchScoreInput('${m.id}', ${g}, this.value)"
+              class="w-16 sm:w-20 px-2 py-2.5 rounded-lg bg-slate-900 border border-slate-700 focus:border-purple-500 text-white text-base font-extrabold text-center outline-none" />
+            <div id="match-with-${m.id}-${g}" class="text-xs font-bold text-purple-300 mt-1">${has ? '連讓 ' + (Number(v) + snap.handicap) : '連讓 —'}</div>
+          </td>`;
+        }).join('');
+        const totals = matchRowTotals(m.id);
+        return `
+        <tr class="hover:bg-slate-900/60">
+          <td class="py-2.5 px-3 sticky left-0 bg-slate-900/95 z-10">
+            <span class="font-bold text-white whitespace-nowrap">${escapeHTML(m.name)}</span>
+            <span class="block text-xs text-slate-400 whitespace-nowrap">${snap.missingAverage ? '<span class="text-rose-300 font-bold">未設定起始平均分</span> · 讓分 0' : `平均 ${fmtAvg(snap.average)} · 讓分 ${snap.handicap}`}</span>
+          </td>
+          ${cells}
+          <td id="match-total-${m.id}" class="py-2.5 px-2 text-center font-extrabold text-white">${totals.entered ? totals.scratch : '—'}</td>
+          <td id="match-totalh-${m.id}" class="py-2.5 px-2 text-center font-black text-amber-300">${totals.entered ? totals.withHandicap : '—'}</td>
+          <td id="match-avg-${m.id}" class="py-2.5 px-2 text-center font-bold text-slate-200">${totals.average === null ? '—' : totals.average}</td>
+          <td id="match-rank-${m.id}" class="py-2.5 px-2 text-center font-black text-purple-300">—</td>
+        </tr>`;
+      }).join('');
+      updateMatchRanks();
+    }
+
+    function onMatchScoreInput(memberId, gameIndex, value) {
+      if (!matchState.scores[memberId]) matchState.scores[memberId] = [];
+      matchState.scores[memberId][gameIndex] = value === '' ? '' : Number(value);
+      const snap = matchState.snapshots[memberId] || snapshotForMember(memberId);
+      const withEl = document.getElementById(`match-with-${memberId}-${gameIndex}`);
+      if (withEl) withEl.textContent = value === '' ? '連讓 —' : '連讓 ' + (Number(value) + snap.handicap);
+      const totals = matchRowTotals(memberId);
+      const totalEl = document.getElementById(`match-total-${memberId}`);
+      const totalHEl = document.getElementById(`match-totalh-${memberId}`);
+      const avgEl = document.getElementById(`match-avg-${memberId}`);
+      if (totalEl) totalEl.textContent = totals.entered ? totals.scratch : '—';
+      if (totalHEl) totalHEl.textContent = totals.entered ? totals.withHandicap : '—';
+      if (avgEl) avgEl.textContent = totals.average === null ? '—' : totals.average;
+      updateMatchRanks();
+    }
+
+    function updateMatchRanks() {
+      const rows = [...matchState.selected].map(id => ({ id: id, totals: matchRowTotals(id) }))
+        .filter(r => r.totals.entered > 0)
+        .sort((a, b) => b.totals.withHandicap - a.totals.withHandicap || b.totals.scratch - a.totals.scratch);
+      const ranks = {};
+      rows.forEach((r, idx) => {
+        if (idx > 0 && r.totals.withHandicap === rows[idx - 1].totals.withHandicap) {
+          ranks[r.id] = ranks[rows[idx - 1].id];
+        } else {
+          ranks[r.id] = idx + 1;
+        }
+      });
+      matchState.selected.forEach(id => {
+        const el = document.getElementById(`match-rank-${id}`);
+        if (el) el.textContent = ranks[id] ? ranks[id] : '—';
+      });
+    }
+
+    function renderMatchHistoryOptions() {
+      const select = document.getElementById('match-history-select');
+      if (!select) return;
+      if (!matchList.length) {
+        select.innerHTML = '<option value="">尚未有已儲存比賽</option>';
+        return;
+      }
+      select.innerHTML = matchList.map(m =>
+        `<option value="${escapeHTML(m.date)}">${escapeHTML(m.date)}（${m.playerCount} 人 · ${m.gameCount} 局${m.finalised ? ' · 已結算' : ''}）</option>`
+      ).join('');
+    }
+
+    function renderMatchFinaliseState() {
+      const badge = document.getElementById('match-finalised-badge');
+      const finBtn = document.getElementById('match-finalise-btn');
+      const unBtn = document.getElementById('match-unfinalise-btn');
+      if (badge) badge.classList.toggle('hidden', !matchState.finalised);
+      if (finBtn) finBtn.classList.toggle('hidden', !!matchState.finalised);
+      if (unBtn) unBtn.classList.toggle('hidden', !matchState.finalised);
+    }
+
+    function buildMatchPlayersPayload() {
+      return [...matchState.selected].map(id => {
+        const snap = matchState.snapshots[id] || snapshotForMember(id);
+        const scores = [];
+        for (let g = 0; g < matchState.gameCount; g++) {
+          const v = (matchState.scores[id] || [])[g];
+          scores.push(v === '' || v === null || v === undefined ? '' : Number(v));
+        }
+        return { memberId: id, average: snap.average, handicap: snap.handicap, scores: scores };
+      });
+    }
+
+    async function submitMatchSave(extra) {
+      ensureMatchDate();
+      if (!matchState.date) { showToast('請選擇比賽日期', 'error'); return null; }
+      if (matchState.selected.size === 0) { showToast('請先剔選參賽球員', 'error'); return null; }
+      const payload = Object.assign({
+        date: matchState.date,
+        gameCount: matchState.gameCount,
+        players: buildMatchPlayersPayload()
+      }, extra || {});
+      const json = await guessApi(guessAdminPayload('score_admin_save_match', payload));
+      if (json.matches) matchList = json.matches;
+      if (json.records) applyScoreRecords(json.records);
+      if (json.match) {
+        matchState.finalised = !!json.match.finalised;
+        matchState.loadedScores = {};
+        (json.match.players || []).forEach(p => { matchState.loadedScores[p.memberId] = Array.isArray(p.scores) ? [...p.scores] : []; });
+      }
+      renderMatchHistoryOptions();
+      renderMatchFinaliseState();
+      renderAverageTable();
+      renderMatchPlayerPicker();
+      renderMatchTable();
+      return json;
+    }
+
+    async function saveMatchDay() {
+      try {
+        const json = await submitMatchSave({ finalised: !!matchState.finalised });
+        if (json) showToast(json.message || '比賽記分已儲存', 'success');
+      } catch (err) {
+        setScoreMessage('matchday-message', err.message || '儲存比賽記分失敗', true);
+        showToast(err.message || '儲存比賽記分失敗', 'error');
+      }
+    }
+
+    // 結算前後預覽：before = 起始x20 + 其他已結算比賽（不含今場舊版本），after = before + 今場入分
+    function buildFinalisePreview() {
+      const rows = [];
+      const incomplete = [];
+      [...matchState.selected].forEach(id => {
+        const member = db.members.find(m => m.id === id);
+        if (!member) return;
+        const rec = getScoreRecord(id);
+        const totals = matchRowTotals(id);
+        const oldScores = matchState.finalised ? (matchState.loadedScores[id] || []) : [];
+        let oldPins = 0, oldGames = 0;
+        oldScores.forEach(v => {
+          if (v !== '' && v !== null && v !== undefined && !isNaN(Number(v))) { oldPins += Number(v); oldGames++; }
+        });
+        const hasBase = rec.baseAverage !== '' && rec.baseAverage !== null && rec.baseAverage !== undefined && !isNaN(Number(rec.baseAverage));
+        const beforePins = (hasBase ? Number(rec.baseAverage) * SCORE_BASE_GAMES : 0) + Number(rec.matchPins || 0) - oldPins;
+        const beforeGames = (hasBase ? SCORE_BASE_GAMES : 0) + Number(rec.matchGames || 0) - oldGames;
+        const beforeAvg = hasBase && beforeGames > 0 ? beforePins / beforeGames : null;
+        const afterPins = beforePins + totals.scratch;
+        const afterGames = beforeGames + totals.entered;
+        const afterAvg = hasBase && afterGames > 0 ? afterPins / afterGames : null;
+        const reasons = [];
+        if (totals.entered < matchState.gameCount) reasons.push(`只入了 ${totals.entered}/${matchState.gameCount} 局`);
+        if (!hasBase) reasons.push('未設定起始平均分');
+        if (reasons.length) incomplete.push({ memberId: id, memberName: member.name, reasons: reasons });
+        rows.push({
+          memberId: id,
+          memberName: member.name,
+          scratch: totals.scratch,
+          entered: totals.entered,
+          beforeAvg: beforeAvg,
+          afterAvg: afterAvg,
+          beforeGames: beforeGames,
+          afterGames: afterGames,
+          beforeHandicap: calcHandicap(beforeAvg, rec.age15, rec.age55, rec.female),
+          afterHandicap: calcHandicap(afterAvg, rec.age15, rec.age55, rec.female)
+        });
+      });
+      rows.sort((a, b) => a.memberId.localeCompare(b.memberId));
+      return { rows: rows, incomplete: incomplete };
+    }
+
+    function openFinaliseConfirm() {
+      ensureMatchDate();
+      if (matchState.selected.size === 0) { showToast('請先剔選參賽球員', 'error'); return; }
+      finalisePreview = buildFinalisePreview();
+      const tbody = document.getElementById('finalise-tbody');
+      if (tbody) {
+        tbody.innerHTML = finalisePreview.rows.map(r => `
+        <tr class="hover:bg-slate-900/60">
+          <td class="py-2.5 px-3 font-bold text-white">${escapeHTML(r.memberName)} <span class="text-xs text-slate-500 font-mono">${escapeHTML(r.memberId)}</span></td>
+          <td class="py-2.5 px-3 text-center text-slate-200 font-bold">${r.scratch} / ${r.entered} 局</td>
+          <td class="py-2.5 px-3 text-center font-bold text-purple-200">${fmtAvg(r.beforeAvg)} → ${fmtAvg(r.afterAvg)}</td>
+          <td class="py-2.5 px-3 text-center text-slate-300">${r.beforeGames} → ${r.afterGames}</td>
+          <td class="py-2.5 px-3 text-center font-black text-amber-300">${r.beforeHandicap === null ? '—' : r.beforeHandicap} → ${r.afterHandicap === null ? '—' : r.afterHandicap}</td>
+        </tr>`).join('');
+      }
+      const warn = document.getElementById('finalise-warning');
+      const confirmBtn = document.getElementById('finalise-confirm-btn');
+      if (finalisePreview.incomplete.length) {
+        if (warn) {
+          warn.className = 'p-3.5 rounded-2xl border text-sm bg-amber-500/10 border-amber-500/40 text-amber-100';
+          warn.innerHTML = `<span class="font-extrabold">注意：有 ${finalisePreview.incomplete.length} 位球員未入齊分數或未設定起始平均分</span><br>` +
+            finalisePreview.incomplete.map(x => `${escapeHTML(x.memberName)}（${escapeHTML(x.reasons.join('、'))}）`).join('；') +
+            '<br>仍然結算的話，只會按實際入分的局數加入累計；未設定起始平均分者平均分仍會是未設定。';
+        }
+        if (confirmBtn) confirmBtn.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i>仍然結算';
+      } else {
+        if (warn) { warn.className = 'hidden'; warn.innerHTML = ''; }
+        if (confirmBtn) confirmBtn.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>確認結算';
+      }
+      const modal = document.getElementById('finalise-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeFinaliseConfirm() {
+      const modal = document.getElementById('finalise-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function confirmFinaliseMatch() {
+      const force = !!(finalisePreview && finalisePreview.incomplete.length);
+      try {
+        const json = await submitMatchSave({ finalised: true, checkComplete: true, force: force });
+        closeFinaliseConfirm();
+        if (json) showToast(json.message || '完賽結算完成，平均分及讓分已更新', 'success');
+      } catch (err) {
+        closeFinaliseConfirm();
+        setScoreMessage('matchday-message', err.message || '完賽結算失敗', true);
+        showToast(err.message || '完賽結算失敗', 'error');
+      }
+    }
+
+    async function unfinaliseMatchDay() {
+      if (!confirm('取消結算後，今場分數會由累計平均分移除，平均分同讓分回復結算前。確定取消結算？')) return;
+      try {
+        const json = await submitMatchSave({ finalised: false });
+        if (json) showToast(json.message || '已取消結算', 'success');
+      } catch (err) {
+        setScoreMessage('matchday-message', err.message || '取消結算失敗', true);
+        showToast(err.message || '取消結算失敗', 'error');
+      }
+    }
+
+    async function loadSavedMatch() {
+      const select = document.getElementById('match-history-select');
+      const date = select ? select.value : '';
+      if (!date) { showToast('請選擇要載入的比賽日期', 'error'); return; }
+      try {
+        const json = await guessApi(guessAdminPayload('score_admin_get_match', { date: date }));
+        const match = json.match || { date: date, gameCount: 5, players: [], finalised: false };
+        matchState.date = match.date;
+        matchState.gameCount = Math.max(1, Math.min(10, Number(match.gameCount || 5)));
+        matchState.selected = new Set();
+        matchState.scores = {};
+        matchState.snapshots = {};
+        matchState.loadedScores = {};
+        matchState.finalised = !!match.finalised;
+        (match.players || []).forEach(p => {
+          if (!db.members.some(m => m.id === p.memberId)) return;
+          matchState.selected.add(p.memberId);
+          matchState.scores[p.memberId] = Array.isArray(p.scores) ? [...p.scores] : [];
+          matchState.loadedScores[p.memberId] = Array.isArray(p.scores) ? [...p.scores] : [];
+          matchState.snapshots[p.memberId] = {
+            average: p.average,
+            handicap: (p.handicap === '' || p.handicap === null || p.handicap === undefined) ? 0 : Number(p.handicap),
+            missingAverage: p.average === '' || p.average === null || p.average === undefined
+          };
+        });
+        const dateInput = document.getElementById('match-date');
+        if (dateInput) dateInput.value = matchState.date;
+        const countEl = document.getElementById('match-game-count');
+        if (countEl) countEl.textContent = `${matchState.gameCount} 局`;
+        renderMatchPlayerPicker();
+        renderMatchTable();
+        renderMatchFinaliseState();
+        showToast(`已載入 ${matchState.date} 比賽記分${matchState.finalised ? '（已結算）' : ''}，可修改後再儲存`, 'success');
+      } catch (err) {
+        setScoreMessage('matchday-message', err.message || '載入比賽記分失敗', true);
+        showToast(err.message || '載入比賽記分失敗', 'error');
+      }
+    }
+</script>
 </body>
 </html>

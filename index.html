@@ -510,8 +510,8 @@
               <i class="fa-solid fa-bullseye"></i>
             </div>
             <div>
-              <h3 class="text-base sm:text-lg font-extrabold text-white">今日競猜遊戲</h3>
-              <p class="text-xs text-slate-400">你的選擇只有你自己及總帳號可以看到，其他球員不會知道。</p>
+              <h3 class="text-base sm:text-lg font-extrabold text-white">Support Your Champion 競猜</h3>
+              <p class="text-xs text-slate-400">揀一位決賽球手（估冠軍，或估輪盤抽中名次的球手）。你的選擇只有你自己及總帳號可以看到，其他球員不會知道。</p>
             </div>
           </div>
           <button type="button" onclick="loadMemberGuessGame(true)"
@@ -525,8 +525,32 @@
           </div>
         </div>
         <p class="text-[11px] text-amber-200/80 mt-4 leading-relaxed">
-          <i class="fa-solid fa-circle-info mr-1"></i>競猜獎金不會自動入帳；如已離開現場，按球會規矩不能獲得競猜遊戲獎金，請留意總帳號公布及現場安排。
+          <i class="fa-solid fa-circle-info mr-1"></i>揀中者抽最多 2 位得 $50，其餘揀中者得 $20；獎金不會自動入帳，決賽完前離場視作放棄，不能獲得競猜獎金，請留意總帳號公布及現場安排。
         </p>
+      </div>
+
+      <!-- 2027 賽季排名 + 最近比賽（全體球員排名；不顯示電話／電郵／密碼） -->
+      <div id="season-member-card" class="glass-card rounded-3xl p-6 border border-amber-500/35">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-ranking-star"></i>
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-white">2027 賽季排名</h3>
+              <p class="text-xs text-slate-400">最近一場比賽排名、當日獎金表及年終排名（最佳 5 週 + 其餘週 5%）。</p>
+            </div>
+          </div>
+          <button type="button" onclick="loadMemberSeason(true)"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-200 transition cursor-pointer">
+            <i class="fa-solid fa-rotate-right mr-1"></i> 重新整理
+          </button>
+        </div>
+        <div id="season-member-content">
+          <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 text-sm text-slate-300">
+            <i class="fa-solid fa-spinner fa-spin mr-2 text-amber-300"></i>正在載入賽季排名...
+          </div>
+        </div>
       </div>
 
       <!-- Member Personal Records Tabs (Strictly Isolated to Logged-in Member) -->
@@ -714,6 +738,18 @@
             <button type="button" onclick="switchAdminTab('matchday')" id="adm-menu-matchday"
               class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-200 hover:bg-slate-800 transition cursor-pointer">
               <i class="fa-solid fa-bowling-ball text-purple-400 mr-2"></i>當日比賽
+            </button>
+            <button type="button" onclick="switchAdminTab('prizedetail')" id="adm-menu-prizedetail"
+              class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-200 hover:bg-slate-800 transition cursor-pointer">
+              <i class="fa-solid fa-sack-dollar text-emerald-400 mr-2"></i>獎金明細
+            </button>
+            <button type="button" onclick="switchAdminTab('membership')" id="adm-menu-membership"
+              class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-200 hover:bg-slate-800 transition cursor-pointer">
+              <i class="fa-solid fa-id-card text-sky-400 mr-2"></i>會費
+            </button>
+            <button type="button" onclick="switchAdminTab('seasonrank')" id="adm-menu-seasonrank"
+              class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-200 hover:bg-slate-800 transition cursor-pointer">
+              <i class="fa-solid fa-ranking-star text-amber-400 mr-2"></i>年終排名
             </button>
           </div>
         </div>
@@ -1094,6 +1130,115 @@
             </div>
           </div>
         </div>
+
+        <!-- 2027 賽季獎項參數設定 -->
+        <div class="glass-card rounded-3xl p-6 border border-amber-500/35 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-amber-400"></i> 2027 賽季獎項設定
+              </h3>
+              <p class="text-xs text-slate-400 mt-1">獎池、Jackpot／決賽百分比、Clean Game、高分特別獎、會費及競猜獎金；儲存後所有獎金計算即時跟新設定，唔使改 code。</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="loadSeasonAdmin(true, true)"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">
+                <i class="fa-solid fa-rotate-right mr-1"></i>重新載入
+              </button>
+              <button type="button" onclick="resetSeasonSettingsForm()"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">填入預設值</button>
+              <button type="button" onclick="saveSeasonSettings()"
+                class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 text-xs font-extrabold shadow cursor-pointer">
+                <i class="fa-solid fa-floppy-disk mr-1"></i>儲存賽季設定
+              </button>
+            </div>
+          </div>
+          <div id="season-settings-message" class="hidden"></div>
+          <div id="season-settings-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">獎池基礎金額 ($)</label>
+                <input type="number" id="set-poolBase" min="0" step="any" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 text-white text-sm font-bold outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">獎池人數門檻（人）</label>
+                <input type="number" id="set-poolThreshold" min="0" step="1" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 text-white text-sm font-bold outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">超出門檻每人加額 ($)</label>
+                <input type="number" id="set-poolPerPlayer" min="0" step="any" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 text-white text-sm font-bold outline-none" />
+              </div>
+            </div>
+            <div>
+              <p class="text-xs font-extrabold text-slate-300 mb-2">每局 Jackpot 百分比（第 1–6 名，%）</p>
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                <input type="number" id="set-jackpot-1" min="0" step="any" aria-label="Jackpot 第1名百分比" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 text-white text-sm font-bold text-center outline-none" />
+                <input type="number" id="set-jackpot-2" min="0" step="any" aria-label="Jackpot 第2名百分比" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 text-white text-sm font-bold text-center outline-none" />
+                <input type="number" id="set-jackpot-3" min="0" step="any" aria-label="Jackpot 第3名百分比" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 text-white text-sm font-bold text-center outline-none" />
+                <input type="number" id="set-jackpot-4" min="0" step="any" aria-label="Jackpot 第4名百分比" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 text-white text-sm font-bold text-center outline-none" />
+                <input type="number" id="set-jackpot-5" min="0" step="any" aria-label="Jackpot 第5名百分比" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 text-white text-sm font-bold text-center outline-none" />
+                <input type="number" id="set-jackpot-6" min="0" step="any" aria-label="Jackpot 第6名百分比" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 text-white text-sm font-bold text-center outline-none" />
+              </div>
+            </div>
+            <div>
+              <p class="text-xs font-extrabold text-slate-300 mb-2">決賽百分比（第 1–4 名，%）</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <input type="number" id="set-finals-1" min="0" step="any" aria-label="決賽第1名百分比" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-500 text-white text-sm font-bold text-center outline-none" />
+                <input type="number" id="set-finals-2" min="0" step="any" aria-label="決賽第2名百分比" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-500 text-white text-sm font-bold text-center outline-none" />
+                <input type="number" id="set-finals-3" min="0" step="any" aria-label="決賽第3名百分比" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-500 text-white text-sm font-bold text-center outline-none" />
+                <input type="number" id="set-finals-4" min="0" step="any" aria-label="決賽第4名百分比" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-500 text-white text-sm font-bold text-center outline-none" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Clean Game 每局 ($)</label>
+                <input type="number" id="set-cleanPerGame" min="0" step="any" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 text-white text-sm font-bold outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Clean 雙倍門檻（局）</label>
+                <input type="number" id="set-cleanDoubleAt" min="0" step="1" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 text-white text-sm font-bold outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">會費 ($)</label>
+                <input type="number" id="set-membershipFee" min="0" step="any" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-sky-500 text-white text-sm font-bold outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">競猜抽中獎金 ($)</label>
+                <input type="number" id="set-guessWinnerPrize" min="0" step="any" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-500 text-white text-sm font-bold outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">競猜揀中獎金 ($)</label>
+                <input type="number" id="set-guessCorrectPrize" min="0" step="any" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-500 text-white text-sm font-bold outline-none" />
+              </div>
+            </div>
+            <div>
+              <p class="text-xs font-extrabold text-slate-300 mb-2">高分特別獎級別（不連讓分、最高一局、每週一次；平均上限留空 = 不限）</p>
+              <div class="space-y-2">
+                <div class="grid grid-cols-3 gap-2">
+                  <input type="number" id="set-tier-1-min" min="0" max="300" step="1" aria-label="高分級別1分數門檻" placeholder="分數門檻" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-rose-500 text-white text-sm font-bold text-center outline-none" />
+                  <input type="number" id="set-tier-1-amount" min="0" step="any" aria-label="高分級別1金額" placeholder="金額 ($)" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-rose-500 text-white text-sm font-bold text-center outline-none" />
+                  <input type="number" id="set-tier-1-maxavg" min="0" max="300" step="any" aria-label="高分級別1平均上限" placeholder="平均上限（可留空）" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-rose-500 text-white text-sm font-bold text-center outline-none" />
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <input type="number" id="set-tier-2-min" min="0" max="300" step="1" aria-label="高分級別2分數門檻" placeholder="分數門檻" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-rose-500 text-white text-sm font-bold text-center outline-none" />
+                  <input type="number" id="set-tier-2-amount" min="0" step="any" aria-label="高分級別2金額" placeholder="金額 ($)" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-rose-500 text-white text-sm font-bold text-center outline-none" />
+                  <input type="number" id="set-tier-2-maxavg" min="0" max="300" step="any" aria-label="高分級別2平均上限" placeholder="平均上限（可留空）" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-rose-500 text-white text-sm font-bold text-center outline-none" />
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <input type="number" id="set-tier-3-min" min="0" max="300" step="1" aria-label="高分級別3分數門檻" placeholder="分數門檻" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-rose-500 text-white text-sm font-bold text-center outline-none" />
+                  <input type="number" id="set-tier-3-amount" min="0" step="any" aria-label="高分級別3金額" placeholder="金額 ($)" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-rose-500 text-white text-sm font-bold text-center outline-none" />
+                  <input type="number" id="set-tier-3-maxavg" min="0" max="300" step="any" aria-label="高分級別3平均上限" placeholder="平均上限（可留空）" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-rose-500 text-white text-sm font-bold text-center outline-none" />
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <input type="number" id="set-tier-4-min" min="0" max="300" step="1" aria-label="高分級別4分數門檻" placeholder="分數門檻" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-rose-500 text-white text-sm font-bold text-center outline-none" />
+                  <input type="number" id="set-tier-4-amount" min="0" step="any" aria-label="高分級別4金額" placeholder="金額 ($)" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-rose-500 text-white text-sm font-bold text-center outline-none" />
+                  <input type="number" id="set-tier-4-maxavg" min="0" max="300" step="any" aria-label="高分級別4平均上限" placeholder="平均上限（可留空）" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-rose-500 text-white text-sm font-bold text-center outline-none" />
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-2">預設：258 分 $50（只限平均 ≤199）、279 分 $100、289 分 $200、300 分 $300。</p>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- ADMIN TAB 5: POST-MATCH WINNER EMAIL NOTIFICATION & FULL LEDGERS -->
@@ -1227,8 +1372,8 @@
                 <i class="fa-solid fa-bullseye"></i>
               </div>
               <div>
-                <h3 class="text-base sm:text-lg font-extrabold text-white">今日競猜遊戲管理</h3>
-                <p class="text-xs text-slate-400">揀選 4 位決賽球手後，先用輪盤抽選競猜名次，再儲存設定及開啟競猜；球員只能看到自己的選擇。獎金不會自動入帳。</p>
+                <h3 class="text-base sm:text-lg font-extrabold text-white">Support Your Champion 競猜管理</h3>
+                <p class="text-xs text-slate-400">揀選 4 位決賽球手同競猜模式（揀冠軍／輪盤抽名次），儲存設定後開啟競猜；非決賽球員只能看到自己的選擇。獎金不會自動入帳。</p>
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -1267,28 +1412,54 @@
               </div>
 
               <div>
-                <h4 class="text-sm font-extrabold text-white mb-3"><i class="fa-solid fa-ranking-star text-amber-400 mr-1.5"></i>2. 先用輪盤抽選競猜名次</h4>
-                <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 text-center">
-                  <p class="text-[11px] text-slate-400 mb-3">第一至第四名各一格。必須先轉輪盤抽出名次，抽中後才可以設定競猜名次。</p>
-                  <div class="wheel-wrap mx-auto">
-                    <div class="wheel-pointer"></div>
-                    <canvas id="guess-rank-wheel" width="360" height="360" class="wheel-canvas"></canvas>
-                    <div class="wheel-hub"><i class="fa-solid fa-bowling-ball"></i></div>
-                  </div>
-                  <button type="button" id="guess-spin-rank-btn" onclick="spinRankWheel()"
-                    class="mt-4 px-6 py-3 rounded-xl gold-gradient text-slate-950 text-sm font-extrabold shadow-lg shadow-amber-500/20 hover:brightness-110 transition cursor-pointer">
-                    <i class="fa-solid fa-dharmachakra mr-1.5"></i>開始抽選名次
+                <h4 class="text-sm font-extrabold text-white mb-3"><i class="fa-solid fa-shuffle text-purple-300 mr-1.5"></i>2. 揀競猜模式</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button type="button" id="guess-mode-champion-btn" onclick="selectGuessMode('champion')"
+                    class="p-4 rounded-2xl border text-left transition cursor-pointer bg-purple-600 border-purple-300 shadow-lg shadow-purple-500/25">
+                    <span class="flex items-center justify-between gap-2">
+                      <span class="font-extrabold text-white"><i class="fa-solid fa-crown text-amber-300 mr-1.5"></i>揀冠軍</span>
+                      <i id="guess-mode-champion-check" class="fa-solid fa-circle-check text-white"></i>
+                    </span>
+                    <span class="block text-[11px] mt-1 text-purple-100">Support Your Champion：估邊位決賽球手奪冠（預設）</span>
                   </button>
-                  <div id="guess-rank-result" class="hidden mt-3 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/35 text-amber-200 text-sm font-extrabold text-center"></div>
+                  <button type="button" id="guess-mode-rank-btn" onclick="selectGuessMode('rank')"
+                    class="p-4 rounded-2xl border text-left transition cursor-pointer bg-slate-900/90 border-slate-700 hover:border-purple-400">
+                    <span class="flex items-center justify-between gap-2">
+                      <span class="font-extrabold text-white"><i class="fa-solid fa-dharmachakra text-purple-300 mr-1.5"></i>輪盤抽名次</span>
+                      <i id="guess-mode-rank-check" class="fa-solid fa-circle text-slate-600"></i>
+                    </span>
+                    <span class="block text-[11px] mt-1 text-slate-400">先用輪盤隨機抽第一至第四名其中一名，再估邊位得該名次</span>
+                  </button>
                 </div>
-                <label class="block text-xs font-semibold text-slate-300 mt-3 mb-1.5">抽選結果（競猜名次）</label>
-                <select id="guess-target-rank" disabled class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 text-white text-sm font-bold outline-none disabled:opacity-50 disabled:cursor-not-allowed">
-                  <option value="">尚未抽選 — 請先用輪盤抽選名次</option>
-                  <option value="1">競猜第一名</option>
-                  <option value="2">競猜第二名</option>
-                  <option value="3">競猜第三名</option>
-                  <option value="4">競猜第四名</option>
-                </select>
+                <div id="guess-rank-wheel-wrap" class="hidden mt-4 p-4 rounded-2xl bg-slate-950/70 border border-purple-500/30 space-y-3">
+                  <h5 class="text-sm font-extrabold text-white"><i class="fa-solid fa-dharmachakra text-purple-300 mr-1.5"></i>先用輪盤抽選競猜名次</h5>
+                  <p class="text-[11px] text-slate-400 leading-relaxed">名次必須由輪盤隨機抽出，唔可以手動揀；未抽選之前不能儲存設定或開啟競猜。</p>
+                  <div class="flex flex-col sm:flex-row items-center gap-4">
+                    <div class="wheel-wrap shrink-0" style="width:220px;height:220px;">
+                      <div class="wheel-pointer"></div>
+                      <canvas id="guess-rank-wheel" width="360" height="360" class="wheel-canvas"></canvas>
+                      <div class="wheel-hub"><i class="fa-solid fa-dharmachakra"></i></div>
+                    </div>
+                    <div class="flex-1 w-full space-y-3">
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">抽選結果（競猜名次）</label>
+                        <select id="guess-target-rank" disabled
+                          class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm outline-none disabled:opacity-60 disabled:cursor-not-allowed">
+                          <option value="">尚未抽選 — 請先用輪盤抽選名次</option>
+                          <option value="1">競猜第一名</option>
+                          <option value="2">競猜第二名</option>
+                          <option value="3">競猜第三名</option>
+                          <option value="4">競猜第四名</option>
+                        </select>
+                      </div>
+                      <button type="button" id="guess-rank-spin-btn" onclick="spinGuessRankWheel()"
+                        class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-extrabold transition cursor-pointer">
+                        <i class="fa-solid fa-dharmachakra mr-1.5"></i>開始抽選名次
+                      </button>
+                      <div id="guess-rank-result" class="hidden p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/35 text-emerald-200 text-sm font-extrabold text-center"></div>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <div>
@@ -1311,7 +1482,7 @@
                     <i class="fa-solid fa-trash-can mr-1.5"></i>重設競猜遊戲
                   </button>
                 </div>
-                <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">未用輪盤抽選名次不能儲存設定。儲存設定會清除上一局所有競猜選擇。開啟競猜後，4 位決賽球手本人不能參與；球員可在截止前更改選擇。</p>
+                <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">儲存設定會清除上一局所有競猜選擇。開啟競猜後，4 位決賽球手本人不能參與；球員可在截止前更改選擇。輪盤抽名次模式必須先抽選名次，先可以儲存同開啟。</p>
               </div>
 
               <div class="p-4 rounded-2xl bg-slate-950/70 border border-purple-500/30 space-y-3">
@@ -1346,17 +1517,17 @@
 
             <div class="xl:col-span-5 space-y-5">
               <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-3">
-                <h4 class="text-sm font-extrabold text-white"><i class="fa-solid fa-flag-checkered text-amber-400 mr-1.5"></i>4. 公布實際名次及抽幸運兒</h4>
-                <label class="block text-xs font-semibold text-slate-300">實際取得競猜名次的球手</label>
+                <h4 id="guess-result-title" class="text-sm font-extrabold text-white"><i class="fa-solid fa-crown text-amber-400 mr-1.5"></i>4. 公布冠軍及抽 $50 幸運兒</h4>
+                <label id="guess-result-label" class="block text-xs font-semibold text-slate-300">冠軍球手</label>
                 <select id="guess-result-finalist" class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 text-white text-sm outline-none"></select>
-                <button type="button" onclick="submitGuessResult()"
+                <button type="button" id="guess-result-btn" onclick="submitGuessResult()"
                   class="w-full py-3 rounded-xl gold-gradient text-slate-950 text-sm font-extrabold shadow-lg shadow-amber-500/20 hover:brightness-110 transition cursor-pointer">
-                  公布實際名次
+                  公布冠軍
                 </button>
                 <div>
-                  <p class="text-xs font-bold text-slate-300 mb-2">估中的球員</p>
+                  <p id="guess-correct-title" class="text-xs font-bold text-slate-300 mb-2">揀中冠軍的球員</p>
                   <div id="guess-correct-list" class="space-y-2">
-                    <p class="text-xs text-slate-500">公布實際名次後顯示</p>
+                    <p class="text-xs text-slate-500">公布冠軍後顯示</p>
                   </div>
                 </div>
                 <div class="text-center pt-1">
@@ -1369,9 +1540,9 @@
                 <div id="guess-winners-result" class="hidden p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/35 text-emerald-200 text-sm font-extrabold text-center"></div>
                 <button type="button" id="guess-draw-winners-btn" onclick="drawGuessWinners()"
                   class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-extrabold transition cursor-pointer">
-                  <i class="fa-solid fa-dharmachakra mr-1.5"></i>用輪盤抽 2 位幸運兒
+                  <i class="fa-solid fa-dharmachakra mr-1.5"></i>用輪盤抽 2 位 $50 幸運兒
                 </button>
-                <p class="text-[11px] text-slate-400 leading-relaxed">如估中人數為 2 人或以下，會直接記錄為幸運兒；如無人估中，則沒有幸運兒。所有獎金均不會自動入帳。</p>
+                <p id="guess-prize-note" class="text-[11px] text-slate-400 leading-relaxed">揀中者抽最多 2 位得 $50，其餘揀中者得 $20；決賽完前離場視作放棄。所有獎金均不會自動入帳，須在「獎金明細」確認後先入帳。</p>
               </div>
             </div>
           </div>
@@ -1449,7 +1620,7 @@
               </div>
               <div>
                 <h3 class="text-base sm:text-lg font-extrabold text-white">會員平均分及讓分</h3>
-                <p class="text-xs text-slate-400">起始平均分當作已打 20 局（起始總瓶數 = 起始平均分 × 20）；每月完賽結算後加入該場 5 局分數，目前平均分 = 累計總瓶數 ÷ 累計局數（第二個月除以 25、第三個月除以 30，如此類推）。讓分 = (200 − 目前平均分) × 0.7，四捨五入，上限 21 支；女子／55歲或以上／15歲或以下另加：平均分低於 200 每局加 8 支，200 或以上每局加 5 支。</p>
+                <p class="text-xs text-slate-400">輸入每位會員的起始平均分及起始局數（之後由總帳號提供）；累計總瓶數 = 起始平均分 × 起始局數 + 已結算比賽瓶數，目前平均分 = 累計總瓶數 ÷ 累計局數。之後每週結算自動加瓶數同局數，平均分同讓分即時更新。讓分 = (200 − 目前平均分) × 0.7，四捨五入，上限 21 支；女子／55歲或以上／15歲或以下另加：平均分低於 200 每局加 8 支，200 或以上每局加 5 支。</p>
               </div>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -1467,11 +1638,12 @@
           <input type="text" id="average-filter" oninput="renderAverageTable()" placeholder="搜尋姓名 / 隊員ID..."
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 text-white text-sm outline-none" />
           <div class="overflow-x-auto rounded-2xl border border-slate-800">
-            <table class="w-full text-sm min-w-[980px]">
+            <table class="w-full text-sm min-w-[1080px]">
               <thead>
                 <tr class="bg-slate-950/80 text-left text-xs text-slate-400">
                   <th class="py-3 px-3 font-bold">會員</th>
-                  <th class="py-3 px-3 font-bold">起始平均分<br><span class="font-normal text-slate-500">（當 20 局）</span></th>
+                  <th class="py-3 px-3 font-bold">起始平均分</th>
+                  <th class="py-3 px-3 font-bold">起始局數</th>
                   <th class="py-3 px-3 font-bold text-center">累計局數</th>
                   <th class="py-3 px-3 font-bold text-center">累計總瓶數</th>
                   <th class="py-3 px-3 font-bold text-center">目前平均分</th>
@@ -1485,7 +1657,7 @@
               <tbody id="average-tbody" class="divide-y divide-slate-800/70"></tbody>
             </table>
           </div>
-          <p class="text-xs text-slate-500">改完起始平均分或剔選後記得按「儲存起始平均分及讓分」；改起始平均分會按「新起始平均分 × 20 + 已結算比賽瓶數」重計目前平均分。未有起始平均分的會員會標示「未設定」，當日比賽頁會以讓分 0 計算。</p>
+          <p class="text-xs text-slate-500">改完起始平均分、起始局數或剔選後記得按「儲存起始平均分及讓分」；改起始數值會按「新起始平均分 × 新起始局數 + 已結算比賽瓶數」重計目前平均分。之後每週結算自動加瓶數同局數。未有起始平均分的會員會標示「未設定」，當日比賽頁會以讓分 0 計算。</p>
         </div>
       </div>
 
@@ -1499,7 +1671,7 @@
               </div>
               <div>
                 <h3 class="text-base sm:text-lg font-extrabold text-white">當日比賽記分</h3>
-                <p class="text-xs text-slate-400">先剔選當日參賽球員，平均分同讓分會自動顯示喺姓名右方；每完成一局輸入分數，連讓分、總分同排名即時計算。</p>
+                <p class="text-xs text-slate-400">先剔選當日參賽球員（獎池同獎金表即時計算），平均分同讓分會自動顯示喺姓名右方；輸入每局分數及 Clean Game 局數，Jackpot 排名、決賽資格同高分特別獎即時計算。</p>
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -1519,6 +1691,13 @@
             </div>
           </div>
           <div id="matchday-message" class="hidden"></div>
+
+          <!-- 2027 當日獎池及獎金表 -->
+          <div class="p-4 rounded-2xl bg-slate-950/60 border border-amber-500/30">
+            <div id="season-pool-content">
+              <p class="text-sm text-slate-400">剔選參賽球員後，當日獎池及獎金表會即時顯示。</p>
+            </div>
+          </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
@@ -1566,7 +1745,122 @@
               <tbody id="match-tbody" class="divide-y divide-slate-800/70"></tbody>
             </table>
           </div>
-          <p class="text-xs text-slate-500">每格上方入當局分數，下方即時顯示連讓分。排名按連讓分總分計；改分即時重計。入完先按「儲存當日比賽」；全場打完按「完賽結算（更新平均分）」，今場分數會加入累計，下月平均分同讓分即時更新。已結算比賽改分後再儲存，平均分會自動重計，唔會重複計算。</p>
+          <p class="text-xs text-slate-500">每格上方入當局分數，下方即時顯示連讓分；Clean Game 局數入右方欄位。排名按連讓分總分計；改分即時重計。入完先按「儲存當日比賽」；全場打完按「完賽結算（更新平均分）」，今場分數會加入累計，下週平均分同讓分即時更新。已結算比賽改分後再儲存，平均分會自動重計，唔會重複計算。</p>
+
+          <!-- 每局 Jackpot 即時排名 -->
+          <div class="pt-2">
+            <h4 class="text-base font-extrabold text-white mb-3"><i class="fa-solid fa-sack-dollar text-amber-400 mr-1.5"></i>每局 Jackpot 即時排名</h4>
+            <div id="jackpot-rankings-content">
+              <p class="text-sm text-slate-500">剔選參賽球員及輸入分數後，每局 Jackpot 排名會即時顯示。</p>
+            </div>
+          </div>
+
+          <!-- 決賽資格及決賽記分 -->
+          <div class="pt-2">
+            <h4 class="text-base font-extrabold text-white mb-3"><i class="fa-solid fa-crown text-purple-400 mr-1.5"></i>決賽資格及決賽記分</h4>
+            <div id="finals-content">
+              <p class="text-sm text-slate-500">輸入當日分數後，4 位決賽球手會自動計算。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ADMIN TAB: 獎金明細（確認先入帳） -->
+      <div id="adm-panel-prizedetail" class="hidden space-y-6">
+        <div class="glass-card rounded-3xl p-5 sm:p-6 border border-slate-800 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-sack-dollar"></i>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-white">獎金明細</h3>
+                <p class="text-xs text-slate-400">逐人列出 Jackpot 逐局、決賽、Clean Game、高分特別獎及競猜獎金；取消剔選早走放棄者，確認後先入現金券帳（絕不自動入帳）。</p>
+              </div>
+            </div>
+            <button type="button" onclick="loadSeasonAdmin(true, true); loadScoreData(false); loadAdminGuessGame(false);"
+              class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">
+              <i class="fa-solid fa-rotate-right mr-1"></i>重新整理
+            </button>
+          </div>
+          <div class="max-w-xs">
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">比賽日期</label>
+            <input type="date" id="prizedetail-date" onchange="onPrizeDetailDateChange(this.value)"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 text-white text-sm outline-none" />
+          </div>
+          <div id="prizedetail-content">
+            <p class="text-sm text-slate-500">載入獎金明細中...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN TAB: 會費 -->
+      <div id="adm-panel-membership" class="hidden space-y-6">
+        <div class="glass-card rounded-3xl p-5 sm:p-6 border border-slate-800 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-id-card"></i>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-white">2027 會費紀錄</h3>
+                <p class="text-xs text-slate-400">剔選已交／豁免（2026 全勤豁免）及收款日期，儲存後同步後台。會費金額在「獎項設定選單」的賽季設定修改。</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="loadSeasonAdmin(true, true)"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">
+                <i class="fa-solid fa-rotate-right mr-1"></i>重新載入
+              </button>
+              <button type="button" onclick="saveMembership()"
+                class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 text-xs font-extrabold shadow cursor-pointer">
+                <i class="fa-solid fa-floppy-disk mr-1"></i>儲存會費紀錄
+              </button>
+            </div>
+          </div>
+          <div id="membership-message" class="hidden"></div>
+          <div id="membership-summary" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          <input type="text" id="membership-filter" oninput="renderMembershipTable()" placeholder="搜尋姓名 / 隊員ID..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-sky-500 text-white text-sm outline-none" />
+          <div class="overflow-x-auto rounded-2xl border border-slate-800">
+            <table class="w-full text-sm min-w-[820px]">
+              <thead>
+                <tr class="bg-slate-950/80 text-left text-xs text-slate-400">
+                  <th class="py-3 px-3 font-bold">會員</th>
+                  <th class="py-3 px-3 font-bold text-center">已交</th>
+                  <th class="py-3 px-3 font-bold">收款日期</th>
+                  <th class="py-3 px-3 font-bold text-center">豁免</th>
+                  <th class="py-3 px-3 font-bold">備註</th>
+                </tr>
+              </thead>
+              <tbody id="membership-tbody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN TAB: 年終排名 -->
+      <div id="adm-panel-seasonrank" class="hidden space-y-6">
+        <div class="glass-card rounded-3xl p-5 sm:p-6 border border-slate-800 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-ranking-star"></i>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-white">2027 年終排名</h3>
+                <p class="text-xs text-slate-400">最佳 5 週連讓分總分 + 其餘週 5%；總瓶數前五、起始平均 ≤199 前二、Clean 最多（與總瓶數前五不可兼得，順延下一名）。</p>
+              </div>
+            </div>
+            <button type="button" onclick="loadScoreData(true)"
+              class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">
+              <i class="fa-solid fa-rotate-right mr-1"></i>重新整理
+            </button>
+          </div>
+          <div id="seasonrank-content">
+            <p class="text-sm text-slate-500">載入年終排名中...</p>
+          </div>
         </div>
       </div>
 
@@ -1580,7 +1874,7 @@
       <div class="flex items-start justify-between gap-3">
         <div>
           <h3 class="text-lg font-extrabold text-white"><i class="fa-solid fa-flag-checkered text-emerald-400 mr-2"></i>完賽結算（更新平均分）</h3>
-          <p class="text-xs text-slate-400 mt-1">今場分數會加入每位球員累計（起始平均分 × 20 局 + 已結算比賽），下月平均分同讓分跟新數。請核對結算前後變化：</p>
+          <p class="text-xs text-slate-400 mt-1">今場分數會加入每位球員累計（起始平均分 × 起始局數 + 已結算比賽），下週平均分同讓分跟新數。之後每週結算自動加瓶數同局數。請核對結算前後變化：</p>
         </div>
         <button type="button" onclick="closeFinaliseConfirm()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer shrink-0"><i class="fa-solid fa-xmark"></i></button>
       </div>
@@ -1607,6 +1901,23 @@
           <i class="fa-solid fa-circle-check mr-1"></i>確認結算
         </button>
       </div>
+    </div>
+  </div>
+
+
+  <!-- Roll-off 同分定勝負 modal -->
+  <div id="rolloff-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/85 backdrop-blur-sm items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-slate-900 border border-rose-500/40 shadow-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-white"><i class="fa-solid fa-bowling-ball text-rose-400 mr-2"></i>決賽同分 Roll-off</h3>
+          <p class="text-xs text-slate-400 mt-1">同分球手 Roll-off 一球定勝負，請揀選勝出者（會記錄在決賽資料）。</p>
+        </div>
+        <button type="button" onclick="closeRolloffModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer shrink-0"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="rolloff-options" class="space-y-2.5"></div>
+      <button type="button" onclick="closeRolloffModal()"
+        class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">稍後處理</button>
     </div>
   </div>
 
@@ -1729,6 +2040,10 @@
     let memberGuessLoading = false;
     let adminGuessGame = null;
     let bulkPickFinalistId = '';
+    // 競猜模式選擇（儲存設定前）：'champion' 揀冠軍（預設）／'rank' 輪盤抽名次
+    let guessModeChoice = 'champion';
+    let guessDrawnRank = null; // 輪盤抽中的名次 1–4；未抽選為 null，唔可以手動設定
+    let guessRankSpinning = false;
     let phoneMigrationPreview = null;
 
     // 電話號碼正規化：去除空格/符號及 +852，只保留 8 位本地號碼
@@ -2211,6 +2526,11 @@
       memberGuessGame = null;
       selectedGuessPickId = '';
       adminGuessGame = null;
+      memberSeason = null;
+      seasonAdminLoaded = false;
+      finalsEdit = null;
+      prizeDetailDate = '';
+      prizeExcluded = new Set();
       switchMainView('login');
       document.getElementById('nav-role-badge').classList.add('hidden');
       document.getElementById('nav-user-actions').classList.add('hidden');
@@ -2310,6 +2630,7 @@
         `).join('');
       }
       loadMemberGuessGame(false);
+      loadMemberSeason(false);
     }
 
     function openMemberChangePassword() {
@@ -2508,7 +2829,7 @@
     }
 
     function switchAdminTab(tabName) {
-      const tabs = ['award', 'redeem', 'members', 'prizes', 'draw', 'ledgers', 'average', 'matchday'];
+      const tabs = ['award', 'redeem', 'members', 'prizes', 'draw', 'ledgers', 'average', 'matchday', 'prizedetail', 'membership', 'seasonrank'];
       const matchMenu = document.getElementById('match-menu');
       if (matchMenu) matchMenu.classList.add('hidden');
       tabs.forEach(t => {
@@ -2523,15 +2844,19 @@
       });
       const matchMenuBtn = document.getElementById('adm-tab-match-menu');
       if (matchMenuBtn) {
-        const matchActive = tabName === 'average' || tabName === 'matchday';
+        const matchActive = ['average', 'matchday', 'prizedetail', 'membership', 'seasonrank'].includes(tabName);
         matchMenuBtn.className = matchActive
           ? 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 gold-gradient text-slate-950 shadow cursor-pointer'
           : 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 text-slate-400 hover:text-white cursor-pointer';
-        matchMenuBtn.innerHTML = tabName === 'average'
-          ? '<i class="fa-solid fa-scale-balanced"></i> 會員平均分及讓分 <i class="fa-solid fa-chevron-down text-[10px]"></i>'
-          : tabName === 'matchday'
-            ? '<i class="fa-solid fa-bowling-ball"></i> 當日比賽 <i class="fa-solid fa-chevron-down text-[10px]"></i>'
-            : '<i class="fa-solid fa-bowling-ball"></i> 比賽記分 <i class="fa-solid fa-chevron-down text-[10px]"></i>';
+        const matchMenuLabels = {
+          average: '<i class="fa-solid fa-scale-balanced"></i> 會員平均分及讓分',
+          matchday: '<i class="fa-solid fa-bowling-ball"></i> 當日比賽',
+          prizedetail: '<i class="fa-solid fa-sack-dollar"></i> 獎金明細',
+          membership: '<i class="fa-solid fa-id-card"></i> 會費',
+          seasonrank: '<i class="fa-solid fa-ranking-star"></i> 年終排名'
+        };
+        matchMenuBtn.innerHTML = (matchMenuLabels[tabName] || '<i class="fa-solid fa-bowling-ball"></i> 比賽記分') +
+          ' <i class="fa-solid fa-chevron-down text-[10px]"></i>';
       }
       if (tabName === 'average' || tabName === 'matchday') {
         ensureMatchDate();
@@ -2540,10 +2865,35 @@
         renderMatchTable();
         renderMatchHistoryOptions();
         loadScoreData(false);
+        loadSeasonAdmin(false);
+      }
+      if (tabName === 'prizes') {
+        renderSeasonSettingsForm();
+        loadSeasonAdmin(false);
+      }
+      if (tabName === 'prizedetail') {
+        ensureMatchDate();
+        if (!prizeDetailDate) prizeDetailDate = matchState.date;
+        const pdDate = document.getElementById('prizedetail-date');
+        if (pdDate && prizeDetailDate) pdDate.value = prizeDetailDate;
+        renderPrizeDetail();
+        loadSeasonAdmin(false);
+        loadScoreData(false);
+        loadAdminGuessGame(false);
+      }
+      if (tabName === 'membership') {
+        renderMembershipTable();
+        loadSeasonAdmin(false);
+      }
+      if (tabName === 'seasonrank') {
+        renderSeasonRankAdmin();
+        loadSeasonAdmin(false);
+        loadScoreData(false);
       }
       if (tabName === 'draw') {
         renderDrawAdminPanel();
         loadAdminGuessGame(false);
+        loadSeasonAdmin(false);
       }
       if (tabName === 'ledgers') {
         populateEmailWeekDropdown();
@@ -3748,7 +4098,6 @@ Storm Bowling Club 謹啟`;
 
 
     // ==================== LUCKY DRAW WHEELS & GUESSING GAME ====================
-    const GUESS_RANK_LABELS = { 1: '第一名', 2: '第二名', 3: '第三名', 4: '第四名' };
     const WHEEL_COLORS = ['#f59e0b', '#8b5cf6', '#06b6d4', '#10b981', '#f43f5e', '#3b82f6', '#eab308', '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16'];
     const wheelStates = {};
 
@@ -3767,10 +4116,6 @@ Storm Bowling Club 謹啟`;
         if (!json || json.status !== 'ok') throw new Error((json && json.message) || '後台操作失敗');
         return json;
       });
-    }
-
-    function guessRankLabel(rank) {
-      return GUESS_RANK_LABELS[Number(rank)] || '指定名次';
     }
 
     // ---------- Reusable weighted wheel ----------
@@ -3949,7 +4294,7 @@ Storm Bowling Club 謹啟`;
           password: guessMemberPassword
         });
         memberGuessGame = json.game;
-        selectedGuessPickId = memberGuessGame.ownPick ? memberGuessGame.ownPick.id : '';
+        selectedGuessPickId = memberGuessGame.ownPick ? (memberGuessGame.ownPick.id || memberGuessGame.ownPick.memberId || '') : '';
         renderMemberGuessGame();
         if (notify) showToast('競猜遊戲資料已更新', 'success');
       } catch (err) {
@@ -3960,31 +4305,55 @@ Storm Bowling Club 謹啟`;
       }
     }
 
+    // 競猜目標標籤：champion 模式「冠軍」；rank 模式「第X名」
+    function guessModeOf(game) {
+      return game && game.mode === 'rank' ? 'rank' : 'champion';
+    }
+    function guessTargetLabel(game) {
+      if (guessModeOf(game) === 'rank') {
+        const rank = Number(game.targetRank) || 0;
+        return rank >= 1 && rank <= 4 ? `第${rank}名` : '抽中名次';
+      }
+      return '冠軍';
+    }
+    function guessPromptText(game) {
+      return guessModeOf(game) === 'rank'
+        ? `請揀選你心目中${guessTargetLabel(game)}的選手`
+        : '請揀選你心目中冠軍的選手';
+    }
+
     function renderMemberGuessGame() {
       const content = document.getElementById('guess-member-content');
       if (!content) return;
       const game = memberGuessGame;
+      const winnerPrize = seasonSettings.guessWinnerPrize;
+      const correctPrize = seasonSettings.guessCorrectPrize;
+      const target = guessTargetLabel(game);
+      const prizeExplain = `揀中${target}者抽最多 2 位得 ${fmtMoney(winnerPrize)}，其餘揀中者得 ${fmtMoney(correctPrize)}；決賽完前離場視作放棄，獎金不會自動入帳。`;
       if (!game || game.status === 'idle') {
-        content.innerHTML = `<div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 text-center"><i class="fa-solid fa-hourglass-half text-2xl text-slate-500"></i><p class="text-sm font-bold text-slate-300 mt-2">今日暫未有競猜遊戲</p><p class="text-xs text-slate-500 mt-1">總帳號開啟競猜後，這裡會顯示決賽球手供你揀選。</p></div>`;
+        content.innerHTML = `<div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 text-center"><i class="fa-solid fa-hourglass-half text-2xl text-slate-500"></i><p class="text-sm font-bold text-slate-300 mt-2">今日暫未有 Support Your Champion 競猜</p><p class="text-xs text-slate-500 mt-1">決賽球手確定及總帳號開啟競猜後，這裡會顯示決賽球手供你競猜。</p></div>`;
         return;
       }
       if (game.status === 'setup') {
-        content.innerHTML = `<div class="p-5 rounded-2xl bg-purple-500/10 border border-purple-500/30 text-center"><i class="fa-solid fa-gears text-2xl text-purple-300"></i><p class="text-sm font-bold text-white mt-2">競猜遊戲準備中</p><p class="text-xs text-slate-400 mt-1">總帳號正在設定決賽球手及競猜名次，稍後開放競猜。</p></div>`;
+        content.innerHTML = `<div class="p-5 rounded-2xl bg-purple-500/10 border border-purple-500/30 text-center"><i class="fa-solid fa-gears text-2xl text-purple-300"></i><p class="text-sm font-bold text-white mt-2">競猜準備中</p><p class="text-xs text-slate-400 mt-1">總帳號已設定 4 位決賽球手${guessModeOf(game) === 'rank' ? `，今次競猜${target}` : ''}，稍後開放競猜。</p><p class="text-xs text-slate-500 mt-2">${prizeExplain}</p></div>`;
         return;
       }
 
-      const rankLabel = guessRankLabel(game.targetRank);
-      const ownPickName = game.ownPick ? game.ownPick.name : '';
+      const ownPickName = game.ownPick ? (game.ownPick.name || game.ownPick.memberName || '') : '';
+      const finalists = (game.finalists || []).map(f => ({
+        id: f.id !== undefined ? f.id : f.memberId,
+        name: f.name !== undefined ? f.name : f.memberName
+      }));
 
       if (game.status === 'open' && game.isFinalist) {
-        content.innerHTML = `<div class="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/35 text-center"><i class="fa-solid fa-trophy text-2xl text-amber-400"></i><p class="text-base font-extrabold text-white mt-2">你是今次決賽球手</p><p class="text-sm text-amber-200 mt-1">決賽球手不能參與競猜遊戲，祝你決賽好運！</p></div>`;
+        content.innerHTML = `<div class="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/35 text-center"><i class="fa-solid fa-trophy text-2xl text-amber-400"></i><p class="text-base font-extrabold text-white mt-2">你是今次決賽球手</p><p class="text-sm text-amber-200 mt-1">決賽球手不能參與競猜，祝你好運！</p></div>`;
         return;
       }
 
       if (game.status === 'open') {
-        const options = (game.finalists || []).map(finalist => {
+        const options = finalists.map(finalist => {
           const selected = selectedGuessPickId === finalist.id;
-          const isOwn = game.ownPick && game.ownPick.id === finalist.id;
+          const isOwn = game.ownPick && (game.ownPick.id || game.ownPick.memberId) === finalist.id;
           return `<button type="button" onclick="selectGuessPick('${escapeHTML(finalist.id)}')"
             class="p-4 rounded-2xl border text-left transition cursor-pointer ${selected ? 'bg-purple-600 border-purple-300 shadow-lg shadow-purple-500/25' : 'bg-slate-900/90 border-slate-700 hover:border-purple-400'}">
             <span class="flex items-center justify-between gap-2">
@@ -3996,13 +4365,14 @@ Storm Bowling Club 謹啟`;
         }).join('');
         content.innerHTML = `
           <div class="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/30 mb-4">
-            <p class="text-base sm:text-lg font-black text-white">請揀選你心目中${rankLabel}的選手</p>
-            <p class="text-xs text-slate-400 mt-1">${ownPickName ? `你目前揀選了「${escapeHTML(ownPickName)}」，截止前可以更改。` : '揀選一位決賽球手後按提交；截止前可以更改。'}</p>
+            <p class="text-base sm:text-lg font-black text-white">${guessPromptText(game)}</p>
+            <p class="text-xs text-slate-400 mt-1">${ownPickName ? `你目前揀「${escapeHTML(ownPickName)}」為${target}，截止前可以更改。` : `揀一位決賽球手估佢得${target}，揀選後按提交；截止前可以更改。`}</p>
+            <p class="text-xs text-purple-200 mt-2">${prizeExplain}</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${options}</div>
           <button type="button" onclick="submitGuessPick()" ${selectedGuessPickId ? '' : 'disabled'}
             class="mt-4 w-full py-3.5 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-extrabold transition cursor-pointer">
-            <i class="fa-solid fa-paper-plane mr-1.5"></i>${ownPickName ? '更改我的競猜選擇' : '提交我的競猜選擇'}
+            <i class="fa-solid fa-paper-plane mr-1.5"></i>${ownPickName ? '更改我的選擇' : '提交我的選擇'}
           </button>`;
         return;
       }
@@ -4011,35 +4381,41 @@ Storm Bowling Club 謹啟`;
         content.innerHTML = `<div class="p-5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-center">
           <i class="fa-solid fa-lock text-2xl text-rose-300"></i>
           <p class="text-base font-extrabold text-white mt-2">競猜已經截止</p>
-          <p class="text-sm text-slate-300 mt-1">今次競猜${rankLabel}。${game.isFinalist ? '你是決賽球手，不能參與競猜。' : ownPickName ? `你的選擇是「${escapeHTML(ownPickName)}」。` : '你今次未有提交競猜選擇。'}</p>
-          <p class="text-xs text-slate-500 mt-2">決賽後總帳號會公布實際${rankLabel}及幸運兒。</p>
+          <p class="text-sm text-slate-300 mt-1">${game.isFinalist ? '你是決賽球手，不能參與競猜。' : ownPickName ? `你揀「${escapeHTML(ownPickName)}」為${target}。` : '你今次未有提交競猜選擇。'}</p>
+          <p class="text-xs text-slate-500 mt-2">決賽後總帳號會公布${target}及 ${fmtMoney(winnerPrize)} 幸運兒。${prizeExplain}</p>
         </div>`;
         return;
       }
 
       if (game.status === 'result' || game.status === 'done') {
-        const resultName = game.resultFinalist ? game.resultFinalist.name : '-';
+        const champion = game.resultFinalist || game.champion || null;
+        const resultName = champion ? (champion.name || champion.memberName || '-') : '-';
         const winners = Array.isArray(game.winners) ? game.winners : [];
+        const winnerNames = winners.map(w => w.name || w.memberName || w.id || w.memberId);
+        const ownIsWinner = winners.some(w => (w.id || w.memberId) === currentSession.memberId);
         const ownText = game.isFinalist
           ? '你是決賽球手，今次沒有參與競猜。'
           : ownPickName
-            ? `你的選擇是「${escapeHTML(ownPickName)}」，${game.ownCorrect ? '<span class="text-emerald-300 font-extrabold">恭喜你估中！</span>' : '<span class="text-rose-300 font-extrabold">今次未有估中。</span>'}`
+            ? `你揀「${escapeHTML(ownPickName)}」，${game.ownCorrect
+                ? `<span class="text-emerald-300 font-extrabold">恭喜你揀中${target}！</span>${game.status === 'done' ? (ownIsWinner ? `你被抽中得 ${fmtMoney(winnerPrize)}。` : `你得 ${fmtMoney(correctPrize)}。`) : ''}`
+                : `<span class="text-rose-300 font-extrabold">今次未有揀中${target}。</span>`}`
             : '你今次未有提交競猜選擇。';
         const winnersText = game.status === 'done'
           ? winners.length
-            ? `幸運兒：<span class="text-amber-300 font-extrabold">${winners.map(w => escapeHTML(w.name)).join('、')}</span>`
+            ? `${fmtMoney(winnerPrize)} 幸運兒：<span class="text-amber-300 font-extrabold">${winnerNames.map(n => escapeHTML(n)).join('、')}</span>；其餘揀中${target}者得 ${fmtMoney(correctPrize)}。`
             : '今次沒有幸運兒。'
-          : '幸運兒抽獎即將公布。';
+          : `${fmtMoney(winnerPrize)} 幸運兒抽獎即將公布。`;
         content.innerHTML = `<div class="p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center">
-          <i class="fa-solid fa-flag-checkered text-2xl text-emerald-300"></i>
-          <p class="text-base font-extrabold text-white mt-2">實際${rankLabel}：${escapeHTML(resultName)}</p>
+          <i class="fa-solid fa-crown text-2xl text-amber-300"></i>
+          <p class="text-base font-extrabold text-white mt-2">${target}：${escapeHTML(resultName)}</p>
           <p class="text-sm text-slate-300 mt-2">${ownText}</p>
           <p class="text-sm text-slate-300 mt-2">${winnersText}</p>
+          <p class="text-xs text-slate-500 mt-2">決賽完前離場視作放棄；獎金不會自動入帳，請留意總帳號公布。</p>
         </div>`;
         return;
       }
 
-      content.innerHTML = `<div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 text-sm text-slate-300">競猜遊戲狀態更新中，請稍後重新整理。</div>`;
+      content.innerHTML = `<div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 text-sm text-slate-300">競猜狀態更新中，請稍後重新整理。</div>`;
     }
 
     function selectGuessPick(finalistId) {
@@ -4064,7 +4440,7 @@ Storm Bowling Club 謹啟`;
           pickId: selectedGuessPickId
         });
         memberGuessGame = json.game;
-        selectedGuessPickId = memberGuessGame.ownPick ? memberGuessGame.ownPick.id : selectedGuessPickId;
+        selectedGuessPickId = memberGuessGame.ownPick ? (memberGuessGame.ownPick.id || memberGuessGame.ownPick.memberId || selectedGuessPickId) : selectedGuessPickId;
         renderMemberGuessGame();
         showToast(json.message || '已儲存你的競猜選擇', 'success');
       } catch (err) {
@@ -4116,34 +4492,106 @@ Storm Bowling Club 謹啟`;
         ).join('');
         if (previous) select.value = previous;
       }
+    }
+
+    // ---------- 競猜模式選擇（揀冠軍／輪盤抽名次） ----------
+    function selectGuessMode(mode) {
+      if (guessRankSpinning) return;
+      const game = adminGuessGame;
+      if (game && (game.status === 'open' || game.status === 'locked' || game.status === 'result')) {
+        showToast('競猜進行中，不能更改模式；如要重新開始，請先重設競猜遊戲', 'error');
+        return;
+      }
+      guessModeChoice = mode === 'rank' ? 'rank' : 'champion';
+      renderGuessModeUI();
+    }
+
+    function renderGuessModeUI() {
+      const game = adminGuessGame;
+      const inProgress = !!(game && (game.status === 'open' || game.status === 'locked' || game.status === 'result'));
+      const isRank = guessModeChoice === 'rank';
+      const champBtn = document.getElementById('guess-mode-champion-btn');
+      const rankBtn = document.getElementById('guess-mode-rank-btn');
+      const champCheck = document.getElementById('guess-mode-champion-check');
+      const rankCheck = document.getElementById('guess-mode-rank-check');
+      const selectedCls = 'p-4 rounded-2xl border text-left transition cursor-pointer bg-purple-600 border-purple-300 shadow-lg shadow-purple-500/25';
+      const idleCls = 'p-4 rounded-2xl border text-left transition cursor-pointer bg-slate-900/90 border-slate-700 hover:border-purple-400';
+      if (champBtn) { champBtn.className = isRank ? idleCls : selectedCls; champBtn.disabled = inProgress; champBtn.classList.toggle('opacity-50', inProgress); }
+      if (rankBtn) { rankBtn.className = isRank ? selectedCls : idleCls; rankBtn.disabled = inProgress; rankBtn.classList.toggle('opacity-50', inProgress); }
+      if (champCheck) champCheck.className = `fa-solid ${isRank ? 'fa-circle text-slate-600' : 'fa-circle-check text-white'}`;
+      if (rankCheck) rankCheck.className = `fa-solid ${isRank ? 'fa-circle-check text-white' : 'fa-circle text-slate-600'}`;
+
+      const wrap = document.getElementById('guess-rank-wheel-wrap');
+      if (wrap) wrap.classList.toggle('hidden', !isRank);
+      if (isRank) {
+        drawWheel('guess-rank-wheel', [1, 2, 3, 4].map(r => ({ id: 'rank' + r, label: `第${r}名`, weight: 1 })));
+      }
       const rankSelect = document.getElementById('guess-target-rank');
-      if (rankSelect && useGameValues && adminGuessGame) {
-        if (adminGuessGame.targetRank) {
-          rankSelect.value = String(adminGuessGame.targetRank);
-          rankSelect.disabled = false;
-        } else if (adminGuessGame.status === 'idle') {
-          rankSelect.value = '';
-          rankSelect.disabled = true;
-          const banner = document.getElementById('guess-rank-result');
-          if (banner) { banner.classList.add('hidden'); banner.textContent = ''; }
+      if (rankSelect) {
+        rankSelect.value = guessDrawnRank ? String(guessDrawnRank) : '';
+        rankSelect.disabled = true; // 抽選結果只可由輪盤決定，永遠不可手動更改
+      }
+      const spinBtn = document.getElementById('guess-rank-spin-btn');
+      if (spinBtn) {
+        spinBtn.disabled = guessRankSpinning || inProgress;
+        spinBtn.innerHTML = guessRankSpinning
+          ? '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>抽選中...'
+          : guessDrawnRank
+            ? '<i class="fa-solid fa-dharmachakra mr-1.5"></i>重新抽選名次'
+            : '<i class="fa-solid fa-dharmachakra mr-1.5"></i>開始抽選名次';
+      }
+      const banner = document.getElementById('guess-rank-result');
+      if (banner) {
+        if (isRank && guessDrawnRank) {
+          banner.classList.remove('hidden');
+          banner.textContent = `輪盤抽中：競猜第${guessDrawnRank}名，已設定為今次競猜名次（儲存設定後生效）`;
+        } else {
+          banner.classList.add('hidden');
+          banner.textContent = '';
         }
+      }
+    }
+
+    async function spinGuessRankWheel() {
+      if (guessRankSpinning) return;
+      const game = adminGuessGame;
+      if (game && (game.status === 'open' || game.status === 'locked' || game.status === 'result')) {
+        showToast('競猜進行中，不能再抽選名次', 'error');
+        return;
+      }
+      guessModeChoice = 'rank';
+      guessRankSpinning = true;
+      renderGuessModeUI();
+      try {
+        const winner = await spinWheel('guess-rank-wheel',
+          [1, 2, 3, 4].map(r => ({ id: 'rank' + r, label: `第${r}名`, weight: 1 })), 5200);
+        guessDrawnRank = Number(String(winner.id).replace('rank', '')) || null;
+        showToast(`輪盤抽中：競猜第${guessDrawnRank}名`, 'success');
+      } catch (err) {
+        showToast(err.message || '抽選名次失敗', 'error');
+      } finally {
+        guessRankSpinning = false;
+        renderGuessModeUI();
       }
     }
 
     function renderGuessAdminPanel(useGameValues = false) {
       populateGuessFinalistSelects(useGameValues);
-      drawWheel('guess-rank-wheel', [1, 2, 3, 4].map(rank => ({ id: rank, label: GUESS_RANK_LABELS[rank], weight: 1 })));
 
       const statusEl = document.getElementById('guess-admin-status');
+      const game = adminGuessGame;
+      if (useGameValues && game && game.status !== 'idle') {
+        guessModeChoice = guessModeOf(game);
+        guessDrawnRank = guessModeOf(game) === 'rank' && game.targetRank ? Number(game.targetRank) : null;
+      }
       const statusLabels = {
         idle: '未有競猜遊戲',
         setup: '已設定，尚未開啟',
         open: '競猜開放中',
         locked: '競猜已截止',
-        result: '已公布實際名次',
-        done: '幸運兒已公布'
+        result: `已公布${guessTargetLabel(game)}`,
+        done: '$50 幸運兒已公布'
       };
-      const game = adminGuessGame;
       if (statusEl) {
         statusEl.textContent = game ? (statusLabels[game.status] || game.status) : '未載入';
         statusEl.className = 'px-3 py-1.5 rounded-full border text-xs font-extrabold ' + (
@@ -4154,9 +4602,11 @@ Storm Bowling Club 謹啟`;
         );
       }
 
+      renderGuessModeUI();
       const openBtn = document.getElementById('guess-open-btn');
       const lockBtn = document.getElementById('guess-lock-btn');
-      if (openBtn) openBtn.disabled = !game || game.status !== 'setup';
+      if (openBtn) openBtn.disabled = !game || game.status !== 'setup' ||
+        (guessModeOf(game) === 'rank' && !game.targetRank);
       if (lockBtn) lockBtn.disabled = !game || game.status !== 'open';
       [openBtn, lockBtn].forEach(btn => {
         if (btn) btn.classList.toggle('opacity-40', !!btn.disabled);
@@ -4181,16 +4631,36 @@ Storm Bowling Club 謹啟`;
 
       renderBulkPickPanel();
 
+      const targetLabel = game && game.status !== 'idle' ? guessTargetLabel(game)
+        : (guessModeChoice === 'rank' && guessDrawnRank ? `第${guessDrawnRank}名` : '冠軍');
+      const resultTitle = document.getElementById('guess-result-title');
+      if (resultTitle) resultTitle.innerHTML = `<i class="fa-solid fa-crown text-amber-400 mr-1.5"></i>4. 公布${targetLabel}及抽 $50 幸運兒`;
+      const resultLabel = document.getElementById('guess-result-label');
+      if (resultLabel) resultLabel.textContent = `${targetLabel}球手`;
+      const resultBtn = document.getElementById('guess-result-btn');
+      if (resultBtn) resultBtn.textContent = `公布${targetLabel}`;
+      const correctTitle = document.getElementById('guess-correct-title');
+      if (correctTitle) correctTitle.textContent = `揀中${targetLabel}的球員`;
+
       const resultSelect = document.getElementById('guess-result-finalist');
       if (resultSelect) {
-        const previous = useGameValues && game && game.resultFinalistId ? game.resultFinalistId : resultSelect.value;
+        let previous = useGameValues && game && game.resultFinalistId ? game.resultFinalistId : resultSelect.value;
+        // 未公布結果時，按決賽排名自動預填該名次球手（可手動改）
+        if (!previous && game && (game.status === 'locked' || game.status === 'result')) {
+          try {
+            const calc = finalsCalc();
+            const wantRank = guessModeOf(game) === 'rank' ? Number(game.targetRank) : 1;
+            const holder = (calc.rankings || []).find(r => Number(r.rank) === wantRank && r.score !== null);
+            if (holder) previous = holder.memberId;
+          } catch (e) { /* 未有決賽資料就手動揀 */ }
+        }
         const finalists = game && Array.isArray(game.finalists) && game.finalists.length ? game.finalists : [1, 2, 3, 4]
           .map(i => {
             const id = document.getElementById(`guess-finalist-${i}`)?.value;
             const member = db.members.find(m => m.id === id);
             return member ? { id: member.id, name: member.name } : null;
           }).filter(Boolean);
-        resultSelect.innerHTML = `<option value="">請揀選實際${game ? guessRankLabel(game.targetRank) : '名次'}球手</option>` + finalists.map(f =>
+        resultSelect.innerHTML = `<option value="">請揀選${targetLabel}球手</option>` + finalists.map(f =>
           `<option value="${escapeHTML(f.id)}">${escapeHTML(f.id)} - ${escapeHTML(f.name)}</option>`
         ).join('');
         if (previous) resultSelect.value = previous;
@@ -4201,21 +4671,23 @@ Storm Bowling Club 謹啟`;
       if (correctList) {
         correctList.innerHTML = game && (game.status === 'result' || game.status === 'done')
           ? correct.length
-            ? correct.map(p => `<div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-sm"><span class="font-bold text-white">${escapeHTML(p.name)}</span><span class="text-[11px] text-slate-400 font-mono ml-1">${escapeHTML(p.id)}</span></div>`).join('')
-            : `<p class="text-xs text-slate-400">無人估中，今次沒有幸運兒。</p>`
-          : `<p class="text-xs text-slate-500">公布實際名次後顯示</p>`;
+            ? correct.map(p => `<div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-sm"><span class="font-bold text-white">${escapeHTML(p.name || p.memberName)}</span><span class="text-[11px] text-slate-400 font-mono ml-1">${escapeHTML(p.id || p.memberId)}</span></div>`).join('')
+            : `<p class="text-xs text-slate-400">無人揀中${targetLabel}，今次沒有幸運兒。</p>`
+          : `<p class="text-xs text-slate-500">公布${targetLabel}後顯示</p>`;
       }
 
       drawWheel('guess-winners-wheel', correct.length
-        ? correct.map(p => ({ id: p.id, label: p.name, weight: 1 }))
-        : [{ id: 'none', label: '估中球員', weight: 1 }]);
+        ? correct.map(p => ({ id: p.id || p.memberId, label: p.name || p.memberName, weight: 1 }))
+        : [{ id: 'none', label: `揀中${targetLabel}球員`, weight: 1 }]);
 
       const winnersResult = document.getElementById('guess-winners-result');
       const winners = game && Array.isArray(game.winners) ? game.winners : [];
       if (winnersResult) {
         if (game && game.status === 'done') {
           winnersResult.classList.remove('hidden');
-          winnersResult.textContent = winners.length ? `幸運兒：${winners.map(w => w.name).join('、')}` : '今次沒有幸運兒';
+          winnersResult.textContent = winners.length
+            ? `${fmtMoney(seasonSettings.guessWinnerPrize)} 幸運兒：${winners.map(w => w.name || w.memberName).join('、')}；其餘揀中${targetLabel}者得 ${fmtMoney(seasonSettings.guessCorrectPrize)}`
+            : '今次沒有幸運兒';
         } else if (winnersResult.dataset.temporary !== '1') {
           winnersResult.classList.add('hidden');
           winnersResult.textContent = '';
@@ -4228,9 +4700,10 @@ Storm Bowling Club 謹啟`;
         drawBtn.disabled = !canDraw;
         drawBtn.classList.toggle('opacity-40', !canDraw);
         drawBtn.innerHTML = correct.length > 2
-          ? '<i class="fa-solid fa-dharmachakra mr-1.5"></i>用輪盤抽 2 位幸運兒'
-          : '<i class="fa-solid fa-circle-check mr-1.5"></i>確認幸運兒';
+          ? `<i class="fa-solid fa-dharmachakra mr-1.5"></i>用輪盤抽 2 位 ${fmtMoney(seasonSettings.guessWinnerPrize)} 幸運兒`
+          : `<i class="fa-solid fa-circle-check mr-1.5"></i>確認 ${fmtMoney(seasonSettings.guessWinnerPrize)} 幸運兒`;
       }
+      updateGuessPrizeNotes();
     }
 
     // ---------- Admin bulk-assign guessing picks (v4) ----------
@@ -4297,7 +4770,7 @@ Storm Bowling Club 謹啟`;
         const badge = isFinalist
           ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-bold">決賽球手，不能競猜</span>'
           : current
-            ? `<span class="px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/35 text-purple-200 text-[11px] font-bold">目前揀：${escapeHTML(current.pickName)}</span>`
+            ? `<span class="px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/35 text-purple-200 text-[11px] font-bold">目前揀選：${escapeHTML(current.pickName)}</span>`
             : '<span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-400 text-[11px] font-bold">未揀</span>';
         return `<label data-bulk-row data-search="${escapeHTML((m.id + ' ' + m.name).toLowerCase())}"
             class="flex items-center gap-3 p-2.5 rounded-xl border transition ${isFinalist ? 'bg-slate-900/50 border-slate-800 opacity-60 cursor-not-allowed' : 'bg-slate-900/90 border-slate-800 hover:border-purple-500/50 cursor-pointer'}">
@@ -4354,6 +4827,7 @@ Storm Bowling Club 謹啟`;
         const json = await guessApi(guessAdminPayload(action, extra));
         adminGuessGame = json.game;
         renderGuessAdminPanel(true);
+        renderPrizeDetail();
         setGuessAdminMessage(json.message || successFallback || '', false);
         showToast(json.message || successFallback || '操作完成', 'success');
         return json;
@@ -4366,25 +4840,33 @@ Storm Bowling Club 謹啟`;
 
     function saveGuessSetup() {
       const finalists = [1, 2, 3, 4].map(i => document.getElementById(`guess-finalist-${i}`).value).filter(Boolean);
-      const targetRank = Number(document.getElementById('guess-target-rank').value || 0);
-      if (!targetRank) {
-        showToast('請先用輪盤抽選競猜名次，抽中後才可以儲存設定', 'error');
-        document.getElementById('guess-rank-wheel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
-      }
       if (finalists.length !== 4 || new Set(finalists).size !== 4) {
         showToast('請揀選 4 位不同的決賽球手', 'error');
         return;
       }
+      if (guessModeChoice === 'rank' && !guessDrawnRank) {
+        showToast('請先用輪盤抽選競猜名次，抽中後才可以儲存設定', 'error');
+        document.getElementById('guess-rank-wheel-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      const modeText = guessModeChoice === 'rank' ? `輪盤抽名次（競猜第${guessDrawnRank}名）` : '揀冠軍';
       openConfirm(
         '儲存競猜設定',
-        `確定以所揀 4 位決賽球手及競猜${guessRankLabel(targetRank)}開始新一局？上一局所有競猜選擇將會清除。`,
-        () => runGuessAdminAction('guess_admin_setup', { finalists: finalists, targetRank: targetRank }, '競猜設定已儲存')
+        `確定以所揀 4 位決賽球手開始新一局競猜（${modeText}）？上一局所有競猜選擇將會清除。`,
+        () => runGuessAdminAction('guess_admin_setup',
+          { finalists: finalists, mode: guessModeChoice, targetRank: guessModeChoice === 'rank' ? guessDrawnRank : null },
+          '競猜設定已儲存')
       );
     }
 
     function openGuessGame() {
-      openConfirm('開啟競猜', '確定開啟競猜？球員登入後即可揀選，4 位決賽球手本人不能參與。', () =>
+      const game = adminGuessGame;
+      if (game && guessModeOf(game) === 'rank' && !game.targetRank) {
+        showToast('尚未抽選競猜名次，請先用輪盤抽選名次並儲存設定，才可開啟競猜', 'error');
+        document.getElementById('guess-rank-wheel-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      openConfirm('開啟競猜', `確定開啟競猜（${guessModeOf(game) === 'rank' ? `估邊位得第${game.targetRank}名` : '估邊位奪冠'}）？非決賽球員登入後即可揀選，4 位決賽球手本人不能參與。`, () =>
         runGuessAdminAction('guess_admin_open', {}, '競猜已經開啟'));
     }
 
@@ -4394,52 +4876,35 @@ Storm Bowling Club 謹啟`;
     }
 
     function resetGuessGame() {
-      openConfirm('重設競猜遊戲', '確定清除今次競猜設定、所有球員選擇及幸運兒紀錄？', () =>
-        runGuessAdminAction('guess_admin_reset', {}, '競猜遊戲已重設'));
+      openConfirm('重設競猜遊戲', '確定清除今次競猜設定、所有球員選擇及幸運兒紀錄？', async () => {
+        const json = await runGuessAdminAction('guess_admin_reset', {}, '競猜遊戲已重設');
+        if (json) { guessModeChoice = 'champion'; guessDrawnRank = null; renderGuessModeUI(); }
+      });
     }
 
     function submitGuessResult() {
+      const targetLabel = guessTargetLabel(adminGuessGame);
       const resultFinalistId = document.getElementById('guess-result-finalist').value;
       if (!resultFinalistId) {
-        showToast('請揀選實際取得競猜名次的球手', 'error');
+        showToast(`請揀選${targetLabel}球手`, 'error');
         return;
       }
       const member = db.members.find(m => m.id === resultFinalistId);
       openConfirm(
-        '公布實際名次',
-        `確定公布「${member ? member.name : resultFinalistId}」為實際${adminGuessGame ? guessRankLabel(adminGuessGame.targetRank) : '指定名次'}？`,
-        () => runGuessAdminAction('guess_admin_result', { resultFinalistId: resultFinalistId }, '實際名次已公布')
+        `公布${targetLabel}`,
+        `確定公布「${member ? member.name : resultFinalistId}」為${targetLabel}？揀中${targetLabel}者抽最多 2 位得 ${fmtMoney(seasonSettings.guessWinnerPrize)}，其餘揀中者得 ${fmtMoney(seasonSettings.guessCorrectPrize)}；獎金不會自動入帳。`,
+        () => runGuessAdminAction('guess_admin_result', { resultFinalistId: resultFinalistId }, `${targetLabel}已公布`)
       );
-    }
-
-    async function spinRankWheel() {
-      const banner = document.getElementById('guess-rank-result');
-      const spinBtn = document.getElementById('guess-spin-rank-btn');
-      if (spinBtn) spinBtn.disabled = true;
-      try {
-        const winner = await spinWheel('guess-rank-wheel', [1, 2, 3, 4].map(rank => ({ id: rank, label: GUESS_RANK_LABELS[rank], weight: 1 })), 4800);
-        const rankSelect = document.getElementById('guess-target-rank');
-        rankSelect.value = String(winner.id);
-        rankSelect.disabled = false;
-        if (banner) {
-          banner.classList.remove('hidden');
-          banner.textContent = `輪盤抽中：競猜${winner.label}，已設定為今次競猜名次`;
-        }
-        showToast(`輪盤抽中競猜${winner.label}`, 'success');
-      } catch (err) {
-        showToast(err.message || '未能轉動輪盤', 'error');
-      } finally {
-        if (spinBtn) spinBtn.disabled = false;
-      }
     }
 
     async function drawGuessWinners() {
       if (!adminGuessGame || adminGuessGame.status !== 'result') return;
-      const correct = Array.isArray(adminGuessGame.correctGuessers) ? adminGuessGame.correctGuessers.slice() : [];
+      const correct = (Array.isArray(adminGuessGame.correctGuessers) ? adminGuessGame.correctGuessers : [])
+        .map(p => ({ id: p.id || p.memberId, name: p.name || p.memberName }));
       const banner = document.getElementById('guess-winners-result');
       const drawBtn = document.getElementById('guess-draw-winners-btn');
       if (correct.length <= 2) {
-        await runGuessAdminAction('guess_admin_winners', { winners: correct.map(p => p.id) }, '幸運兒已記錄');
+        await runGuessAdminAction('guess_admin_winners', { winnerIds: correct.map(p => p.id) }, '$50 幸運兒已記錄');
         return;
       }
       if (drawBtn) drawBtn.disabled = true;
@@ -4454,13 +4919,13 @@ Storm Bowling Club 謹啟`;
             banner.dataset.temporary = '1';
             banner.classList.remove('hidden');
             banner.textContent = round === 1
-              ? `第一位幸運兒：${winner.label}，即將抽第二位...`
-              : `幸運兒：${winners.map(w => w.name).join('、')}`;
+              ? `第一位 ${fmtMoney(seasonSettings.guessWinnerPrize)} 幸運兒：${winner.label}，即將抽第二位...`
+              : `${fmtMoney(seasonSettings.guessWinnerPrize)} 幸運兒：${winners.map(w => w.name).join('、')}；其餘揀中${guessTargetLabel(adminGuessGame)}者得 ${fmtMoney(seasonSettings.guessCorrectPrize)}`;
           }
-          showToast(`第${round === 1 ? '一' : '二'}位幸運兒：${winner.label}`, 'success');
+          showToast(`第${round === 1 ? '一' : '二'}位 $50 幸運兒：${winner.label}`, 'success');
           if (round === 1) await new Promise(resolve => setTimeout(resolve, 900));
         }
-        const json = await runGuessAdminAction('guess_admin_winners', { winners: winners.map(w => w.id) }, '幸運兒已記錄');
+        const json = await runGuessAdminAction('guess_admin_winners', { winnerIds: winners.map(w => w.id) }, '$50 幸運兒已記錄');
         if (banner) delete banner.dataset.temporary;
         if (!json && banner) banner.textContent = `已抽出幸運兒：${winners.map(w => w.name).join('、')}，但記錄失敗，請重新整理後再試。`;
       } catch (err) {
@@ -4637,15 +5102,16 @@ Storm Bowling Club 謹啟`;
       pullFromGoogleSheet(false);
     }
   
-    // ==================== 比賽記分：滾動平均分／讓分 + 當日比賽（v6）====================
-    // 滾動平均分：起始平均分當 20 局，累計 = 起始平均分 x 20 + 已結算比賽瓶數，
+    // ==================== 比賽記分：滾動平均分／讓分 + 當日比賽（v7）====================
+    // 滾動平均分：累計 = 起始平均分 x 起始局數 + 已結算比賽瓶數，
     // 目前平均分 = 累計總瓶數 / 累計局數（精確值計讓分，顯示小數後一位）。
+    // 之後每週結算自動加瓶數同局數。起始局數未提供時預設 20 局。
     const SCORE_BASE_GAMES = 20;
-    let scoreRecords = {}; // memberId -> {baseAverage, average, totalPins, totalGames, matchPins, matchGames, age15, age55, female, extra, handicap}
+    let scoreRecords = {}; // memberId -> {startAverage, startGames, baseAverage, average, cumulativePins, cumulativeGames, matchPins, matchGames, age15, age55, female, extra, handicap}
     let scoreDataLoaded = false;
     let scoreDataLoading = false;
     let matchList = [];
-    let matchState = { date: '', gameCount: 5, selected: new Set(), scores: {}, snapshots: {}, finalised: false, loadedScores: {} };
+    let matchState = { date: '', gameCount: 5, selected: new Set(), scores: {}, cleanGames: {}, snapshots: {}, finalised: false, loadedScores: {} };
     let finalisePreview = null;
 
     function calcHandicap(average, age15, age55, female) {
@@ -4663,19 +5129,36 @@ Storm Bowling Club 謹啟`;
       return avg < 200 ? 8 : 5;
     }
 
-    // 由起始平均分（x20）+ 已結算比賽推導目前平均分；未設定起始平均分回傳 null
+    function startAverageOf(rec) {
+      if (!rec) return null;
+      const v = rec.startAverage !== undefined && rec.startAverage !== '' && rec.startAverage !== null
+        ? rec.startAverage : rec.baseAverage;
+      if (v === '' || v === null || v === undefined || isNaN(Number(v))) return null;
+      return Number(v);
+    }
+
+    function startGamesOf(rec) {
+      if (!rec || rec.startGames === '' || rec.startGames === null || rec.startGames === undefined ||
+          isNaN(Number(rec.startGames)) || Number(rec.startGames) < 0) return SCORE_BASE_GAMES;
+      return Number(rec.startGames);
+    }
+
+    // 由起始平均分（x 起始局數）+ 已結算比賽推導目前平均分；未設定起始平均分回傳 null
     function currentAverageOf(rec) {
-      if (!rec || rec.baseAverage === '' || rec.baseAverage === null || rec.baseAverage === undefined || isNaN(Number(rec.baseAverage))) return null;
-      const totalPins = Number(rec.baseAverage) * SCORE_BASE_GAMES + Number(rec.matchPins || 0);
-      const totalGames = SCORE_BASE_GAMES + Number(rec.matchGames || 0);
-      return totalPins / totalGames;
+      const startAverage = startAverageOf(rec);
+      if (startAverage === null) return null;
+      const startGames = startGamesOf(rec);
+      const totalPins = startAverage * startGames + Number(rec.matchPins || 0);
+      const totalGames = startGames + Number(rec.matchGames || 0);
+      return totalGames > 0 ? totalPins / totalGames : startAverage;
     }
 
     function cumulativeOf(rec) {
-      const hasBase = rec && rec.baseAverage !== '' && rec.baseAverage !== null && rec.baseAverage !== undefined && !isNaN(Number(rec.baseAverage));
+      const startAverage = startAverageOf(rec);
+      const startGames = startGamesOf(rec);
       return {
-        totalPins: (hasBase ? Number(rec.baseAverage) * SCORE_BASE_GAMES : 0) + Number((rec && rec.matchPins) || 0),
-        totalGames: (hasBase ? SCORE_BASE_GAMES : 0) + Number((rec && rec.matchGames) || 0)
+        totalPins: (startAverage !== null ? startAverage * startGames : 0) + Number((rec && rec.matchPins) || 0),
+        totalGames: (startAverage !== null ? startGames : 0) + Number((rec && rec.matchGames) || 0)
       };
     }
 
@@ -4686,7 +5169,7 @@ Storm Bowling Club 謹啟`;
 
     function getScoreRecord(memberId) {
       if (!scoreRecords[memberId]) {
-        scoreRecords[memberId] = { baseAverage: '', average: '', totalPins: 0, totalGames: 0, matchPins: 0, matchGames: 0, age15: false, age55: false, female: false, extra: null, handicap: null };
+        scoreRecords[memberId] = { startAverage: '', startGames: SCORE_BASE_GAMES, baseAverage: '', average: '', cumulativePins: 0, cumulativeGames: 0, totalPins: 0, totalGames: 0, matchPins: 0, matchGames: 0, age15: false, age55: false, female: false, extra: null, handicap: null };
       }
       return scoreRecords[memberId];
     }
@@ -4717,13 +5200,19 @@ Storm Bowling Club 謹啟`;
       try {
         const json = await guessApi(guessAdminPayload('score_admin_get'));
         applyScoreRecords(json.records || []);
-        matchList = json.matches || [];
+        if (Array.isArray(json.matchesData)) matchesData = json.matchesData;
+        matchList = json.matches || matchesData.map(m => ({
+          date: m.date, gameCount: m.gameCount, finalised: !!m.finalised,
+          playerCount: Array.isArray(m.players) ? m.players.length : 0
+        }));
         scoreDataLoaded = true;
         renderAverageTable();
         renderMatchPlayerPicker();
         renderMatchTable();
         renderMatchHistoryOptions();
         renderMatchFinaliseState();
+        renderPrizeDetail();
+        renderSeasonRankAdmin();
         setScoreMessage('average-message', '', false);
         setScoreMessage('matchday-message', '', false);
         if (notify) showToast('比賽記分資料已更新', 'success');
@@ -4739,17 +5228,41 @@ Storm Bowling Club 謹啟`;
     function applyScoreRecords(records) {
       scoreRecords = {};
       (records || []).forEach(rec => {
-        const base = (rec.baseAverage !== undefined ? rec.baseAverage : rec.average);
+        const startAverageRaw = rec.startAverage !== undefined ? rec.startAverage
+          : (rec.baseAverage !== undefined ? rec.baseAverage : rec.average);
+        const startAverage = (startAverageRaw === '' || startAverageRaw === null || startAverageRaw === undefined)
+          ? '' : Number(startAverageRaw);
+        const startGames = (rec.startGames === '' || rec.startGames === null || rec.startGames === undefined || isNaN(Number(rec.startGames)))
+          ? SCORE_BASE_GAMES : Number(rec.startGames);
+        const cumulativePins = rec.cumulativePins !== undefined ? Number(rec.cumulativePins || 0)
+          : (rec.totalPins !== undefined ? Number(rec.totalPins || 0) : null);
+        const cumulativeGames = rec.cumulativeGames !== undefined ? Number(rec.cumulativeGames || 0)
+          : (rec.totalGames !== undefined ? Number(rec.totalGames || 0) : null);
+        // 已結算比賽瓶數／局數：優先用後台 matchPins，否則由累計減起始部分推導
+        const matchPins = rec.matchPins !== undefined && rec.matchPins !== null && rec.matchPins !== ''
+          ? Number(rec.matchPins || 0)
+          : (cumulativePins !== null && startAverage !== '' ? cumulativePins - startAverage * startGames : 0);
+        const matchGames = rec.matchGames !== undefined && rec.matchGames !== null && rec.matchGames !== ''
+          ? Number(rec.matchGames || 0)
+          : (cumulativeGames !== null && startAverage !== '' ? cumulativeGames - startGames : 0);
+        const flags = (rec.flags && typeof rec.flags === 'object' && !Array.isArray(rec.flags)) ? rec.flags : {};
+        const flagOf = name => rec[name] !== undefined ? !!rec[name] : !!flags[name];
         scoreRecords[rec.memberId] = {
-          baseAverage: (base === '' || base === null || base === undefined) ? '' : Number(base),
-          average: (rec.average === '' || rec.average === null || rec.average === undefined) ? '' : Number(rec.average),
-          totalPins: Number(rec.totalPins || 0),
-          totalGames: Number(rec.totalGames || 0),
-          matchPins: Number(rec.matchPins || 0),
-          matchGames: Number(rec.matchGames || 0),
-          age15: !!rec.age15,
-          age55: !!rec.age55,
-          female: !!rec.female,
+          startAverage: startAverage,
+          startGames: startGames,
+          baseAverage: startAverage,
+          average: (rec.currentAverage !== undefined && rec.currentAverage !== '' && rec.currentAverage !== null)
+            ? Number(rec.currentAverage)
+            : ((rec.average === '' || rec.average === null || rec.average === undefined) ? '' : Number(rec.average)),
+          cumulativePins: cumulativePins === null ? 0 : cumulativePins,
+          cumulativeGames: cumulativeGames === null ? 0 : cumulativeGames,
+          totalPins: cumulativePins === null ? 0 : cumulativePins,
+          totalGames: cumulativeGames === null ? 0 : cumulativeGames,
+          matchPins: matchPins,
+          matchGames: matchGames,
+          age15: flagOf('age15'),
+          age55: flagOf('age55'),
+          female: flagOf('female'),
           extra: (rec.extra === '' || rec.extra === null || rec.extra === undefined) ? null : Number(rec.extra),
           handicap: (rec.handicap === '' || rec.handicap === null || rec.handicap === undefined) ? null : Number(rec.handicap)
         };
@@ -4764,7 +5277,7 @@ Storm Bowling Club 謹啟`;
       const members = [...db.members].sort((a, b) => a.id.localeCompare(b.id))
         .filter(m => !filter || m.name.toLowerCase().includes(filter) || m.id.toLowerCase().includes(filter));
       if (members.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-6 px-3 text-center text-slate-500 text-sm">找不到會員</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" class="py-6 px-3 text-center text-slate-500 text-sm">找不到會員</td></tr>`;
         return;
       }
       tbody.innerHTML = members.map(m => {
@@ -4782,9 +5295,14 @@ Storm Bowling Club 謹啟`;
             <span id="avg-missing-${m.id}" class="${missing ? '' : 'hidden '}ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">未設定起始平均分</span>
           </td>
           <td class="py-2.5 px-3">
-            <input type="number" min="0" max="300" step="1" inputmode="numeric" value="${missing ? '' : rec.baseAverage}"
+            <input type="number" min="0" max="300" step="any" inputmode="decimal" value="${missing ? '' : startAverageOf(rec)}"
               placeholder="未設定" oninput="onAverageInput('${m.id}', this.value)"
               class="w-24 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 focus:border-amber-500 text-white text-sm font-bold outline-none" />
+          </td>
+          <td class="py-2.5 px-3">
+            <input type="number" min="0" step="1" inputmode="numeric" value="${startGamesOf(rec)}"
+              placeholder="20" oninput="onStartGamesInput('${m.id}', this.value)"
+              class="w-20 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 focus:border-amber-500 text-white text-sm font-bold outline-none" />
           </td>
           <td class="py-2.5 px-3 text-center text-slate-200 font-bold" id="avg-games-${m.id}">${missing ? '—' : cum.totalGames}</td>
           <td class="py-2.5 px-3 text-center text-slate-200 font-bold" id="avg-pins-${m.id}">${missing ? '—' : cum.totalPins}</td>
@@ -4822,10 +5340,12 @@ Storm Bowling Club 謹啟`;
       set(`avg-extra-${memberId}`, extra === null ? '—' : (extra > 0 ? '+' + extra : '0'));
       set(`avg-current-${memberId}`, fmtAvg(avg));
       set(`avg-games-${memberId}`, avg === null ? '—' : cum.totalGames);
-      set(`avg-pins-${memberId}`, avg === null ? '—' : cum.totalPins);
+      set(`avg-pins-${memberId}`, avg === null ? '—' : Math.round(cum.totalPins * 10) / 10);
       const mEl = document.getElementById(`avg-missing-${memberId}`);
       if (mEl) mEl.classList.toggle('hidden', avg !== null);
       rec.average = avg === null ? '' : avg;
+      rec.cumulativePins = cum.totalPins;
+      rec.cumulativeGames = cum.totalGames;
       rec.totalPins = cum.totalPins;
       rec.totalGames = cum.totalGames;
       rec.handicap = handicap;
@@ -4834,7 +5354,14 @@ Storm Bowling Club 謹啟`;
 
     function onAverageInput(memberId, value) {
       const rec = getScoreRecord(memberId);
-      rec.baseAverage = value === '' ? '' : Number(value);
+      rec.startAverage = value === '' ? '' : Number(value);
+      rec.baseAverage = rec.startAverage;
+      refreshAverageRow(memberId);
+    }
+
+    function onStartGamesInput(memberId, value) {
+      const rec = getScoreRecord(memberId);
+      rec.startGames = value === '' ? '' : Math.max(0, Number(value) || 0);
       refreshAverageRow(memberId);
     }
 
@@ -4847,14 +5374,23 @@ Storm Bowling Club 謹啟`;
     async function saveAverageRecords() {
       const records = db.members.map(m => {
         const rec = getScoreRecord(m.id);
-        return { memberId: m.id, baseAverage: rec.baseAverage, age15: !!rec.age15, age55: !!rec.age55, female: !!rec.female };
+        return {
+          memberId: m.id,
+          startAverage: startAverageOf(rec) === null ? '' : startAverageOf(rec),
+          startGames: startGamesOf(rec),
+          baseAverage: startAverageOf(rec) === null ? '' : startAverageOf(rec),
+          age15: !!rec.age15, age55: !!rec.age55, female: !!rec.female,
+          flags: { age15: !!rec.age15, age55: !!rec.age55, female: !!rec.female }
+        };
       });
       try {
         const json = await guessApi(guessAdminPayload('score_admin_save_averages', { records: records }));
         applyScoreRecords(json.records || []);
+        if (Array.isArray(json.matchesData)) matchesData = json.matchesData;
         renderAverageTable();
         renderMatchPlayerPicker();
-        showToast(json.message || '起始平均分及讓分已儲存', 'success');
+        renderSeasonRankAdmin();
+        showToast(json.message || '起始平均分、起始局數及讓分已儲存', 'success');
       } catch (err) {
         setScoreMessage('average-message', err.message || '儲存起始平均分失敗', true);
         showToast(err.message || '儲存起始平均分失敗', 'error');
@@ -4865,6 +5401,7 @@ Storm Bowling Club 謹啟`;
       try {
         const json = await guessApi(guessAdminPayload('score_admin_import_seed'));
         applyScoreRecords(json.records || []);
+        if (Array.isArray(json.matchesData)) matchesData = json.matchesData;
         matchList = json.matches || matchList;
         renderAverageTable();
         renderMatchPlayerPicker();
@@ -4888,7 +5425,14 @@ Storm Bowling Club 謹啟`;
       const saved = matchList.find(m => m.date === matchState.date);
       matchState.finalised = !!(saved && saved.finalised);
       matchState.loadedScores = {};
+      finalsEdit = null;
+      prizeDetailDate = matchState.date;
+      prizeExcluded = new Set();
+      const pdDate = document.getElementById('prizedetail-date');
+      if (pdDate) pdDate.value = prizeDetailDate;
       renderMatchFinaliseState();
+      renderFinalsPanel();
+      renderPrizeDetail();
     }
 
     function changeMatchGameCount(delta) {
@@ -4931,6 +5475,7 @@ Storm Bowling Club 謹啟`;
       }).join('') || '<p class="text-sm text-slate-500">找不到會員</p>';
       const countEl = document.getElementById('match-selected-count');
       if (countEl) countEl.textContent = matchState.selected.size;
+      renderPrizePoolCard();
     }
 
     function toggleMatchPlayer(memberId, checked) {
@@ -4948,6 +5493,7 @@ Storm Bowling Club 謹啟`;
     function clearMatchPlayers() {
       matchState.selected.clear();
       matchState.scores = {};
+      matchState.cleanGames = {};
       matchState.snapshots = {};
       renderMatchPlayerPicker();
       renderMatchTable();
@@ -4984,6 +5530,7 @@ Storm Bowling Club 謹啟`;
           ${gameHeaders}
           <th class="py-3 px-2 font-bold text-center whitespace-nowrap">總分</th>
           <th class="py-3 px-2 font-bold text-center whitespace-nowrap">連讓分總分</th>
+          <th class="py-3 px-2 font-bold text-center whitespace-nowrap">Clean Game</th>
           <th class="py-3 px-2 font-bold text-center whitespace-nowrap">當日平均</th>
           <th class="py-3 px-2 font-bold text-center whitespace-nowrap">排名</th>
         </tr>`;
@@ -4992,7 +5539,10 @@ Storm Bowling Club 謹啟`;
         .filter(Boolean)
         .sort((a, b) => a.id.localeCompare(b.id));
       if (selected.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${matchState.gameCount + 5}" class="py-8 px-3 text-center text-slate-500 text-sm">請先喺上方剔選當日參賽球員</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${matchState.gameCount + 6}" class="py-8 px-3 text-center text-slate-500 text-sm">請先喺上方剔選當日參賽球員</td></tr>`;
+        renderPrizePoolCard();
+        renderJackpotRankings();
+        renderFinalsPanel();
         return;
       }
       tbody.innerHTML = selected.map(m => {
@@ -5011,20 +5561,34 @@ Storm Bowling Club 謹啟`;
           </td>`;
         }).join('');
         const totals = matchRowTotals(m.id);
+        const cleanVal = (matchState.cleanGames || {})[m.id];
+        const cleanCount = Math.max(0, Number(cleanVal) || 0);
+        const playerForBadge = { memberId: m.id, memberName: m.name, average: snap.average, handicap: snap.handicap, scores: scores };
         return `
         <tr class="hover:bg-slate-900/60">
           <td class="py-2.5 px-3 sticky left-0 bg-slate-900/95 z-10">
             <span class="font-bold text-white whitespace-nowrap">${escapeHTML(m.name)}</span>
             <span class="block text-xs text-slate-400 whitespace-nowrap">${snap.missingAverage ? '<span class="text-rose-300 font-bold">未設定起始平均分</span> · 讓分 0' : `平均 ${fmtAvg(snap.average)} · 讓分 ${snap.handicap}`}</span>
+            <span id="match-high-${m.id}" class="block">${highGameBadgeHTML(playerForBadge)}</span>
           </td>
           ${cells}
           <td id="match-total-${m.id}" class="py-2.5 px-2 text-center font-extrabold text-white">${totals.entered ? totals.scratch : '—'}</td>
           <td id="match-totalh-${m.id}" class="py-2.5 px-2 text-center font-black text-amber-300">${totals.entered ? totals.withHandicap : '—'}</td>
+          <td class="py-2 px-2 text-center">
+            <input type="number" min="0" max="${matchState.gameCount}" step="1" inputmode="numeric"
+              value="${cleanVal === '' || cleanVal === null || cleanVal === undefined ? '' : cleanVal}" placeholder="0"
+              oninput="onCleanInput('${m.id}', this.value)"
+              class="w-16 px-2 py-2.5 rounded-lg bg-slate-900 border border-slate-700 focus:border-emerald-500 text-white text-base font-extrabold text-center outline-none" />
+            <div id="match-clean-prize-${m.id}" class="text-xs font-bold text-emerald-300 mt-1">${cleanCount ? fmtMoney(cleanPrize(cleanCount, seasonSettings)) + (cleanCount >= seasonSettings.cleanDoubleAt ? '（雙倍）' : '') : '—'}</div>
+          </td>
           <td id="match-avg-${m.id}" class="py-2.5 px-2 text-center font-bold text-slate-200">${totals.average === null ? '—' : totals.average}</td>
           <td id="match-rank-${m.id}" class="py-2.5 px-2 text-center font-black text-purple-300">—</td>
         </tr>`;
       }).join('');
       updateMatchRanks();
+      renderPrizePoolCard();
+      renderJackpotRankings();
+      renderFinalsPanel();
     }
 
     function onMatchScoreInput(memberId, gameIndex, value) {
@@ -5041,6 +5605,10 @@ Storm Bowling Club 謹啟`;
       if (totalHEl) totalHEl.textContent = totals.entered ? totals.withHandicap : '—';
       if (avgEl) avgEl.textContent = totals.average === null ? '—' : totals.average;
       updateMatchRanks();
+      refreshHighGameBadge(memberId);
+      renderJackpotRankings();
+      renderFinalsPanel();
+      renderPrizeDetail();
     }
 
     function updateMatchRanks() {
@@ -5090,7 +5658,12 @@ Storm Bowling Club 謹啟`;
           const v = (matchState.scores[id] || [])[g];
           scores.push(v === '' || v === null || v === undefined ? '' : Number(v));
         }
-        return { memberId: id, average: snap.average, handicap: snap.handicap, scores: scores };
+        const member = db.members.find(m => m.id === id);
+        return {
+          memberId: id, memberName: member ? member.name : id,
+          average: snap.average, handicap: snap.handicap, scores: scores,
+          cleanGames: Math.max(0, Number((matchState.cleanGames || {})[id]) || 0)
+        };
       });
     }
 
@@ -5104,18 +5677,33 @@ Storm Bowling Club 謹啟`;
         players: buildMatchPlayersPayload()
       }, extra || {});
       const json = await guessApi(guessAdminPayload('score_admin_save_match', payload));
+      if (Array.isArray(json.matchesData)) matchesData = json.matchesData;
       if (json.matches) matchList = json.matches;
+      else if (Array.isArray(json.matchesData)) {
+        matchList = json.matchesData.map(m => ({
+          date: m.date, gameCount: m.gameCount, finalised: !!m.finalised,
+          playerCount: Array.isArray(m.players) ? m.players.length : 0
+        }));
+      }
       if (json.records) applyScoreRecords(json.records);
       if (json.match) {
         matchState.finalised = !!json.match.finalised;
         matchState.loadedScores = {};
-        (json.match.players || []).forEach(p => { matchState.loadedScores[p.memberId] = Array.isArray(p.scores) ? [...p.scores] : []; });
+        (json.match.players || []).forEach(p => {
+          matchState.loadedScores[p.memberId] = Array.isArray(p.scores) ? [...p.scores] : [];
+          if (p.cleanGames !== undefined) {
+            if (!matchState.cleanGames) matchState.cleanGames = {};
+            matchState.cleanGames[p.memberId] = Math.max(0, Number(p.cleanGames) || 0);
+          }
+        });
       }
       renderMatchHistoryOptions();
       renderMatchFinaliseState();
       renderAverageTable();
       renderMatchPlayerPicker();
       renderMatchTable();
+      renderPrizeDetail();
+      renderSeasonRankAdmin();
       return json;
     }
 
@@ -5129,7 +5717,7 @@ Storm Bowling Club 謹啟`;
       }
     }
 
-    // 結算前後預覽：before = 起始x20 + 其他已結算比賽（不含今場舊版本），after = before + 今場入分
+    // 結算前後預覽：before = 起始平均 x 起始局數 + 其他已結算比賽（不含今場舊版本），after = before + 今場入分
     function buildFinalisePreview() {
       const rows = [];
       const incomplete = [];
@@ -5143,9 +5731,11 @@ Storm Bowling Club 謹啟`;
         oldScores.forEach(v => {
           if (v !== '' && v !== null && v !== undefined && !isNaN(Number(v))) { oldPins += Number(v); oldGames++; }
         });
-        const hasBase = rec.baseAverage !== '' && rec.baseAverage !== null && rec.baseAverage !== undefined && !isNaN(Number(rec.baseAverage));
-        const beforePins = (hasBase ? Number(rec.baseAverage) * SCORE_BASE_GAMES : 0) + Number(rec.matchPins || 0) - oldPins;
-        const beforeGames = (hasBase ? SCORE_BASE_GAMES : 0) + Number(rec.matchGames || 0) - oldGames;
+        const startAverage = startAverageOf(rec);
+        const hasBase = startAverage !== null;
+        const startGames = startGamesOf(rec);
+        const beforePins = (hasBase ? startAverage * startGames : 0) + Number(rec.matchPins || 0) - oldPins;
+        const beforeGames = (hasBase ? startGames : 0) + Number(rec.matchGames || 0) - oldGames;
         const beforeAvg = hasBase && beforeGames > 0 ? beforePins / beforeGames : null;
         const afterPins = beforePins + totals.scratch;
         const afterGames = beforeGames + totals.entered;
@@ -5244,6 +5834,7 @@ Storm Bowling Club 謹啟`;
         matchState.gameCount = Math.max(1, Math.min(10, Number(match.gameCount || 5)));
         matchState.selected = new Set();
         matchState.scores = {};
+        matchState.cleanGames = {};
         matchState.snapshots = {};
         matchState.loadedScores = {};
         matchState.finalised = !!match.finalised;
@@ -5251,6 +5842,7 @@ Storm Bowling Club 謹啟`;
           if (!db.members.some(m => m.id === p.memberId)) return;
           matchState.selected.add(p.memberId);
           matchState.scores[p.memberId] = Array.isArray(p.scores) ? [...p.scores] : [];
+          matchState.cleanGames[p.memberId] = Math.max(0, Number(p.cleanGames) || 0);
           matchState.loadedScores[p.memberId] = Array.isArray(p.scores) ? [...p.scores] : [];
           matchState.snapshots[p.memberId] = {
             average: p.average,
@@ -5262,15 +5854,1737 @@ Storm Bowling Club 謹啟`;
         if (dateInput) dateInput.value = matchState.date;
         const countEl = document.getElementById('match-game-count');
         if (countEl) countEl.textContent = `${matchState.gameCount} 局`;
+        finalsEdit = null;
+        prizeDetailDate = matchState.date;
+        prizeExcluded = new Set();
+        const pdDate = document.getElementById('prizedetail-date');
+        if (pdDate) pdDate.value = prizeDetailDate;
         renderMatchPlayerPicker();
         renderMatchTable();
         renderMatchFinaliseState();
+        renderPrizeDetail();
         showToast(`已載入 ${matchState.date} 比賽記分${matchState.finalised ? '（已結算）' : ''}，可修改後再儲存`, 'success');
       } catch (err) {
         setScoreMessage('matchday-message', err.message || '載入比賽記分失敗', true);
         showToast(err.message || '載入比賽記分失敗', 'error');
       }
     }
+
+    // ==================== 2027 賽季（v7）：獎池／決賽／獎金明細／會費／年終排名 ====================
+    // 純計算函數（calcPool / prizeTable / jackpotPrizes / cleanPrize / highGamePrize /
+    // finalsQualifiers / seasonStandings 等）不依賴 DOM，經 window.__stormV7 暴露供測試。
+    // 所有金額設定來自 season settings（後台 season_admin_get / season_member_get），
+    // 未載入前用以下預設值；所有計算即時跟 settings 走。
+    const SEASON_DEFAULT_SETTINGS = {
+      poolBase: 3000,
+      poolThreshold: 22,
+      poolPerPlayer: 150,
+      jackpotPercents: [6, 4, 2.5, 1.5, 1, 1],
+      finalsPercents: [8, 5, 4, 3],
+      cleanPerGame: 20,
+      cleanDoubleAt: 3,
+      highGameTiers: [
+        { minScore: 258, amount: 50, maxAverage: 199 },
+        { minScore: 279, amount: 100 },
+        { minScore: 289, amount: 200 },
+        { minScore: 300, amount: 300 }
+      ],
+      membershipFee: 250,
+      guessWinnerPrize: 50,
+      guessCorrectPrize: 20
+    };
+
+    let seasonSettings = normalizeSettings(null);
+    let seasonMembership = [];        // 會費編輯中資料 [{memberId,memberName,paid,paidDate,exempt,note}]
+    let finalsByDate = {};            // date -> {finalists,scores,handicaps,rollOff,championId,rankings}
+    let prizeConfirmations = [];      // [{date,confirmedAt,totalAmount,items,excluded}]
+    let matchesData = [];             // score_admin_get 的全部比賽 [{date,gameCount,finalised,players:[...]}]
+    let seasonAdminLoaded = false;
+    let seasonAdminLoading = false;
+    let memberSeason = null;          // season_member_get {settings,matchesData,finalsByDate}
+    let memberSeasonLoading = false;
+    let finalsEdit = null;            // 當日決賽編輯狀態 {date,finalists,scores,handicaps,rollOff,championId,source,dirty}
+    let prizeDetailDate = '';
+    let prizeExcluded = new Set();    // 獎金明細取消剔選（早走放棄）的 memberId
+    let rolloffGroup = [];            // roll-off modal 目前處理的同分組 memberId[]
+
+    function normalizeHighGameTiers(tiers) {
+      const list = Array.isArray(tiers) && tiers.length ? tiers : SEASON_DEFAULT_SETTINGS.highGameTiers;
+      return list.map(t => {
+        t = t || {};
+        const minScore = Number(t.minScore !== undefined ? t.minScore : (t.score !== undefined ? t.score : t.threshold));
+        const amount = Number(t.amount !== undefined ? t.amount : t.prize);
+        const maxAverage = (t.maxAverage === '' || t.maxAverage === null || t.maxAverage === undefined || isNaN(Number(t.maxAverage)))
+          ? null : Number(t.maxAverage);
+        return { minScore: isNaN(minScore) ? 0 : minScore, amount: isNaN(amount) ? 0 : amount, maxAverage: maxAverage };
+      }).filter(t => t.minScore > 0).sort((a, b) => a.minScore - b.minScore);
+    }
+
+    function normalizeSettings(raw) {
+      const s = (raw && typeof raw === 'object') ? raw : {};
+      const num = (v, dflt) => (v === '' || v === null || v === undefined || isNaN(Number(v))) ? dflt : Number(v);
+      const percents = (v, dflt) => Array.isArray(v) && v.length
+        ? dflt.map((d, i) => num(v[i], d)) : dflt.slice();
+      return {
+        poolBase: num(s.poolBase, SEASON_DEFAULT_SETTINGS.poolBase),
+        poolThreshold: num(s.poolThreshold, SEASON_DEFAULT_SETTINGS.poolThreshold),
+        poolPerPlayer: num(s.poolPerPlayer, SEASON_DEFAULT_SETTINGS.poolPerPlayer),
+        jackpotPercents: percents(s.jackpotPercents, SEASON_DEFAULT_SETTINGS.jackpotPercents),
+        finalsPercents: percents(s.finalsPercents, SEASON_DEFAULT_SETTINGS.finalsPercents),
+        cleanPerGame: num(s.cleanPerGame, SEASON_DEFAULT_SETTINGS.cleanPerGame),
+        // 後台欄位 cleanDoubleAt（預設 3）；同時容忍 cleanDoubleAt3 寫法
+        cleanDoubleAt: num(s.cleanDoubleAt !== undefined ? s.cleanDoubleAt : s.cleanDoubleAt3, SEASON_DEFAULT_SETTINGS.cleanDoubleAt),
+        highGameTiers: normalizeHighGameTiers(s.highGameTiers),
+        membershipFee: num(s.membershipFee, SEASON_DEFAULT_SETTINGS.membershipFee),
+        guessWinnerPrize: num(s.guessWinnerPrize, SEASON_DEFAULT_SETTINGS.guessWinnerPrize),
+        guessCorrectPrize: num(s.guessCorrectPrize, SEASON_DEFAULT_SETTINGS.guessCorrectPrize)
+      };
+    }
+
+    function settingsOrCurrent(settings) {
+      return settings ? normalizeSettings(settings) : seasonSettings;
+    }
+
+    function round2(n) { return Math.round(Number(n) * 100) / 100; }
+
+    // 向上取整至最接近 $5
+    function roundUpTo5(amount) {
+      return Math.ceil(Number(amount || 0) / 5) * 5;
+    }
+
+    function fmtMoney(amount) {
+      const n = round2(amount || 0);
+      const text = Number.isInteger(n) ? String(n) : String(n);
+      return '$' + text.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    function fmtPins(n) {
+      const v = round2(n || 0);
+      return Number.isInteger(v) ? String(v) : String(v);
+    }
+
+    // ---------- 純計算：獎池與獎金表 ----------
+    // calcPool(參賽人數, settings?) -> 獎池總額
+    function calcPool(participantCount, settings) {
+      const s = settingsOrCurrent(settings);
+      const n = Math.max(0, Number(participantCount) || 0);
+      return s.poolBase + Math.max(0, n - s.poolThreshold) * s.poolPerPlayer;
+    }
+
+    // prizeTable(參賽人數, settings?) -> {participantCount, pool, jackpot:[6], finals:[4]}
+    // 例：30 人 pool $4,200，jackpot 255/170/105/65/45/45，決賽 340/210/170/130；
+    //     22 人 pool $3,000，決賽 240/150/120/90（百分比向上取整至 $5）。
+    function prizeTable(participantCount, settings) {
+      const s = settingsOrCurrent(settings);
+      const pool = calcPool(participantCount, s);
+      return {
+        participantCount: Math.max(0, Number(participantCount) || 0),
+        pool: pool,
+        jackpot: s.jackpotPercents.map(p => roundUpTo5(pool * p / 100)),
+        finals: s.finalsPercents.map(p => roundUpTo5(pool * p / 100))
+      };
+    }
+
+    function enteredScoresOf(player) {
+      return (Array.isArray(player && player.scores) ? player.scores : [])
+        .filter(v => v !== '' && v !== null && v !== undefined && !isNaN(Number(v)))
+        .map(Number);
+    }
+
+    function playerIdOf(p) { return p ? (p.memberId !== undefined ? p.memberId : p.id) : ''; }
+    function playerNameOf(p) { return p ? (p.memberName !== undefined ? p.memberName : (p.name || '')) : ''; }
+
+    // jackpotPrizes(entries, amountsOrGameIndex, settings?)
+    // entries: [{memberId, memberName, score, handicap}]（單局）或
+    //          [{memberId, memberName, scores:[...], handicap}] + gameIndex（第幾局，0 起）
+    // amountsOrGameIndex 為陣列時直接當 Jackpot 1..6 名金額；為數字時以 entries 人數計獎池。
+    // 排名以連讓分計；同分平分所佔名次獎金總和；第 6 名之後獎金 $0。
+    // 回傳已入分者（排名順序）：[{memberId,memberName,rank,score,handicap,scoreWithHandicap,amount,tied,tieCount}]
+    function jackpotPrizes(entries, amountsOrGameIndex, settings) {
+      const list = Array.isArray(entries) ? entries : [];
+      let amounts;
+      let gameIndex = 0;
+      if (Array.isArray(amountsOrGameIndex)) {
+        amounts = amountsOrGameIndex;
+      } else {
+        gameIndex = Number(amountsOrGameIndex) || 0;
+        amounts = prizeTable(list.length, settings).jackpot;
+      }
+      const rows = list.map(p => {
+        let score = null;
+        if (Array.isArray(p.scores)) {
+          const v = p.scores[gameIndex];
+          if (v !== '' && v !== null && v !== undefined && !isNaN(Number(v))) score = Number(v);
+        } else if (p.score !== '' && p.score !== null && p.score !== undefined && !isNaN(Number(p.score))) {
+          score = Number(p.score);
+        }
+        const handicap = Number(p.handicap) || 0;
+        return {
+          memberId: playerIdOf(p), memberName: playerNameOf(p),
+          score: score, handicap: handicap,
+          scoreWithHandicap: score === null ? null : score + handicap
+        };
+      }).filter(r => r.score !== null)
+        .sort((a, b) => b.scoreWithHandicap - a.scoreWithHandicap || b.score - a.score || String(a.memberId).localeCompare(String(b.memberId)));
+      let i = 0;
+      while (i < rows.length) {
+        let j = i;
+        while (j + 1 < rows.length && rows[j + 1].scoreWithHandicap === rows[i].scoreWithHandicap) j++;
+        const tieCount = j - i + 1;
+        let placeSum = 0;
+        for (let place = i + 1; place <= j + 1; place++) {
+          if (place <= amounts.length) placeSum += Number(amounts[place - 1]) || 0;
+        }
+        const each = round2(placeSum / tieCount);
+        for (let k = i; k <= j; k++) {
+          rows[k].rank = i + 1;
+          rows[k].amount = each;
+          rows[k].tied = tieCount > 1;
+          rows[k].tieCount = tieCount;
+        }
+        i = j + 1;
+      }
+      return rows;
+    }
+
+    // cleanPrize(Clean Game 局數, settings?) -> 金額（達 cleanDoubleAt 局起總額雙倍）
+    function cleanPrize(cleanCount, settings) {
+      const s = settingsOrCurrent(settings);
+      const n = Math.max(0, Number(cleanCount) || 0);
+      if (!n) return 0;
+      const base = n * s.cleanPerGame;
+      return (s.cleanDoubleAt > 0 && n >= s.cleanDoubleAt) ? base * 2 : base;
+    }
+
+    // highGameDetail(scores 或最高局分, 賽前平均分, settings?)
+    // -> {amount, score(最高一局), tierMinScore, maxAverage}；每週只計最高一局一次，
+    //    有 maxAverage 的級別（預設 258 只限平均 ≤199）平均分超標或未設定不合資格。
+    function highGameDetail(scoresOrBest, average, settings) {
+      const s = settingsOrCurrent(settings);
+      const scores = Array.isArray(scoresOrBest)
+        ? scoresOrBest.filter(v => v !== '' && v !== null && v !== undefined && !isNaN(Number(v))).map(Number)
+        : (scoresOrBest === '' || scoresOrBest === null || scoresOrBest === undefined || isNaN(Number(scoresOrBest)) ? [] : [Number(scoresOrBest)]);
+      const best = scores.length ? Math.max.apply(null, scores) : null;
+      const avg = (average === '' || average === null || average === undefined || isNaN(Number(average))) ? null : Number(average);
+      const tiersDesc = s.highGameTiers.slice().sort((a, b) => b.minScore - a.minScore);
+      for (const tier of tiersDesc) {
+        if (best !== null && best >= tier.minScore &&
+            (tier.maxAverage === null || (avg !== null && avg <= tier.maxAverage))) {
+          return { amount: tier.amount, score: best, tierMinScore: tier.minScore, maxAverage: tier.maxAverage };
+        }
+      }
+      return { amount: 0, score: best, tierMinScore: null, maxAverage: null };
+    }
+
+    // highGamePrize(scores 或最高局分, 賽前平均分, settings?) -> 金額
+    function highGamePrize(scoresOrBest, average, settings) {
+      return highGameDetail(scoresOrBest, average, settings).amount;
+    }
+
+    // ---------- 純計算：決賽資格 ----------
+    // finalsQualifiers(players) players: [{memberId,memberName,average(賽前平均),handicap,scores,cleanGames}]
+    // 順序：連讓分總分第 1、第 2、Clean 最多、進步最多（當日不連讓分平均 − 賽前平均）。
+    // 同分評選：總分同分→5 局高低差較細；Clean 同數→連讓分總分較高；進步同分→平均分較高。
+    // 同一人多條路線入圍，下一位合資格者順延補上。
+    // 若 4 人全為平均 ≥200，進步席位順延給平均 ≤199 的最佳進步者（如有）。
+    // 回傳 [{memberId,memberName,reason,route,average,handicap,totalWithHandicap,scratchTotal,spread,cleanGames,improvement}]
+    function finalsQualifiers(players) {
+      const rows = (Array.isArray(players) ? players : []).map(p => {
+        const scores = enteredScoresOf(p);
+        const scratchTotal = scores.reduce((a, b) => a + b, 0);
+        const handicap = Number(p.handicap) || 0;
+        const average = (p.average === '' || p.average === null || p.average === undefined || isNaN(Number(p.average)))
+          ? null : Number(p.average);
+        const dayAverage = scores.length ? scratchTotal / scores.length : null;
+        return {
+          memberId: playerIdOf(p), memberName: playerNameOf(p),
+          average: average, handicap: handicap,
+          scores: scores, entered: scores.length,
+          scratchTotal: scratchTotal,
+          totalWithHandicap: scratchTotal + handicap * scores.length,
+          spread: scores.length ? Math.max.apply(null, scores) - Math.min.apply(null, scores) : 0,
+          cleanGames: Math.max(0, Number(p.cleanGames !== undefined ? p.cleanGames : p.clean) || 0),
+          improvement: (dayAverage !== null && average !== null) ? dayAverage - average : null
+        };
+      }).filter(r => r.memberId);
+      if (!rows.length) return [];
+
+      const byTotal = rows.slice().sort((a, b) =>
+        b.totalWithHandicap - a.totalWithHandicap || a.spread - b.spread ||
+        b.scratchTotal - a.scratchTotal || String(a.memberId).localeCompare(String(b.memberId)));
+      const byClean = rows.slice().sort((a, b) =>
+        b.cleanGames - a.cleanGames || b.totalWithHandicap - a.totalWithHandicap ||
+        a.spread - b.spread || String(a.memberId).localeCompare(String(b.memberId)));
+      const byImprovement = rows.filter(r => r.improvement !== null).sort((a, b) =>
+        b.improvement - a.improvement || (b.average || 0) - (a.average || 0) ||
+        b.totalWithHandicap - a.totalWithHandicap || String(a.memberId).localeCompare(String(b.memberId)));
+
+      const picked = [];
+      const pickedIds = new Set();
+      const fmtImp = v => (v >= 0 ? '+' : '') + (Math.round(v * 10) / 10).toFixed(1);
+      function pickFrom(sorted, route, reasonOf, expectedIndex) {
+        const candidate = sorted.find(r => !pickedIds.has(r.memberId));
+        if (!candidate) return null;
+        const passedDown = sorted.indexOf(candidate) > (expectedIndex || 0);
+        const entry = Object.assign({}, candidate, {
+          route: route,
+          passedDown: passedDown,
+          reason: reasonOf(candidate, passedDown)
+        });
+        picked.push(entry);
+        pickedIds.add(candidate.memberId);
+        return entry;
+      }
+
+      pickFrom(byTotal, 'total1', (r, pd) => `連讓分總分第1名（${r.totalWithHandicap}）`);
+      pickFrom(byTotal, 'total2', (r, pd) => pd
+        ? `連讓分總分順延（${r.totalWithHandicap}）`
+        : `連讓分總分第2名（${r.totalWithHandicap}）`, 1);
+      pickFrom(byClean, 'clean', (r, pd) => pd
+        ? `Clean Game 順延（${r.cleanGames} 局）`
+        : `Clean Game 最多（${r.cleanGames} 局）`);
+
+      // 進步席位：先按正常次序揀；若因此 4 人全為平均 ≥200，順延給平均 ≤199 最佳進步者
+      const firstThreeAll200 = picked.length === 3 && picked.every(r => r.average !== null && r.average >= 200);
+      const normalPick = byImprovement.find(r => !pickedIds.has(r.memberId));
+      if (firstThreeAll200 && normalPick && normalPick.average !== null && normalPick.average >= 200) {
+        const lowPick = byImprovement.find(r => !pickedIds.has(r.memberId) && r.average !== null && r.average <= 199);
+        if (lowPick) {
+          picked.push(Object.assign({}, lowPick, {
+            route: 'improved', passedDown: true,
+            reason: `進步席位順延（平均≤199最佳進步 ${fmtImp(lowPick.improvement)}）`
+          }));
+          pickedIds.add(lowPick.memberId);
+        } else {
+          pickFrom(byImprovement, 'improved', r => `進步最多（${fmtImp(r.improvement)}）`);
+        }
+      } else if (normalPick) {
+        pickFrom(byImprovement, 'improved', (r, pd) => pd
+          ? `進步順延（${fmtImp(r.improvement)}）`
+          : `進步最多（${fmtImp(r.improvement)}）`);
+      } else {
+        // 無人有賽前平均分可計進步：以連讓分總分下一位補上
+        pickFrom(byTotal, 'improved', r => `進步席位順延（連讓分總分 ${r.totalWithHandicap}）`);
+      }
+      return picked.slice(0, 4);
+    }
+
+    // 決賽排名：1 局，連（減半向下取整）讓分；同分以 rollOff.decisions [{tiedIds,winnerId}] 逐個定勝負。
+    // finalsRankings(finalists, scores, handicaps, rollOff)
+    // -> {rankings:[{memberId,memberName,rank,score,handicap,halfHandicap,total}],
+    //     unresolved:[[memberId,...]], championId}
+    function finalsRankings(finalists, scores, handicaps, rollOff) {
+      const decisions = (rollOff && Array.isArray(rollOff.decisions)) ? rollOff.decisions
+        : (rollOff && rollOff.winnerId ? [{ tiedIds: rollOff.tiedIds || [], winnerId: rollOff.winnerId }] : []);
+      const rows = (Array.isArray(finalists) ? finalists : []).map(f => {
+        const id = playerIdOf(f);
+        const rawScore = scores ? scores[id] : '';
+        const hasScore = rawScore !== '' && rawScore !== null && rawScore !== undefined && !isNaN(Number(rawScore));
+        const handicap = handicaps && handicaps[id] !== undefined && handicaps[id] !== ''
+          ? Number(handicaps[id]) || 0 : (Number(f.handicap) || 0);
+        const halfHandicap = Math.floor(handicap / 2);
+        return {
+          memberId: id, memberName: playerNameOf(f),
+          score: hasScore ? Number(rawScore) : null,
+          handicap: handicap, halfHandicap: halfHandicap,
+          total: hasScore ? Number(rawScore) + halfHandicap : null
+        };
+      }).filter(r => r.memberId);
+      const entered = rows.filter(r => r.score !== null);
+      const notEntered = rows.filter(r => r.score === null);
+      entered.sort((a, b) => b.total - a.total || b.score - a.score || String(a.memberId).localeCompare(String(b.memberId)));
+
+      const ordered = [];
+      const unresolved = [];
+      let i = 0;
+      while (i < entered.length) {
+        let j = i;
+        while (j + 1 < entered.length && entered[j + 1].total === entered[i].total) j++;
+        let group = entered.slice(i, j + 1);
+        if (group.length === 1) {
+          ordered.push(group[0]);
+        } else {
+          // 逐個以 roll-off 決定勝出者排前；未有決定者維持同分
+          while (group.length > 1) {
+            const decision = decisions.find(d => d && group.some(r => r.memberId === d.winnerId) &&
+              (!Array.isArray(d.tiedIds) || !d.tiedIds.length || d.tiedIds.some(id => group.some(r => r.memberId === id))));
+            if (!decision) break;
+            const winner = group.find(r => r.memberId === decision.winnerId);
+            ordered.push(winner);
+            group = group.filter(r => r.memberId !== decision.winnerId);
+          }
+          if (group.length > 1) unresolved.push(group.map(r => r.memberId));
+          group.forEach(r => ordered.push(r));
+        }
+        i = j + 1;
+      }
+      const rankings = [];
+      ordered.forEach((r, idx) => {
+        const prev = ordered[idx - 1];
+        const sameUnresolved = prev && prev.total === r.total &&
+          unresolved.some(g => g.includes(r.memberId) && g.includes(prev.memberId));
+        rankings.push(Object.assign({}, r, { rank: sameUnresolved ? rankings[idx - 1].rank : idx + 1 }));
+      });
+      notEntered.forEach(r => rankings.push(Object.assign({}, r, { rank: null })));
+      const allEntered = rows.length > 0 && notEntered.length === 0;
+      const championId = allEntered && rankings.length &&
+        !unresolved.some(g => g.includes(rankings[0].memberId)) ? rankings[0].memberId : '';
+      return { rankings: rankings, unresolved: unresolved, championId: championId, allEntered: allEntered };
+    }
+
+    // ---------- 純計算：年終排名 ----------
+    // seasonStandings(matchesData, startAverages?)
+    // matchesData: [{date,gameCount,finalised,players:[{memberId,memberName,average,handicap,scores,cleanGames}]}]
+    // startAverages: {memberId: 起始平均} 或 records 陣列 [{memberId,startAverage}]；缺失時以首場已結算
+    // 比賽的 snapshot average 作參考（startAverageSource: 'firstMatch'）。
+    // 只計已結算比賽：每週連讓分總分，最佳 5 週 + 其餘週總分 5%。
+    // -> {standings, categories:{totalTop5, lowAverageTop2, cleanWinner, cleanRanking}, matchesCount}
+    function seasonStandings(matches, startAverages) {
+      const startMap = {};
+      if (Array.isArray(startAverages)) {
+        startAverages.forEach(r => {
+          const v = r.startAverage !== undefined ? r.startAverage : r.baseAverage;
+          if (v !== '' && v !== null && v !== undefined && !isNaN(Number(v))) startMap[playerIdOf(r)] = Number(v);
+        });
+      } else if (startAverages && typeof startAverages === 'object') {
+        Object.keys(startAverages).forEach(id => {
+          const v = startAverages[id];
+          if (v !== '' && v !== null && v !== undefined && !isNaN(Number(v))) startMap[id] = Number(v);
+        });
+      }
+      const finalised = (Array.isArray(matches) ? matches : [])
+        .filter(m => m && (m.finalised || m.finalized))
+        .slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      const byPlayer = {};
+      finalised.forEach(match => {
+        (Array.isArray(match.players) ? match.players : []).forEach(p => {
+          const id = playerIdOf(p);
+          if (!id) return;
+          const scores = enteredScoresOf(p);
+          if (!scores.length) return;
+          if (!byPlayer[id]) {
+            byPlayer[id] = {
+              memberId: id, memberName: playerNameOf(p), weekTotals: [],
+              cleanTotal: 0, firstMatchAverage: null
+            };
+          }
+          const row = byPlayer[id];
+          if (playerNameOf(p)) row.memberName = playerNameOf(p);
+          const handicap = Number(p.handicap) || 0;
+          row.weekTotals.push(scores.reduce((a, b) => a + b, 0) + handicap * scores.length);
+          row.cleanTotal += Math.max(0, Number(p.cleanGames !== undefined ? p.cleanGames : p.clean) || 0);
+          if (row.firstMatchAverage === null && p.average !== '' && p.average !== null &&
+              p.average !== undefined && !isNaN(Number(p.average))) {
+            row.firstMatchAverage = Number(p.average);
+          }
+        });
+      });
+      const standings = Object.keys(byPlayer).map(id => {
+        const row = byPlayer[id];
+        const sortedWeeks = row.weekTotals.slice().sort((a, b) => b - a);
+        const best5 = sortedWeeks.slice(0, 5).reduce((a, b) => a + b, 0);
+        const rest = sortedWeeks.slice(5).reduce((a, b) => a + b, 0);
+        const extra = round2(rest * 0.05);
+        const hasStart = startMap[id] !== undefined;
+        return {
+          memberId: id, memberName: row.memberName,
+          weeksPlayed: row.weekTotals.length,
+          weekTotals: sortedWeeks,
+          best5: best5, extra: extra, total: round2(best5 + extra),
+          cleanTotal: row.cleanTotal,
+          startAverage: hasStart ? startMap[id] : row.firstMatchAverage,
+          startAverageSource: hasStart ? 'start' : (row.firstMatchAverage !== null ? 'firstMatch' : null)
+        };
+      }).sort((a, b) => b.total - a.total || b.best5 - a.best5 || b.cleanTotal - a.cleanTotal ||
+        String(a.memberId).localeCompare(String(b.memberId)));
+      standings.forEach((r, idx) => { r.rank = idx + 1; });
+
+      const totalTop5 = standings.slice(0, 5);
+      const lowAverageTop2 = standings
+        .filter(r => r.startAverage !== null && r.startAverage !== undefined && r.startAverage <= 199)
+        .slice(0, 2);
+      const cleanRanking = standings.slice().sort((a, b) =>
+        b.cleanTotal - a.cleanTotal || b.total - a.total || String(a.memberId).localeCompare(String(b.memberId)));
+      const top5Ids = new Set(totalTop5.map(r => r.memberId));
+      const cleanWinner = cleanRanking.find(r => r.cleanTotal > 0 && !top5Ids.has(r.memberId)) || null;
+      return {
+        standings: standings,
+        categories: {
+          totalTop5: totalTop5,
+          lowAverageTop2: lowAverageTop2,
+          cleanWinner: cleanWinner,
+          cleanRanking: cleanRanking
+        },
+        matchesCount: finalised.length
+      };
+    }
+
+    // membershipSummary(membership, settings?) -> {paidCount, exemptCount, unpaidCount, totalCollected, fee}
+    function membershipSummary(membership, settings) {
+      const s = settingsOrCurrent(settings);
+      const list = Array.isArray(membership) ? membership : [];
+      const paidCount = list.filter(m => m.paid && !m.exempt).length;
+      const exemptCount = list.filter(m => m.exempt).length;
+      return {
+        paidCount: paidCount,
+        exemptCount: exemptCount,
+        unpaidCount: Math.max(0, list.length - paidCount - exemptCount),
+        totalCollected: paidCount * s.membershipFee,
+        fee: s.membershipFee
+      };
+    }
+
+    // ---------- 純計算：當日獎金明細 ----------
+    // computePrizeBreakdown(players, opts)
+    // players: [{memberId,memberName,average,handicap,scores,cleanGames}]
+    // opts: {settings, gameCount, finals:{finalists,scores,handicaps,rollOff,rankings},
+    //        guess:{status,correctGuessers:[{id/memberId,name/memberName}],winners:[...]}}
+    // -> {rows:[{memberId,memberName,items:[{prizeName,amount,category}],total}], grandTotal, warnings:[]}
+    // 只計算，不入帳；入帳必須由總帳號在獎金明細頁確認（season_admin_confirm_prizes）。
+    function computePrizeBreakdown(players, opts) {
+      const options = opts || {};
+      const s = settingsOrCurrent(options.settings);
+      const list = (Array.isArray(players) ? players : []).filter(p => playerIdOf(p));
+      const gameCount = Math.max(1, Number(options.gameCount) ||
+        list.reduce((mx, p) => Math.max(mx, Array.isArray(p.scores) ? p.scores.length : 0), 0) || 5);
+      const table = prizeTable(list.length, s);
+      const rowsById = {};
+      const ensureRow = (id, name) => {
+        if (!rowsById[id]) rowsById[id] = { memberId: id, memberName: name || id, items: [], total: 0 };
+        if (name) rowsById[id].memberName = name;
+        return rowsById[id];
+      };
+      const addItem = (id, name, prizeName, amount, category) => {
+        if (!id || !(Number(amount) > 0)) return;
+        const row = ensureRow(id, name);
+        row.items.push({ prizeName: prizeName, amount: round2(amount), category: category });
+        row.total = round2(row.total + round2(amount));
+      };
+      list.forEach(p => ensureRow(playerIdOf(p), playerNameOf(p)));
+      const warnings = [];
+
+      // Jackpot 逐局（連讓分排名，同分平分）
+      for (let g = 0; g < gameCount; g++) {
+        jackpotPrizes(list, g, s).forEach(r => {
+          addItem(r.memberId, r.memberName,
+            `2027 Jackpot 第${g + 1}局第${r.rank}名${r.tied ? '（同分平分）' : ''}`,
+            r.amount, 'jackpot');
+        });
+      }
+
+      // 決賽 1–4 名
+      const finals = options.finals || null;
+      if (finals && Array.isArray(finals.finalists) && finals.finalists.length) {
+        let rankings = Array.isArray(finals.rankings) && finals.rankings.length ? finals.rankings : null;
+        if (!rankings) {
+          const calc = finalsRankings(finals.finalists, finals.scores || {}, finals.handicaps || {}, finals.rollOff || {});
+          rankings = calc.rankings;
+          if (!calc.allEntered) warnings.push('決賽分數未入齊，決賽獎金可能未完整。');
+          if (calc.unresolved.length) warnings.push('決賽有同分未做 Roll-off，名次及獎金未定。');
+        }
+        rankings.forEach((r, idx) => {
+          const rank = Number(r.rank) || (idx + 1);
+          const amount = table.finals[rank - 1] || 0;
+          addItem(playerIdOf(r), playerNameOf(r), `2027 決賽第${rank}名`, amount, 'finals');
+        });
+      } else {
+        warnings.push('未有決賽資料，決賽獎金未計入。');
+      }
+
+      // Clean Game + 高分特別獎
+      list.forEach(p => {
+        const id = playerIdOf(p);
+        const cleanCount = Math.max(0, Number(p.cleanGames !== undefined ? p.cleanGames : p.clean) || 0);
+        if (cleanCount > 0) {
+          addItem(id, playerNameOf(p), `2027 Clean Game x${cleanCount}`, cleanPrize(cleanCount, s), 'clean');
+        }
+        const high = highGameDetail(p.scores || [], p.average, s);
+        if (high.amount > 0) {
+          addItem(id, playerNameOf(p), `2027 高分特別獎 ${high.tierMinScore}`, high.amount, 'highgame');
+        }
+      });
+
+      // 競猜（揀冠軍／輪盤抽名次）：抽中 $50，其餘揀中 $20（金額跟 settings）
+      const guess = options.guess || null;
+      const guessTarget = guessModeOf(guess) === 'rank'
+        ? `競猜第${Number(guess.targetRank) || ''}名` : '競猜冠軍';
+      if (guess && (guess.status === 'result' || guess.status === 'done')) {
+        const correct = Array.isArray(guess.correctGuessers) ? guess.correctGuessers : [];
+        const winners = Array.isArray(guess.winners) ? guess.winners : [];
+        const winnerIds = new Set(winners.map(w => playerIdOf(w)));
+        if (guess.status === 'result' && correct.length) {
+          warnings.push(`${guessTarget}已揀中 ${correct.length} 人，但 $${s.guessWinnerPrize} 幸運兒未抽，競猜獎金未計入。`);
+        } else {
+          winners.forEach(w => addItem(playerIdOf(w), playerNameOf(w),
+            `${guessTarget} $${s.guessWinnerPrize}`, s.guessWinnerPrize, 'guess'));
+          correct.filter(c => !winnerIds.has(playerIdOf(c))).forEach(c => addItem(playerIdOf(c), playerNameOf(c),
+            `${guessTarget} $${s.guessCorrectPrize}`, s.guessCorrectPrize, 'guess'));
+        }
+      } else if (guess && guess.status && guess.status !== 'idle') {
+        warnings.push(`競猜未公布${guessModeOf(guess) === 'rank' ? '抽中名次球手' : '冠軍'}，競猜獎金未計入。`);
+      }
+
+      const rows = Object.keys(rowsById).map(id => rowsById[id])
+        .sort((a, b) => b.total - a.total || String(a.memberId).localeCompare(String(b.memberId)));
+      return {
+        rows: rows,
+        grandTotal: round2(rows.reduce((sum, r) => sum + r.total, 0)),
+        warnings: warnings,
+        prizeTable: table
+      };
+    }
+
+    // ---------- 賽季資料載入（總帳號） ----------
+    function applySeasonAdminData(json) {
+      if (!json) return;
+      if (json.settings) seasonSettings = normalizeSettings(json.settings);
+      if (Array.isArray(json.membership)) {
+        const byId = {};
+        json.membership.forEach(m => { byId[playerIdOf(m)] = m; });
+        seasonMembership = db.members.map(member => {
+          const rec = byId[member.id] || {};
+          return {
+            memberId: member.id,
+            memberName: rec.memberName || member.name,
+            paid: !!rec.paid,
+            paidDate: rec.paidDate || '',
+            exempt: !!rec.exempt,
+            note: rec.note || ''
+          };
+        });
+        // 後台有、會員名單未有的紀錄亦保留顯示
+        json.membership.forEach(m => {
+          const id = playerIdOf(m);
+          if (id && !seasonMembership.some(x => x.memberId === id)) {
+            seasonMembership.push({
+              memberId: id, memberName: playerNameOf(m) || id,
+              paid: !!m.paid, paidDate: m.paidDate || '', exempt: !!m.exempt, note: m.note || ''
+            });
+          }
+        });
+      }
+      if (json.finalsByDate && typeof json.finalsByDate === 'object') {
+        finalsByDate = json.finalsByDate;
+        // 賽季資料後到時，未手動調整的決賽面板改用已儲存決賽資料
+        if (finalsEdit && finalsEdit.source === 'computed' && !finalsEdit.dirty && finalsByDate[finalsEdit.date]) {
+          finalsEdit = null;
+        }
+      }
+      if (Array.isArray(json.prizeConfirmations)) prizeConfirmations = json.prizeConfirmations;
+      seasonAdminLoaded = true;
+    }
+
+    function renderAllSeasonAdmin() {
+      renderSeasonSettingsForm();
+      renderMembershipTable();
+      renderPrizePoolCard();
+      renderJackpotRankings();
+      renderFinalsPanel();
+      renderPrizeDetail();
+      renderSeasonRankAdmin();
+      updateGuessPrizeNotes();
+    }
+
+    async function loadSeasonAdmin(force = false, notify = false) {
+      if (currentSession.role !== 'admin' || seasonAdminLoading) return;
+      if (seasonAdminLoaded && !force) return;
+      seasonAdminLoading = true;
+      try {
+        const json = await guessApi(guessAdminPayload('season_admin_get'));
+        applySeasonAdminData(json);
+        renderAllSeasonAdmin();
+        if (notify) showToast('2027 賽季資料已更新', 'success');
+      } catch (err) {
+        if (notify) showToast(err.message || '未能載入 2027 賽季資料', 'error');
+        const msgEl = document.getElementById('season-settings-message');
+        if (msgEl) setScoreMessage('season-settings-message', err.message || '未能載入賽季設定（暫用預設值）', true);
+      } finally {
+        seasonAdminLoading = false;
+      }
+    }
+
+    function updateGuessPrizeNotes() {
+      const note = document.getElementById('guess-prize-note');
+      if (note) {
+        note.textContent = `揀中${guessTargetLabel(adminGuessGame)}者抽最多 2 位得 ${fmtMoney(seasonSettings.guessWinnerPrize)}，其餘揀中者得 ${fmtMoney(seasonSettings.guessCorrectPrize)}；` +
+          '決賽完前離場視作放棄。所有獎金均不會自動入帳，須在「獎金明細」確認後先入帳。';
+      }
+    }
+
+    // ---------- 獎項設定編輯（2027 賽季參數） ----------
+    function renderSeasonSettingsForm() {
+      const form = document.getElementById('season-settings-form');
+      if (!form) return;
+      const s = seasonSettings;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal('set-poolBase', s.poolBase);
+      setVal('set-poolThreshold', s.poolThreshold);
+      setVal('set-poolPerPlayer', s.poolPerPlayer);
+      s.jackpotPercents.forEach((p, i) => setVal(`set-jackpot-${i + 1}`, p));
+      s.finalsPercents.forEach((p, i) => setVal(`set-finals-${i + 1}`, p));
+      setVal('set-cleanPerGame', s.cleanPerGame);
+      setVal('set-cleanDoubleAt', s.cleanDoubleAt);
+      setVal('set-membershipFee', s.membershipFee);
+      setVal('set-guessWinnerPrize', s.guessWinnerPrize);
+      setVal('set-guessCorrectPrize', s.guessCorrectPrize);
+      for (let i = 0; i < 4; i++) {
+        const tier = s.highGameTiers[i] || { minScore: '', amount: '', maxAverage: null };
+        setVal(`set-tier-${i + 1}-min`, tier.minScore);
+        setVal(`set-tier-${i + 1}-amount`, tier.amount);
+        setVal(`set-tier-${i + 1}-maxavg`, tier.maxAverage === null ? '' : tier.maxAverage);
+      }
+    }
+
+    function readSeasonSettingsForm() {
+      const val = id => {
+        const el = document.getElementById(id);
+        const v = el ? el.value : '';
+        return v === '' ? null : Number(v);
+      };
+      const tiers = [];
+      for (let i = 1; i <= 4; i++) {
+        const minScore = val(`set-tier-${i}-min`);
+        const amount = val(`set-tier-${i}-amount`);
+        const maxAverage = val(`set-tier-${i}-maxavg`);
+        if (minScore !== null && amount !== null) {
+          const tier = { minScore: minScore, score: minScore, threshold: minScore, amount: amount, prize: amount };
+          if (maxAverage !== null) tier.maxAverage = maxAverage;
+          tiers.push(tier);
+        }
+      }
+      return normalizeSettings({
+        poolBase: val('set-poolBase'),
+        poolThreshold: val('set-poolThreshold'),
+        poolPerPlayer: val('set-poolPerPlayer'),
+        jackpotPercents: [1, 2, 3, 4, 5, 6].map(i => val(`set-jackpot-${i}`)),
+        finalsPercents: [1, 2, 3, 4].map(i => val(`set-finals-${i}`)),
+        cleanPerGame: val('set-cleanPerGame'),
+        cleanDoubleAt: val('set-cleanDoubleAt'),
+        highGameTiers: tiers,
+        membershipFee: val('set-membershipFee'),
+        guessWinnerPrize: val('set-guessWinnerPrize'),
+        guessCorrectPrize: val('set-guessCorrectPrize')
+      });
+    }
+
+    async function saveSeasonSettings() {
+      const settings = readSeasonSettingsForm();
+      try {
+        const json = await guessApi(guessAdminPayload('season_admin_save_settings', { settings: settings }));
+        seasonSettings = normalizeSettings(json.settings || settings);
+        seasonAdminLoaded = true;
+        renderAllSeasonAdmin();
+        setScoreMessage('season-settings-message', json.message || '2027 賽季獎項設定已儲存，所有獎金計算已跟新設定。', false);
+        showToast(json.message || '2027 賽季獎項設定已儲存', 'success');
+      } catch (err) {
+        setScoreMessage('season-settings-message', err.message || '儲存賽季設定失敗', true);
+        showToast(err.message || '儲存賽季設定失敗', 'error');
+      }
+    }
+
+    function resetSeasonSettingsForm() {
+      seasonSettings = normalizeSettings(null);
+      renderSeasonSettingsForm();
+      setScoreMessage('season-settings-message', '已填入預設值，按「儲存賽季設定」先會生效。', false);
+    }
+
+    // ---------- 會費 ----------
+    function ensureMembershipRows() {
+      if (seasonMembership.length) return;
+      seasonMembership = db.members.map(m => ({
+        memberId: m.id, memberName: m.name, paid: false, paidDate: '', exempt: false, note: ''
+      }));
+    }
+
+    function renderMembershipSummary() {
+      const el = document.getElementById('membership-summary');
+      if (!el) return;
+      ensureMembershipRows();
+      const sum = membershipSummary(seasonMembership, seasonSettings);
+      el.innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 text-center">
+          <p class="text-[11px] text-slate-400 font-bold">已交人數</p>
+          <p class="text-2xl font-black text-emerald-400 mt-1">${sum.paidCount}</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 text-center">
+          <p class="text-[11px] text-slate-400 font-bold">豁免人數</p>
+          <p class="text-2xl font-black text-sky-400 mt-1">${sum.exemptCount}</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 text-center">
+          <p class="text-[11px] text-slate-400 font-bold">未交人數</p>
+          <p class="text-2xl font-black text-rose-300 mt-1">${sum.unpaidCount}</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-amber-500/35 text-center">
+          <p class="text-[11px] text-slate-400 font-bold">已收總額（每人 ${fmtMoney(sum.fee)}）</p>
+          <p class="text-2xl font-black text-amber-400 mt-1">${fmtMoney(sum.totalCollected)}</p>
+        </div>`;
+    }
+
+    function renderMembershipTable() {
+      const tbody = document.getElementById('membership-tbody');
+      if (!tbody) return;
+      ensureMembershipRows();
+      const filter = (document.getElementById('membership-filter')?.value || '').trim().toLowerCase();
+      const rows = seasonMembership
+        .filter(m => !filter || m.memberName.toLowerCase().includes(filter) || m.memberId.toLowerCase().includes(filter));
+      tbody.innerHTML = rows.length ? rows.map(m => `
+        <tr class="hover:bg-slate-900/60 ${m.exempt ? 'opacity-70' : ''}">
+          <td class="py-2.5 px-3">
+            <span class="font-bold text-white">${escapeHTML(m.memberName)}</span>
+            <span class="text-xs text-slate-500 font-mono ml-1">${escapeHTML(m.memberId)}</span>
+            ${m.exempt ? '<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">豁免</span>' : ''}
+            ${m.paid && !m.exempt ? '<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">已交</span>' : ''}
+          </td>
+          <td class="py-2.5 px-3 text-center">
+            <input type="checkbox" ${m.paid ? 'checked' : ''} onchange="updateMembershipField('${escapeHTML(m.memberId)}', 'paid', this.checked)"
+              class="w-5 h-5 accent-emerald-500 cursor-pointer" />
+          </td>
+          <td class="py-2.5 px-3">
+            <input type="date" value="${escapeHTML(m.paidDate || '')}" onchange="updateMembershipField('${escapeHTML(m.memberId)}', 'paidDate', this.value)"
+              class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 focus:border-amber-500 text-white text-sm outline-none" />
+          </td>
+          <td class="py-2.5 px-3 text-center">
+            <input type="checkbox" ${m.exempt ? 'checked' : ''} onchange="updateMembershipField('${escapeHTML(m.memberId)}', 'exempt', this.checked)"
+              class="w-5 h-5 accent-sky-500 cursor-pointer" />
+          </td>
+          <td class="py-2.5 px-3">
+            <input type="text" value="${escapeHTML(m.note || '')}" placeholder="備註（例如：2026 全勤豁免）"
+              onchange="updateMembershipField('${escapeHTML(m.memberId)}', 'note', this.value)"
+              class="w-full min-w-44 px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 focus:border-amber-500 text-white text-sm outline-none" />
+          </td>
+        </tr>`).join('')
+        : `<tr><td colspan="5" class="py-6 px-3 text-center text-slate-500 text-sm">找不到會員</td></tr>`;
+      renderMembershipSummary();
+    }
+
+    function updateMembershipField(memberId, field, value) {
+      ensureMembershipRows();
+      const rec = seasonMembership.find(m => m.memberId === memberId);
+      if (!rec) return;
+      rec[field] = (field === 'paid' || field === 'exempt') ? !!value : value;
+      if (field === 'paid' && value && !rec.paidDate) {
+        rec.paidDate = new Date().toISOString().slice(0, 10);
+        renderMembershipTable();
+        return;
+      }
+      renderMembershipSummary();
+    }
+
+    async function saveMembership() {
+      ensureMembershipRows();
+      try {
+        const json = await guessApi(guessAdminPayload('season_admin_save_membership', {
+          membership: seasonMembership.map(m => ({
+            memberId: m.memberId, memberName: m.memberName,
+            paid: !!m.paid, paidDate: m.paidDate || '', exempt: !!m.exempt, note: m.note || ''
+          }))
+        }));
+        if (Array.isArray(json.membership)) applySeasonAdminData({ membership: json.membership });
+        seasonAdminLoaded = true;
+        renderMembershipTable();
+        const sum = membershipSummary(seasonMembership, seasonSettings);
+        setScoreMessage('membership-message',
+          json.message || `會費紀錄已儲存：已交 ${sum.paidCount} 人、豁免 ${sum.exemptCount} 人、已收 ${fmtMoney(sum.totalCollected)}。`, false);
+        showToast(json.message || '會費紀錄已儲存', 'success');
+      } catch (err) {
+        setScoreMessage('membership-message', err.message || '儲存會費紀錄失敗', true);
+        showToast(err.message || '儲存會費紀錄失敗', 'error');
+      }
+    }
+
+    // ---------- 當日比賽：獎池／Jackpot 排名／Clean／高分 ----------
+    function currentMatchPlayers() {
+      return [...matchState.selected].map(id => {
+        const member = db.members.find(m => m.id === id);
+        const snap = matchState.snapshots[id] || snapshotForMember(id);
+        const scores = [];
+        for (let g = 0; g < matchState.gameCount; g++) {
+          const v = (matchState.scores[id] || [])[g];
+          scores.push(v === '' || v === null || v === undefined ? '' : Number(v));
+        }
+        return {
+          memberId: id,
+          memberName: member ? member.name : id,
+          average: snap.average,
+          handicap: snap.handicap,
+          scores: scores,
+          cleanGames: Math.max(0, Number((matchState.cleanGames || {})[id]) || 0)
+        };
+      });
+    }
+
+    function prizeTableHTML(table, settings) {
+      const s = settingsOrCurrent(settings);
+      const jackpotCells = table.jackpot.map((amt, i) => `
+        <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-center">
+          <p class="text-[10px] text-slate-500 font-bold">Jackpot 第${i + 1}名 · ${s.jackpotPercents[i]}%</p>
+          <p class="text-base font-black text-amber-300">${fmtMoney(amt)}</p>
+        </div>`).join('');
+      const finalsCells = table.finals.map((amt, i) => `
+        <div class="p-2.5 rounded-xl bg-slate-950/70 border border-purple-500/30 text-center">
+          <p class="text-[10px] text-slate-500 font-bold">決賽第${i + 1}名 · ${s.finalsPercents[i]}%</p>
+          <p class="text-base font-black text-purple-300">${fmtMoney(amt)}</p>
+        </div>`).join('');
+      return `
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">${jackpotCells}</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">${finalsCells}</div>`;
+    }
+
+    function renderPrizePoolCard() {
+      const wrap = document.getElementById('season-pool-content');
+      if (!wrap) return;
+      const count = matchState.selected.size;
+      const table = prizeTable(count, seasonSettings);
+      const s = seasonSettings;
+      wrap.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <p class="text-sm font-extrabold text-white">參賽人數 <span class="text-amber-400 text-xl font-black">${count}</span> 人
+              <span class="text-slate-400 text-xs font-bold">· 當日獎池</span>
+              <span class="text-amber-400 text-xl font-black">${fmtMoney(table.pool)}</span></p>
+            <p class="text-[11px] text-slate-500 mt-0.5">獎池 = ${fmtMoney(s.poolBase)} + 超出 ${s.poolThreshold} 人每人 ${fmtMoney(s.poolPerPlayer)}；金額按百分比向上取整至 $5，開賽前可截圖公布。</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-extrabold">2027 獎金表</span>
+        </div>
+        ${prizeTableHTML(table, s)}`;
+    }
+
+    function renderJackpotRankings() {
+      const wrap = document.getElementById('jackpot-rankings-content');
+      if (!wrap) return;
+      const players = currentMatchPlayers();
+      if (!players.length) {
+        wrap.innerHTML = '<p class="text-sm text-slate-500">剔選參賽球員及輸入分數後，每局 Jackpot 排名會即時顯示。</p>';
+        return;
+      }
+      const gameBlocks = [];
+      for (let g = 0; g < matchState.gameCount; g++) {
+        // jackpotPrizes 以參賽人數（players 人數）計獎池，連讓分排名
+        const gameRows = jackpotPrizes(players, g, seasonSettings);
+        gameBlocks.push(`
+          <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800">
+            <p class="text-sm font-extrabold text-white mb-2">第${'一二三四五六七八九十'[g]}局 Jackpot
+              <span class="text-[11px] text-slate-500 font-bold">（連讓分排名）</span></p>
+            ${gameRows.length ? `<div class="space-y-1.5">${gameRows.map(r => `
+              <div class="flex items-center justify-between gap-2 text-sm ${r.amount > 0 ? '' : 'opacity-55'}">
+                <span class="min-w-0 truncate">
+                  <span class="inline-block min-w-7 text-center px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-black mr-1.5">${r.rank}</span>
+                  <span class="font-bold text-white">${escapeHTML(r.memberName)}</span>
+                  <span class="text-[11px] text-slate-500">${r.score} + 讓${r.handicap} = ${r.scoreWithHandicap}${r.tied ? ' · 同分平分' : ''}</span>
+                </span>
+                <span class="font-black ${r.amount > 0 ? 'text-emerald-400' : 'text-slate-500'} shrink-0">${r.amount > 0 ? fmtMoney(r.amount) : '$0'}</span>
+              </div>`).join('')}</div>`
+            : '<p class="text-xs text-slate-500">未入分</p>'}
+          </div>`);
+      }
+      wrap.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">${gameBlocks.join('')}</div>
+        <p class="text-[11px] text-slate-500 mt-3">同分者平分所佔名次獎金總和（例如兩人同列第 1 名，平分第 1 + 第 2 名獎金）；第 6 名之後獎金 $0。獎金不會自動入帳，完賽後在「獎金明細」確認先入帳。</p>`;
+    }
+
+    function highGameBadgeHTML(player) {
+      const high = highGameDetail(player.scores || [], player.average, seasonSettings);
+      if (high.amount > 0) {
+        return `<span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-rose-500/15 text-rose-300 border border-rose-500/40">高分特別獎 ${high.tierMinScore} · ${fmtMoney(high.amount)}（最高 ${high.score}）</span>`;
+      }
+      if (high.score !== null && high.score >= 258) {
+        return `<span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">最高 ${high.score}（未達高分獎資格）</span>`;
+      }
+      return '';
+    }
+
+    function refreshHighGameBadge(memberId) {
+      const el = document.getElementById(`match-high-${memberId}`);
+      if (!el) return;
+      const player = currentMatchPlayers().find(p => p.memberId === memberId);
+      el.innerHTML = player ? highGameBadgeHTML(player) : '';
+    }
+
+    function onCleanInput(memberId, value) {
+      if (!matchState.cleanGames) matchState.cleanGames = {};
+      matchState.cleanGames[memberId] = value === '' ? '' : Math.max(0, Number(value) || 0);
+      const prizeEl = document.getElementById(`match-clean-prize-${memberId}`);
+      if (prizeEl) {
+        const n = Math.max(0, Number(matchState.cleanGames[memberId]) || 0);
+        prizeEl.textContent = n ? `${fmtMoney(cleanPrize(n, seasonSettings))}${n >= seasonSettings.cleanDoubleAt ? '（雙倍）' : ''}` : '—';
+      }
+      renderFinalsPanel();
+      renderPrizeDetail();
+    }
+
+    // ---------- 決賽資格與決賽記分 ----------
+    function finalsFromSaved(date) {
+      const saved = finalsByDate[date];
+      if (!saved) return null;
+      return {
+        date: date,
+        finalists: (Array.isArray(saved.finalists) ? saved.finalists : []).map(f => ({
+          memberId: playerIdOf(f), memberName: playerNameOf(f), reason: f.reason || ''
+        })).filter(f => f.memberId),
+        scores: Object.assign({}, saved.scores || {}),
+        handicaps: Object.assign({}, saved.handicaps || {}),
+        rollOff: saved.rollOff && typeof saved.rollOff === 'object' ? JSON.parse(JSON.stringify(saved.rollOff)) : {},
+        championId: saved.championId || '',
+        source: 'saved',
+        dirty: false
+      };
+    }
+
+    function ensureFinalsEdit(forceCompute = false) {
+      ensureMatchDate();
+      const date = matchState.date;
+      if (finalsEdit && finalsEdit.date === date && !forceCompute) return finalsEdit;
+      const previous = finalsEdit && finalsEdit.date === date ? finalsEdit : null;
+      if (!forceCompute) {
+        const saved = finalsFromSaved(date);
+        if (saved && saved.finalists.length) { finalsEdit = saved; return finalsEdit; }
+      }
+      const qualifiers = finalsQualifiers(currentMatchPlayers());
+      finalsEdit = {
+        date: date,
+        finalists: qualifiers.map(q => ({ memberId: q.memberId, memberName: q.memberName, reason: q.reason })),
+        scores: previous ? Object.assign({}, previous.scores) : {},
+        handicaps: previous ? Object.assign({}, previous.handicaps) : {},
+        rollOff: previous ? previous.rollOff : {},
+        championId: '',
+        source: 'computed',
+        dirty: false
+      };
+      return finalsEdit;
+    }
+
+    function finalsHandicapOf(memberId) {
+      const edit = ensureFinalsEdit(false);
+      if (edit.handicaps[memberId] !== undefined && edit.handicaps[memberId] !== '') {
+        return Number(edit.handicaps[memberId]) || 0;
+      }
+      const player = currentMatchPlayers().find(p => p.memberId === memberId);
+      if (player) return Number(player.handicap) || 0;
+      const rec = getScoreRecord(memberId);
+      const handicap = calcHandicap(currentAverageOf(rec), rec.age15, rec.age55, rec.female);
+      return handicap === null ? 0 : handicap;
+    }
+
+    function finalsCalc() {
+      const edit = ensureFinalsEdit(false);
+      const handicaps = {};
+      edit.finalists.forEach(f => { handicaps[f.memberId] = finalsHandicapOf(f.memberId); });
+      return finalsRankings(edit.finalists, edit.scores, handicaps, edit.rollOff);
+    }
+
+    function renderFinalsPanel() {
+      const wrap = document.getElementById('finals-content');
+      if (!wrap) return;
+      const edit = ensureFinalsEdit(false);
+      // 未手動調整／未儲存的決賽資格，跟當日分數即時重計（保留已入決賽分數）
+      if (edit.source === 'computed') {
+        const qualifiers = finalsQualifiers(currentMatchPlayers());
+        edit.finalists = qualifiers.map(q => ({ memberId: q.memberId, memberName: q.memberName, reason: q.reason }));
+      }
+      const players = currentMatchPlayers();
+      const optionPool = players.length ? players : db.members.map(m => ({ memberId: m.id, memberName: m.name }));
+      const calc = finalsCalc();
+      const champion = calc.rankings.find(r => r.memberId === calc.championId);
+      const sourceLabel = edit.source === 'saved' ? '已儲存決賽資料'
+        : edit.source === 'manual' ? '手動調整（未儲存）' : '按當日分數自動計算';
+
+      const rows = [0, 1, 2, 3].map(i => {
+        const finalist = edit.finalists[i] || { memberId: '', memberName: '', reason: '' };
+        const handicap = finalist.memberId ? finalsHandicapOf(finalist.memberId) : 0;
+        const half = Math.floor(handicap / 2);
+        const scoreVal = finalist.memberId && edit.scores[finalist.memberId] !== undefined ? edit.scores[finalist.memberId] : '';
+        const ranking = calc.rankings.find(r => r.memberId === finalist.memberId);
+        const options = [`<option value="">請揀選決賽球手 ${i + 1}</option>`]
+          .concat(optionPool.map(p => `<option value="${escapeHTML(p.memberId)}" ${p.memberId === finalist.memberId ? 'selected' : ''}>${escapeHTML(p.memberId)} - ${escapeHTML(p.memberName)}</option>`))
+          .join('');
+        return `
+        <div class="p-3.5 rounded-2xl bg-slate-950/70 border ${champion && champion.memberId === finalist.memberId ? 'border-amber-400/60' : 'border-slate-800'}">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-extrabold text-purple-300">決賽席位 ${i + 1}</span>
+            ${ranking && ranking.rank ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-black">第 ${ranking.rank} 名</span>` : ''}
+          </div>
+          <select id="finals-select-${i + 1}" onchange="onFinalsSelectChange(${i}, this.value)"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-500 text-white text-sm font-bold outline-none">${options}</select>
+          <p class="text-[11px] text-slate-400 mt-1.5 min-h-4">${escapeHTML(finalist.reason || (finalist.memberId ? '手動揀選' : '未有合資格球手（請先入齊分數）'))}</p>
+          <div class="flex items-end gap-2 mt-2">
+            <div class="flex-1">
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">決賽分數（1 局）</label>
+              <input type="number" min="0" max="300" step="1" inputmode="numeric" value="${scoreVal}" placeholder="—"
+                ${finalist.memberId ? '' : 'disabled'}
+                oninput="onFinalsScoreInput('${escapeHTML(finalist.memberId)}', this.value)"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-500 disabled:opacity-40 text-white text-base font-extrabold text-center outline-none" />
+            </div>
+            <div class="text-center pb-1">
+              <p class="text-[11px] text-slate-500 font-bold">讓分 ${handicap} → 減半 ${half}</p>
+              <p id="finals-total-${escapeHTML(finalist.memberId)}" class="text-base font-black text-amber-300">${ranking && ranking.total !== null ? `連讓 ${ranking.total}` : '連讓 —'}</p>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+
+      wrap.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <p class="text-xs text-slate-400">資格：連讓分總分頭二、Clean 最多、進步最多（當日平均 − 賽前平均）；同分評選及全 ≥200 順延規則自動處理。<span class="text-purple-300 font-bold">${sourceLabel}</span></p>
+          <button type="button" onclick="recomputeFinalsQualifiers()"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">
+            <i class="fa-solid fa-rotate-right mr-1"></i>重新計算決賽資格
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">${rows}</div>
+        <div id="finals-ranking">${finalsRankingHTML(calc)}</div>
+        <div class="flex flex-wrap gap-2.5 mt-4">
+          <button type="button" onclick="syncFinalistsToGuess()"
+            class="px-4 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-extrabold transition cursor-pointer">
+            <i class="fa-solid fa-bullseye mr-1.5"></i>將決賽球手同步到競猜設定
+          </button>
+          <button type="button" onclick="saveFinals()"
+            class="px-4 py-3 rounded-xl gold-gradient text-slate-950 text-sm font-extrabold shadow cursor-pointer">
+            <i class="fa-solid fa-floppy-disk mr-1.5"></i>儲存決賽資料
+          </button>
+          <button type="button" onclick="publishChampionToGuess()" ${calc.championId ? '' : 'disabled'}
+            class="px-4 py-3 rounded-xl emerald-gradient text-slate-950 text-sm font-extrabold shadow disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+            <i class="fa-solid fa-crown mr-1.5"></i>公布${guessTargetLabel(adminGuessGame)}到競猜${champion ? `（${escapeHTML(champion.memberName)}）` : ''}
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-2">同步到競猜會以呢 4 位決賽球手開始新一局競猜（模式跟「抽獎及競猜」所揀：揀冠軍／輪盤抽名次；清除上一局選擇），之後到「抽獎及競猜」按「開啟競猜」。決賽讓分減半向下取整；同分要 Roll-off 一球定勝負。</p>`;
+    }
+
+    function finalsRankingHTML(calc) {
+      if (!calc.rankings.some(r => r.score !== null)) {
+        return '<p class="text-xs text-slate-500 mt-3">入齊 4 位決賽分數後，名次同冠軍會即時顯示。</p>';
+      }
+      const champion = calc.rankings.find(r => r.memberId === calc.championId);
+      const unresolvedNames = calc.unresolved.map(group => group.map(id => {
+        const r = calc.rankings.find(x => x.memberId === id);
+        return r ? r.memberName : id;
+      }).join('、'));
+      return `
+        <div class="mt-4 p-4 rounded-2xl ${champion ? 'bg-amber-500/10 border border-amber-400/40' : 'bg-slate-950/70 border border-slate-800'}">
+          ${champion
+            ? `<p class="text-base font-black text-white"><i class="fa-solid fa-crown text-amber-400 mr-1.5"></i>冠軍：${escapeHTML(champion.memberName)}<span class="text-sm text-amber-300 font-extrabold ml-2">${champion.score} + 讓${champion.halfHandicap} = ${champion.total}</span></p>`
+            : '<p class="text-sm font-extrabold text-slate-300">冠軍未定（分數未入齊或同分未 Roll-off）</p>'}
+          <div class="flex flex-wrap gap-2 mt-2.5">
+            ${calc.rankings.filter(r => r.rank).map(r => `
+              <span class="px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200">第 ${r.rank} 名 ${escapeHTML(r.memberName)} · ${r.total}</span>`).join('')}
+          </div>
+          ${calc.unresolved.length ? `
+            <div class="mt-3 p-3 rounded-xl bg-rose-500/10 border border-rose-500/35">
+              <p class="text-sm font-extrabold text-rose-200">同分需要 Roll-off：${escapeHTML(unresolvedNames.join('；'))}</p>
+              <button type="button" onclick="openRolloffModal()"
+                class="mt-2 px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-sm font-extrabold transition cursor-pointer">
+                <i class="fa-solid fa-bowling-ball mr-1.5"></i>Roll-off 定勝負
+              </button>
+            </div>` : ''}
+        </div>`;
+    }
+
+    function recomputeFinalsQualifiers() {
+      const edit = finalsEdit;
+      const doRecompute = () => {
+        ensureFinalsEdit(true);
+        if (finalsEdit) { finalsEdit.source = 'computed'; finalsEdit.dirty = false; }
+        renderFinalsPanel();
+        renderPrizeDetail();
+        showToast('決賽資格已按當日分數重新計算', 'success');
+      };
+      if (edit && (edit.source === 'manual' || edit.source === 'saved')) {
+        openConfirm('重新計算決賽資格', '現有決賽名單係手動調整／已儲存資料，重新計算會覆蓋名單（已入決賽分數會保留）。確定繼續？', doRecompute);
+      } else {
+        doRecompute();
+      }
+    }
+
+    function onFinalsSelectChange(index, memberId) {
+      const edit = ensureFinalsEdit(false);
+      const member = db.members.find(m => m.id === memberId);
+      const previous = edit.finalists[index];
+      if (memberId && edit.finalists.some((f, i) => i !== index && f.memberId === memberId)) {
+        showToast('呢位球手已經係決賽球手，請揀另一位', 'error');
+        renderFinalsPanel();
+        return;
+      }
+      edit.finalists[index] = memberId
+        ? { memberId: memberId, memberName: member ? member.name : memberId, reason: previous && previous.memberId === memberId ? previous.reason : '手動揀選' }
+        : { memberId: '', memberName: '', reason: '' };
+      edit.finalists = edit.finalists.filter((f, i) => i < 4);
+      edit.source = 'manual';
+      edit.dirty = true;
+      edit.rollOff = {};
+      renderFinalsPanel();
+      renderPrizeDetail();
+    }
+
+    function onFinalsScoreInput(memberId, value) {
+      if (!memberId) return;
+      const edit = ensureFinalsEdit(false);
+      edit.scores[memberId] = value === '' ? '' : Number(value);
+      edit.dirty = true;
+      const calc = finalsCalc();
+      const ranking = calc.rankings.find(r => r.memberId === memberId);
+      const totalEl = document.getElementById(`finals-total-${memberId}`);
+      if (totalEl) totalEl.textContent = ranking && ranking.total !== null ? `連讓 ${ranking.total}` : '連讓 —';
+      const rankingWrap = document.getElementById('finals-ranking');
+      if (rankingWrap) rankingWrap.innerHTML = finalsRankingHTML(calc);
+      renderPrizeDetail();
+    }
+
+    function openRolloffModal() {
+      const calc = finalsCalc();
+      if (!calc.unresolved.length) { showToast('目前無同分需要 Roll-off', 'info'); return; }
+      rolloffGroup = calc.unresolved[0].slice();
+      const optionsWrap = document.getElementById('rolloff-options');
+      if (optionsWrap) {
+        optionsWrap.innerHTML = rolloffGroup.map(id => {
+          const r = calc.rankings.find(x => x.memberId === id);
+          return `<button type="button" onclick="chooseRolloffWinner('${escapeHTML(id)}')"
+            class="w-full p-4 rounded-2xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-left transition cursor-pointer">
+            <span class="font-extrabold text-white">${escapeHTML(r ? r.memberName : id)}</span>
+            <span class="block text-xs text-slate-400 mt-0.5">${escapeHTML(id)} · 決賽 ${r ? r.score : ''} + 讓${r ? r.halfHandicap : ''} = ${r ? r.total : ''}</span>
+          </button>`;
+        }).join('');
+      }
+      const modal = document.getElementById('rolloff-modal');
+      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    }
+
+    function closeRolloffModal() {
+      const modal = document.getElementById('rolloff-modal');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    }
+
+    function chooseRolloffWinner(winnerId) {
+      const edit = ensureFinalsEdit(false);
+      if (!edit.rollOff || typeof edit.rollOff !== 'object') edit.rollOff = {};
+      if (!Array.isArray(edit.rollOff.decisions)) {
+        edit.rollOff.decisions = edit.rollOff.winnerId
+          ? [{ tiedIds: edit.rollOff.tiedIds || [], winnerId: edit.rollOff.winnerId }] : [];
+      }
+      edit.rollOff.decisions.push({ tiedIds: rolloffGroup.slice(), winnerId: winnerId });
+      edit.rollOff.winnerId = winnerId;
+      edit.rollOff.tiedIds = rolloffGroup.slice();
+      edit.dirty = true;
+      closeRolloffModal();
+      renderFinalsPanel();
+      renderPrizeDetail();
+      const calc = finalsCalc();
+      const winner = calc.rankings.find(r => r.memberId === winnerId);
+      showToast(`Roll-off 勝出：${winner ? winner.memberName : winnerId}`, 'success');
+      if (calc.unresolved.length) openRolloffModal();
+    }
+
+    function buildFinalsPayload() {
+      const edit = ensureFinalsEdit(false);
+      const handicaps = {};
+      edit.finalists.forEach(f => { if (f.memberId) handicaps[f.memberId] = finalsHandicapOf(f.memberId); });
+      const calc = finalsCalc();
+      return {
+        finalists: edit.finalists.filter(f => f.memberId).map(f => ({
+          memberId: f.memberId, memberName: f.memberName, reason: f.reason || ''
+        })),
+        scores: Object.assign({}, edit.scores),
+        handicaps: handicaps,
+        rollOff: edit.rollOff || {},
+        championId: calc.championId || '',
+        rankings: calc.rankings.filter(r => r.rank).map(r => ({
+          memberId: r.memberId, memberName: r.memberName, rank: r.rank,
+          score: r.score, handicap: r.handicap, halfHandicap: r.halfHandicap, total: r.total
+        }))
+      };
+    }
+
+    async function saveFinals(silent = false) {
+      const edit = ensureFinalsEdit(false);
+      const finals = buildFinalsPayload();
+      if (finals.finalists.length !== 4) {
+        if (!silent) showToast('請先定好 4 位決賽球手先儲存', 'error');
+        return null;
+      }
+      try {
+        const json = await guessApi(guessAdminPayload('season_admin_save_finals', {
+          date: edit.date, finals: finals
+        }));
+        finalsByDate[edit.date] = finals;
+        edit.source = 'saved';
+        edit.dirty = false;
+        edit.championId = finals.championId;
+        if (!silent) {
+          renderFinalsPanel();
+          renderPrizeDetail();
+          showToast(json.message || '決賽資料已儲存', 'success');
+        }
+        return json;
+      } catch (err) {
+        if (!silent) showToast(err.message || '儲存決賽資料失敗', 'error');
+        throw err;
+      }
+    }
+
+    function syncFinalistsToGuess() {
+      const edit = ensureFinalsEdit(false);
+      const finalists = edit.finalists.filter(f => f.memberId).map(f => f.memberId);
+      if (finalists.length !== 4 || new Set(finalists).size !== 4) {
+        showToast('請先定好 4 位不同的決賽球手', 'error');
+        return;
+      }
+      if (guessModeChoice === 'rank' && !guessDrawnRank) {
+        showToast('輪盤抽名次模式：請先到「抽獎及競猜」用輪盤抽選名次，先可以同步', 'error');
+        return;
+      }
+      const names = edit.finalists.map(f => f.memberName).join('、');
+      const modeText = guessModeChoice === 'rank' ? `輪盤抽名次（競猜第${guessDrawnRank}名）` : '揀冠軍';
+      openConfirm('同步決賽球手到競猜設定',
+        `確定以 ${names} 開始新一局競猜（${modeText}）？上一局所有競猜選擇將會清除；同步後請到「抽獎及競猜」按「開啟競猜」。`,
+        async () => {
+          const json = await runGuessAdminAction('guess_admin_setup',
+            { finalists: finalists, mode: guessModeChoice, targetRank: guessModeChoice === 'rank' ? guessDrawnRank : null },
+            '決賽球手已同步到競猜設定');
+          if (json) showToast('已同步，請到「抽獎及競猜」開啟競猜', 'success');
+        });
+    }
+
+    function publishChampionToGuess() {
+      const calc = finalsCalc();
+      if (!calc.championId) {
+        showToast('決賽名次未定：請入齊決賽分數及處理同分 Roll-off', 'error');
+        return;
+      }
+      const targetLabel = guessTargetLabel(adminGuessGame);
+      const wantRank = guessModeOf(adminGuessGame) === 'rank' ? Number(adminGuessGame.targetRank) : 1;
+      const holder = (calc.rankings || []).find(r => Number(r.rank) === wantRank) ||
+        calc.rankings.find(r => r.memberId === calc.championId);
+      const holderId = holder ? holder.memberId : calc.championId;
+      openConfirm(`公布${targetLabel}到競猜`,
+        `確定公布「${holder ? holder.memberName : holderId}」為${targetLabel}？揀中${targetLabel}的球員之後抽最多 2 位得 ${fmtMoney(seasonSettings.guessWinnerPrize)}，其餘揀中者得 ${fmtMoney(seasonSettings.guessCorrectPrize)}；獎金不會自動入帳。`,
+        async () => {
+          try { await saveFinals(true); } catch (e) { /* 決賽儲存失敗仍嘗試公布，下方會顯示競猜結果 */ }
+          const json = await runGuessAdminAction('guess_admin_result',
+            { resultFinalistId: holderId }, `${targetLabel}已公布到競猜`);
+          if (json) {
+            renderFinalsPanel();
+            renderPrizeDetail();
+          }
+        });
+    }
+
+    // ---------- 獎金明細（確認先入帳，絕不自動入帳） ----------
+    function prizeDetailPlayersForDate(date) {
+      if (matchState.date === date && matchState.selected.size > 0) {
+        return { players: currentMatchPlayers(), gameCount: matchState.gameCount, source: '當日比賽頁現有分數' };
+      }
+      const match = matchesData.find(m => m.date === date);
+      if (match) {
+        return {
+          players: (Array.isArray(match.players) ? match.players : []).map(p => ({
+            memberId: playerIdOf(p), memberName: playerNameOf(p),
+            average: p.average, handicap: Number(p.handicap) || 0,
+            scores: Array.isArray(p.scores) ? p.scores : [],
+            cleanGames: Math.max(0, Number(p.cleanGames) || 0)
+          })),
+          gameCount: Number(match.gameCount) || 5,
+          source: '已儲存比賽紀錄'
+        };
+      }
+      return null;
+    }
+
+    function prizeDetailFinalsForDate(date) {
+      if (finalsEdit && finalsEdit.date === date && finalsEdit.finalists.some(f => f.memberId)) {
+        return buildFinalsPayload();
+      }
+      return finalsByDate[date] || null;
+    }
+
+    function onPrizeDetailDateChange(value) {
+      prizeDetailDate = value || '';
+      prizeExcluded = new Set();
+      renderPrizeDetail();
+    }
+
+    function onPrizeRecipientToggle(memberId, checked) {
+      if (checked) prizeExcluded.delete(memberId);
+      else prizeExcluded.add(memberId);
+      renderPrizeDetail();
+    }
+
+    function renderPrizeDetail() {
+      const wrap = document.getElementById('prizedetail-content');
+      if (!wrap) return;
+      if (!prizeDetailDate) {
+        ensureMatchDate();
+        prizeDetailDate = matchState.date ||
+          (matchesData.length ? matchesData.map(m => m.date).sort().slice(-1)[0] : '');
+        const dateInput = document.getElementById('prizedetail-date');
+        if (dateInput && prizeDetailDate) dateInput.value = prizeDetailDate;
+      }
+      const date = prizeDetailDate;
+      const confirmation = prizeConfirmations.find(c => c.date === date);
+      const data = date ? prizeDetailPlayersForDate(date) : null;
+
+      if (confirmation) {
+        const items = Array.isArray(confirmation.items) ? confirmation.items : [];
+        wrap.innerHTML = `
+          <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/40">
+            <p class="text-base font-extrabold text-emerald-200"><i class="fa-solid fa-circle-check mr-1.5"></i>${escapeHTML(date)} 獎金已確認入帳</p>
+            <p class="text-sm text-slate-300 mt-1">確認時間：${escapeHTML(confirmation.confirmedAt || '-')} · 入帳 ${items.length} 項 · 總額 ${fmtMoney(confirmation.totalAmount)}</p>
+            ${Array.isArray(confirmation.excluded) && confirmation.excluded.length
+              ? `<p class="text-xs text-slate-400 mt-1">已剔除（早走放棄）：${confirmation.excluded.map(id => escapeHTML(id)).join('、')}</p>` : ''}
+            <p class="text-xs text-amber-200 mt-2">同一日獎金不能重複確認入帳。如需更正，請到帳目紀錄處理個別項目。</p>
+          </div>
+          ${items.length ? `<div class="overflow-x-auto rounded-2xl border border-slate-800 mt-4">
+            <table class="w-full text-sm min-w-[560px]">
+              <thead><tr class="bg-slate-950/80 text-left text-xs text-slate-400">
+                <th class="py-2.5 px-3 font-bold">球員</th><th class="py-2.5 px-3 font-bold">獎項</th>
+                <th class="py-2.5 px-3 font-bold text-right">金額</th></tr></thead>
+              <tbody class="divide-y divide-slate-800/70">
+                ${items.map(item => `<tr>
+                  <td class="py-2 px-3 font-bold text-white">${escapeHTML(item.memberName || item.memberId)}</td>
+                  <td class="py-2 px-3 text-slate-300">${escapeHTML(item.prizeName)}</td>
+                  <td class="py-2 px-3 text-right font-black text-emerald-400">${fmtMoney(item.amount)}</td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>` : ''}`;
+        return;
+      }
+
+      if (!data || !data.players.length) {
+        wrap.innerHTML = `<div class="p-5 rounded-2xl bg-slate-950/70 border border-slate-800 text-center">
+          <p class="text-sm font-bold text-slate-300">${escapeHTML(date || '')} 未有比賽分數</p>
+          <p class="text-xs text-slate-500 mt-1">請先在「當日比賽」剔選球員及輸入分數，或揀選已有紀錄的日期。</p>
+        </div>`;
+        return;
+      }
+
+      const breakdown = computePrizeBreakdown(data.players, {
+        settings: seasonSettings,
+        gameCount: data.gameCount,
+        finals: prizeDetailFinalsForDate(date),
+        guess: adminGuessGame
+      });
+      const includedRows = breakdown.rows.filter(r => !prizeExcluded.has(r.memberId));
+      const includedTotal = round2(includedRows.reduce((sum, r) => sum + r.total, 0));
+      const includedItems = includedRows.reduce((sum, r) => sum + r.items.length, 0);
+      const categoryLabels = { jackpot: 'Jackpot', finals: '決賽', clean: 'Clean', highgame: '高分', guess: '競猜' };
+
+      wrap.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <p class="text-xs text-slate-400">資料來源：${escapeHTML(data.source)} · 參賽 ${data.players.length} 人 · 獎池 ${fmtMoney(breakdown.prizeTable.pool)}。
+          取消剔選 = 該球員早走放棄，唔會入帳。競猜獎金以目前競猜遊戲結果計。</p>
+          <span class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-extrabold">未確認入帳</span>
+        </div>
+        ${breakdown.warnings.length ? `<div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/40 text-sm text-amber-100 mb-4">
+          <span class="font-extrabold">注意：</span>${breakdown.warnings.map(w => escapeHTML(w)).join(' ')}
+        </div>` : ''}
+        <div class="overflow-x-auto rounded-2xl border border-slate-800">
+          <table class="w-full text-sm min-w-[760px]">
+            <thead><tr class="bg-slate-950/80 text-left text-xs text-slate-400">
+              <th class="py-3 px-3 font-bold text-center">入帳</th>
+              <th class="py-3 px-3 font-bold">球員</th>
+              <th class="py-3 px-3 font-bold">獎金明細（Jackpot 逐局／決賽／Clean／高分／競猜）</th>
+              <th class="py-3 px-3 font-bold text-right">總額</th>
+            </tr></thead>
+            <tbody class="divide-y divide-slate-800/70">
+              ${breakdown.rows.map(row => {
+                const excluded = prizeExcluded.has(row.memberId);
+                return `<tr class="hover:bg-slate-900/60 ${excluded ? 'opacity-45' : ''}">
+                  <td class="py-2.5 px-3 text-center">
+                    <input type="checkbox" ${excluded ? '' : 'checked'} ${row.items.length ? '' : 'disabled'}
+                      onchange="onPrizeRecipientToggle('${escapeHTML(row.memberId)}', this.checked)"
+                      class="w-5 h-5 accent-emerald-500 cursor-pointer disabled:opacity-30" />
+                  </td>
+                  <td class="py-2.5 px-3 whitespace-nowrap">
+                    <span class="font-bold text-white">${escapeHTML(row.memberName)}</span>
+                    <span class="block text-[11px] text-slate-500 font-mono">${escapeHTML(row.memberId)}${excluded ? ' · 已剔除（早走放棄）' : ''}</span>
+                  </td>
+                  <td class="py-2.5 px-3">
+                    ${row.items.length ? `<div class="flex flex-wrap gap-1.5">${row.items.map(item => `
+                      <span class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-200">
+                        <span class="text-purple-300">${escapeHTML(categoryLabels[item.category] || '')}</span>
+                        ${escapeHTML(item.prizeName)} · <span class="text-emerald-400">${fmtMoney(item.amount)}</span>
+                      </span>`).join('')}</div>`
+                    : '<span class="text-xs text-slate-500">無獎金</span>'}
+                  </td>
+                  <td class="py-2.5 px-3 text-right font-black ${row.total > 0 ? 'text-amber-300' : 'text-slate-500'} whitespace-nowrap">${fmtMoney(row.total)}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 mt-4">
+          <p class="text-sm text-slate-300">將入帳 <span class="font-black text-white">${includedItems}</span> 項 ·
+            總額 <span class="font-black text-amber-400 text-lg">${fmtMoney(includedTotal)}</span>
+            ${prizeExcluded.size ? `<span class="text-rose-300 text-xs font-bold">（已剔除 ${prizeExcluded.size} 人）</span>` : ''}</p>
+          <button type="button" onclick="confirmPrizeDetail()" ${includedItems ? '' : 'disabled'}
+            class="px-5 py-3 rounded-xl emerald-gradient text-slate-950 text-sm font-extrabold shadow-lg shadow-emerald-500/20 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+            <i class="fa-solid fa-circle-check mr-1.5"></i>確認獎金並入帳
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-2">獎金絕不自動入帳；按確認後先會按上面明細逐項入現金券帳，同一日只可確認一次。</p>`;
+    }
+
+    function confirmPrizeDetail() {
+      const date = prizeDetailDate;
+      if (!date) { showToast('請揀選比賽日期', 'error'); return; }
+      if (prizeConfirmations.some(c => c.date === date)) {
+        showToast(`${date} 獎金已確認入帳，不能重複入帳`, 'error');
+        renderPrizeDetail();
+        return;
+      }
+      const data = prizeDetailPlayersForDate(date);
+      if (!data || !data.players.length) { showToast('未有比賽分數，未能確認獎金', 'error'); return; }
+      const breakdown = computePrizeBreakdown(data.players, {
+        settings: seasonSettings, gameCount: data.gameCount,
+        finals: prizeDetailFinalsForDate(date), guess: adminGuessGame
+      });
+      const items = [];
+      breakdown.rows.forEach(row => {
+        if (prizeExcluded.has(row.memberId)) return;
+        row.items.forEach(item => items.push({
+          memberId: row.memberId, memberName: row.memberName,
+          prizeName: item.prizeName, amount: item.amount
+        }));
+      });
+      if (!items.length) { showToast('未有可入帳獎金項目', 'error'); return; }
+      const total = round2(items.reduce((sum, i) => sum + i.amount, 0));
+      const excluded = [...prizeExcluded];
+      const warningText = breakdown.warnings.length ? `注意：${breakdown.warnings.join(' ')} ` : '';
+      openConfirm('確認獎金並入帳',
+        `${warningText}確定將 ${date} 共 ${items.length} 項獎金（總額 ${fmtMoney(total)}）入現金券帳？` +
+        `${excluded.length ? `已剔除 ${excluded.length} 人（早走放棄）。` : ''}同一日只可確認一次，入帳後不能重複確認。`,
+        async () => {
+          try {
+            const json = await guessApi(guessAdminPayload('season_admin_confirm_prizes', {
+              date: date, items: items, excluded: excluded
+            }));
+            if (json.success === false || json.error) {
+              throw new Error(json.error || json.message || '確認獎金入帳失敗');
+            }
+            showToast(`獎金已入帳：${json.awardsCreated !== undefined ? json.awardsCreated : items.length} 項，總額 ${fmtMoney(json.totalAmount !== undefined ? json.totalAmount : total)}`, 'success');
+            prizeExcluded = new Set();
+            await pullFromGoogleSheet(false);
+            await loadSeasonAdmin(true, false);
+            renderPrizeDetail();
+            refreshActiveDashboard();
+          } catch (err) {
+            const message = err.message || '確認獎金入帳失敗';
+            if (String(message).includes('already_confirmed')) {
+              showToast(`${date} 獎金已確認入帳，不能重複入帳`, 'error');
+              await loadSeasonAdmin(true, false);
+              renderPrizeDetail();
+            } else {
+              showToast(message, 'error');
+            }
+          }
+        });
+    }
+
+    // ---------- 年終排名（總帳號 + 會員） ----------
+    function seasonStandingsHTML(result, noteText) {
+      const { standings, categories } = result;
+      if (!standings.length) {
+        return `<div class="p-5 rounded-2xl bg-slate-950/70 border border-slate-800 text-center">
+          <p class="text-sm font-bold text-slate-300">暫未有已結算比賽</p>
+          <p class="text-xs text-slate-500 mt-1">完賽結算後，年終排名（最佳 5 週 + 其餘週 5%）會自動計算。</p>
+        </div>`;
+      }
+      const nameList = rows => rows.length
+        ? rows.map((r, i) => `<span class="px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200">${i + 1}. ${escapeHTML(r.memberName)} · ${fmtPins(r.total)}</span>`).join(' ')
+        : '<span class="text-xs text-slate-500">未有</span>';
+      const cleanWinner = categories.cleanWinner;
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-4">
+          <div class="p-4 rounded-2xl bg-slate-950/70 border border-amber-500/35">
+            <p class="text-sm font-extrabold text-white mb-2"><i class="fa-solid fa-trophy text-amber-400 mr-1.5"></i>總瓶數前五名</p>
+            <div class="flex flex-wrap gap-1.5">${nameList(categories.totalTop5)}</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-950/70 border border-sky-500/35">
+            <p class="text-sm font-extrabold text-white mb-2"><i class="fa-solid fa-ranking-star text-sky-400 mr-1.5"></i>起始平均 ≤199 前二名</p>
+            <div class="flex flex-wrap gap-1.5">${nameList(categories.lowAverageTop2)}</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-950/70 border border-emerald-500/35">
+            <p class="text-sm font-extrabold text-white mb-2"><i class="fa-solid fa-broom text-emerald-400 mr-1.5"></i>Clean Game 最多</p>
+            ${cleanWinner
+              ? `<span class="px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200">${escapeHTML(cleanWinner.memberName)} · ${cleanWinner.cleanTotal} 局</span>
+                 <p class="text-[11px] text-slate-500 mt-2">與總瓶數前五不可兼得，已自動順延。</p>`
+              : '<span class="text-xs text-slate-500">未有合資格得獎者（或未有 Clean Game 紀錄）</span>'}
+          </div>
+        </div>
+        <div class="overflow-x-auto rounded-2xl border border-slate-800">
+          <table class="w-full text-sm min-w-[720px]">
+            <thead><tr class="bg-slate-950/80 text-left text-xs text-slate-400">
+              <th class="py-3 px-3 font-bold text-center">排名</th>
+              <th class="py-3 px-3 font-bold">球員</th>
+              <th class="py-3 px-3 font-bold text-center">已打週數</th>
+              <th class="py-3 px-3 font-bold text-center">最佳 5 週（連讓分）</th>
+              <th class="py-3 px-3 font-bold text-center">額外 5%</th>
+              <th class="py-3 px-3 font-bold text-center">總瓶數</th>
+              <th class="py-3 px-3 font-bold text-center">Clean 總數</th>
+              <th class="py-3 px-3 font-bold text-center">起始平均</th>
+            </tr></thead>
+            <tbody class="divide-y divide-slate-800/70">
+              ${standings.map(r => `<tr class="hover:bg-slate-900/60 ${r.rank <= 5 ? 'bg-amber-500/5' : ''}">
+                <td class="py-2.5 px-3 text-center font-black ${r.rank <= 5 ? 'text-amber-300' : 'text-slate-400'}">${r.rank}</td>
+                <td class="py-2.5 px-3 font-bold text-white">${escapeHTML(r.memberName)} <span class="text-[11px] text-slate-500 font-mono">${escapeHTML(r.memberId)}</span></td>
+                <td class="py-2.5 px-3 text-center text-slate-300 font-bold">${r.weeksPlayed}</td>
+                <td class="py-2.5 px-3 text-center text-slate-200 font-bold">${fmtPins(r.best5)}</td>
+                <td class="py-2.5 px-3 text-center text-slate-300 font-bold">${fmtPins(r.extra)}</td>
+                <td class="py-2.5 px-3 text-center font-black text-amber-300">${fmtPins(r.total)}</td>
+                <td class="py-2.5 px-3 text-center text-emerald-300 font-bold">${r.cleanTotal}</td>
+                <td class="py-2.5 px-3 text-center text-slate-300 font-bold">${r.startAverage === null || r.startAverage === undefined ? '—' : fmtAvg(r.startAverage)}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-3">只計已結算比賽（共 ${result.matchesCount} 週）；每週以連讓分總分計，最佳 5 週全數計入，其餘週總分計 5%。${noteText ? escapeHTML(noteText) : ''}</p>`;
+    }
+
+    function renderSeasonRankAdmin() {
+      const wrap = document.getElementById('seasonrank-content');
+      if (!wrap) return;
+      const startAverages = {};
+      Object.keys(scoreRecords).forEach(id => {
+        const rec = scoreRecords[id];
+        if (rec.startAverage !== '' && rec.startAverage !== null && rec.startAverage !== undefined) {
+          startAverages[id] = rec.startAverage;
+        } else if (rec.baseAverage !== '' && rec.baseAverage !== null && rec.baseAverage !== undefined) {
+          startAverages[id] = rec.baseAverage;
+        }
+      });
+      wrap.innerHTML = seasonStandingsHTML(seasonStandings(matchesData, startAverages),
+        '起始平均 ≤199 組別以「會員平均分及讓分」頁的起始平均分判定。');
+    }
+
+    // ---------- 會員版賽季排名 + 最近比賽 ----------
+    async function loadMemberSeason(notify = false) {
+      const content = document.getElementById('season-member-content');
+      if (!content || currentSession.role !== 'member') return;
+      const member = db.members.find(m => m.id === currentSession.memberId);
+      if (!member || !guessMemberPassword) {
+        content.innerHTML = '<div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/35 text-sm text-amber-200">請登出後重新登入，才可查看賽季排名。</div>';
+        return;
+      }
+      if (memberSeasonLoading) return;
+      memberSeasonLoading = true;
+      if (!memberSeason) {
+        content.innerHTML = '<div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 text-sm text-slate-300"><i class="fa-solid fa-spinner fa-spin mr-2 text-amber-300"></i>正在載入賽季排名...</div>';
+      }
+      try {
+        const json = await guessApi({
+          action: 'season_member_get',
+          memberId: member.id,
+          password: guessMemberPassword
+        });
+        memberSeason = {
+          settings: json.settings || null,
+          matchesData: Array.isArray(json.matchesData) ? json.matchesData : [],
+          finalsByDate: json.finalsByDate && typeof json.finalsByDate === 'object' ? json.finalsByDate : {}
+        };
+        if (memberSeason.settings) seasonSettings = normalizeSettings(memberSeason.settings);
+        renderMemberSeason();
+        renderMemberGuessGame();
+        if (notify) showToast('賽季排名已更新', 'success');
+      } catch (err) {
+        content.innerHTML = `<div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/35 text-sm text-rose-200"><i class="fa-solid fa-triangle-exclamation mr-2"></i>${escapeHTML(err.message || '未能載入賽季排名')}</div>`;
+        if (notify) showToast(err.message || '未能載入賽季排名', 'error');
+      } finally {
+        memberSeasonLoading = false;
+      }
+    }
+
+    function renderMemberSeason() {
+      const content = document.getElementById('season-member-content');
+      if (!content || !memberSeason) return;
+      const matches = memberSeason.matchesData;
+      const settings = memberSeason.settings ? normalizeSettings(memberSeason.settings) : seasonSettings;
+      const result = seasonStandings(matches, null);
+
+      const latest = matches.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+      let latestHTML = '<p class="text-sm text-slate-500">暫未有比賽紀錄。</p>';
+      if (latest) {
+        const players = (Array.isArray(latest.players) ? latest.players : []).map(p => {
+          const scores = enteredScoresOf(p);
+          const scratch = scores.reduce((a, b) => a + b, 0);
+          return {
+            memberId: playerIdOf(p), memberName: playerNameOf(p),
+            scratch: scratch, entered: scores.length,
+            totalWithHandicap: scratch + (Number(p.handicap) || 0) * scores.length,
+            cleanGames: Math.max(0, Number(p.cleanGames) || 0)
+          };
+        }).filter(p => p.entered > 0)
+          .sort((a, b) => b.totalWithHandicap - a.totalWithHandicap || b.scratch - a.scratch);
+        let rank = 0;
+        players.forEach((p, idx) => {
+          if (idx === 0 || p.totalWithHandicap !== players[idx - 1].totalWithHandicap) rank = idx + 1;
+          p.rank = rank;
+        });
+        const table = prizeTable((latest.players || []).length, settings);
+        const finals = memberSeason.finalsByDate[latest.date];
+        const championFinalist = finals && finals.championId
+          ? (Array.isArray(finals.finalists) ? finals.finalists.find(f => playerIdOf(f) === finals.championId) : null)
+          : null;
+        latestHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <p class="text-sm font-extrabold text-white">${escapeHTML(latest.date)} 比賽排名
+              <span class="text-[11px] font-bold ${latest.finalised ? 'text-emerald-300' : 'text-amber-300'}">${latest.finalised ? '已結算' : '未結算'}</span></p>
+            <p class="text-xs text-slate-400">參賽 ${(latest.players || []).length} 人 · 獎池 <span class="text-amber-300 font-black">${fmtMoney(table.pool)}</span></p>
+          </div>
+          ${championFinalist ? `<p class="text-sm font-extrabold text-amber-200 mb-3"><i class="fa-solid fa-crown mr-1.5"></i>決賽冠軍：${escapeHTML(playerNameOf(championFinalist))}</p>` : ''}
+          <div class="overflow-x-auto rounded-2xl border border-slate-800 mb-4">
+            <table class="w-full text-sm min-w-[560px]">
+              <thead><tr class="bg-slate-950/80 text-left text-xs text-slate-400">
+                <th class="py-2.5 px-3 font-bold text-center">排名</th><th class="py-2.5 px-3 font-bold">球員</th>
+                <th class="py-2.5 px-3 font-bold text-center">總分</th><th class="py-2.5 px-3 font-bold text-center">連讓分總分</th>
+                <th class="py-2.5 px-3 font-bold text-center">Clean</th>
+              </tr></thead>
+              <tbody class="divide-y divide-slate-800/70">
+                ${players.map(p => `<tr class="${p.memberId === currentSession.memberId ? 'bg-amber-500/10' : ''}">
+                  <td class="py-2 px-3 text-center font-black text-purple-300">${p.rank}</td>
+                  <td class="py-2 px-3 font-bold text-white">${escapeHTML(p.memberName)}${p.memberId === currentSession.memberId ? ' <span class="text-[11px] text-amber-300">（你）</span>' : ''}</td>
+                  <td class="py-2 px-3 text-center text-slate-200 font-bold">${p.scratch}</td>
+                  <td class="py-2 px-3 text-center font-black text-amber-300">${p.totalWithHandicap}</td>
+                  <td class="py-2 px-3 text-center text-emerald-300 font-bold">${p.cleanGames}</td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+          <p class="text-xs font-extrabold text-white mb-2">當日獎金表</p>
+          ${prizeTableHTML(table, settings)}`;
+      }
+
+      content.innerHTML = `
+        <div class="space-y-6">
+          <div>${latestHTML}</div>
+          <div>
+            <h4 class="text-base font-extrabold text-white mb-3"><i class="fa-solid fa-ranking-star text-amber-400 mr-1.5"></i>年終排名（全體球員）</h4>
+            ${seasonStandingsHTML(result, '會員版未有起始平均分資料，起始平均 ≤199 組別暫以首場已結算比賽的平均分作參考。')}
+          </div>
+        </div>`;
+    }
+
+    // 純計算函數暴露供測試
+    window.__stormV8 = {
+      guessModeOf: guessModeOf,
+      guessTargetLabel: guessTargetLabel,
+      guessPromptText: guessPromptText,
+      computePrizeBreakdown: computePrizeBreakdown
+    };
+    window.__stormV7 = {
+      DEFAULT_SETTINGS: SEASON_DEFAULT_SETTINGS,
+      normalizeSettings: normalizeSettings,
+      roundUpTo5: roundUpTo5,
+      calcPool: calcPool,
+      prizeTable: prizeTable,
+      jackpotPrizes: jackpotPrizes,
+      cleanPrize: cleanPrize,
+      highGamePrize: highGamePrize,
+      highGameDetail: highGameDetail,
+      finalsQualifiers: finalsQualifiers,
+      finalsRankings: finalsRankings,
+      seasonStandings: seasonStandings,
+      membershipSummary: membershipSummary,
+      computePrizeBreakdown: computePrizeBreakdown,
+      calcHandicap: calcHandicap
+    };
 </script>
 </body>
 </html>
